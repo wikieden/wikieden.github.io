@@ -46,6 +46,11 @@ h3{font-size:1.05em;color:var(--mute);margin:20px 0 8px}
 .proj p{margin:4px 0 0;font-size:.94em;color:var(--mute)} .proj .fork{font-size:12px;color:var(--mute);margin-top:4px}
 .abg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .ab{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.career{list-style:none;margin:0 0 14px;padding:0 0 0 18px;border-left:2px solid var(--line)}
+.career li{position:relative;display:grid;grid-template-columns:112px 1fr;gap:4px 16px;padding:9px 0}
+.career li::before{content:"";position:absolute;left:-24px;top:17px;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 20%,transparent)}
+.career .yr{color:var(--acc);font-weight:600;font-size:.92em;padding-top:2px} .career .at{font-weight:600} .career p{margin:2px 0 0;color:var(--mute);font-size:.94em}
+@media(max-width:720px){.career li{grid-template-columns:1fr}}
 .ab .at{font-weight:600;margin-bottom:4px} .ab ul{margin:0;padding-left:1.2em;color:var(--mute);font-size:.94em} .ab p{margin:0;color:var(--mute);font-size:.94em}
 .posts{list-style:none;padding:0;margin:0} .posts li{padding:12px 0;border-bottom:1px solid var(--line)}
 .posts .d{color:var(--mute);font-size:13px;margin-right:10px;font-variant-numeric:tabular-nums} .posts a{font-weight:600;text-decoration:none}
@@ -201,7 +206,7 @@ U管</p>
 </ol>
 <p>&lt; 如需了解任何体三维全息视频的信息请给我发邮件wikieden@gmail.com</p></article>
 </main>
-<footer class="ft"><div class="fc"><div class="fb">wikieden</div><p>Physical AI 研发负责人。把 Physical AI 从 0 到 1、再到 ∞ 拆开讲清楚：写图解讲义书，做机器人和 AI 工具。</p></div>
+<footer class="ft"><div class="fc"><div class="fb">wikieden</div><p>Physical AI 研发负责人 · 前 CTO / 创业者。写了 20 年软件，从操作系统做到虚拟世界，现在让 AI 长出身体。</p></div>
 <div class="fc"><div class="fh">导航</div><a href="../../index.html#about">关于我</a><a href="../../index.html#books">讲义书</a><a href="../../index.html#sites">更多站点</a><a href="../../index.html#projects">开源项目</a><a href="../../blog/index.html">文章</a></div>
 <div class="fc"><div class="fh">链接</div><a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️</a><a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇表</a><a href="https://github.com/wikieden">GitHub</a></div>
 <div class="fc"><div class="fh">联系与合作</div><a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a><span>讲义勘误与建议、课程 / 企业内训、内容合作与转载授权、赞助本系列持续更新</span></div>
