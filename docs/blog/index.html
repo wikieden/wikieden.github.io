@@ -1,17 +1,48 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>文章 · wikieden</title><meta name="description" content="写了 20 年软件，从操作系统做到虚拟世界，现在让 AI 长出身体。">
-<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script><style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
-@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
-:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
-:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
-:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
-:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
-:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script><style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+:root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}}
+:root[data-theme="light"]{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0}
+:root[data-theme="dark"]{--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}
+:root[data-theme="sepia"]{--bg:#f4ecdc;--fg:#3b3127;--mute:#7a6a58;--line:#e0d3ba;--card:#faf4e8;--acc:#9c4a26;--acc2:#3d6a8a;--code:#ebe0c9;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#8a3f22;--acc2:#2e6b4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#f0a07a;--acc2:#6cc4ff;--code:#1a2a44;--quote:#16243b}
 :root[data-fs="s"]{--fs:15px}
 :root[data-fs="m"]{--fs:16px}
 :root[data-fs="l"]{--fs:18px}
 :root[data-fs="xl"]{--fs:20px}
+.lab{--bg:#07090d;--fg:#e8ecf3;--mute:#8b93a7;--line:#1b2130;--card:#0d1118;--acc:#5eead4;--acc2:#a78bfa;--code:#121826;--quote:#0c1a1a}
+:root[data-theme="light"] .lab{--bg:#f3f5f9;--fg:#0b1220;--mute:#5b6478;--line:#dde2ec;--card:#ffffff;--acc:#0d9488;--acc2:#7c3aed;--code:#eaeef5;--quote:#e9f6f4}:root[data-theme="sepia"] .lab{--bg:#f3f5f9;--fg:#0b1220;--mute:#5b6478;--line:#dde2ec;--card:#ffffff;--acc:#0d9488;--acc2:#7c3aed;--code:#eaeef5;--quote:#e9f6f4}:root[data-theme="green"] .lab{--bg:#f3f5f9;--fg:#0b1220;--mute:#5b6478;--line:#dde2ec;--card:#ffffff;--acc:#0d9488;--acc2:#7c3aed;--code:#eaeef5;--quote:#e9f6f4}
+
+.lab{background:var(--bg);color:var(--fg)}
+section.lab{position:relative;left:50%;width:100vw;margin-left:-50vw;padding:44px 0 40px;margin-top:56px;
+ background:radial-gradient(40% 70% at 85% 0%,color-mix(in srgb,var(--acc2) 18%,transparent),transparent),
+ radial-gradient(35% 60% at 5% 100%,color-mix(in srgb,var(--acc) 14%,transparent),transparent),
+ linear-gradient(var(--line) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/40px 40px,var(--bg)}
+section.lab>.lin{max-width:1080px;margin:0 auto;padding:0 16px}
+.lab a{color:var(--acc)}
+.lab h2,.lab h3{font-family:var(--sans);color:var(--fg);border:0}
+.lab h2::before{content:"// ";color:var(--acc);font-family:var(--mono);font-weight:400}
+.lab .kick{font-family:var(--mono);letter-spacing:.14em}
+.lab .lead,.lab p{color:var(--mute)}
+.lab .bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(132px,auto);gap:14px}
+.lab .tile{position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:16px 18px;color:var(--fg);text-decoration:none;transition:box-shadow .25s,border-color .25s}
+.lab .tile:hover{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 32px color-mix(in srgb,var(--acc) 22%,transparent)}
+.lab .tile.w2{grid-column:span 2} .lab .tile.h2{grid-row:span 2}
+.lab .tile .t{font-weight:650;font-size:1.05em;line-height:1.4;color:var(--fg)} .lab .tile p{margin:6px 0 0;font-size:.92em;line-height:1.6}
+.lab .tile .m{font:12px/1.5 var(--mono);color:var(--mute);margin-bottom:4px}
+.lab .tile .go{margin-top:auto;padding-top:10px;font:12px var(--mono);color:var(--acc)}
+.lab .tile img{width:100%;border-radius:10px;border:1px solid var(--line);margin-top:10px;background:#fff}
+.lab .tile svg.mini{position:absolute;right:-8px;bottom:-8px;width:58%;opacity:.85;pointer-events:none}
+.lab .chip{display:inline-block;font:12px/1.6 var(--mono);padding:0 9px;border:1px solid var(--line);border-radius:999px;color:var(--mute);margin:0 4px 4px 0}
+.lab .chip.on{border-color:var(--acc);color:var(--acc)}
+.lab .btn{border-radius:999px;border-color:var(--acc);color:var(--acc)} .lab .btn.p{background:var(--acc);color:#04221f!important}
+.lab .cd{font:700 2.6em/1 var(--mono);color:var(--acc)}
+@media (max-width:900px){.lab .bento{grid-template-columns:1fr 1fr}.lab .tile.w2{grid-column:span 2}}
+@media (max-width:560px){.lab .bento{grid-template-columns:1fr}.lab .tile.w2{grid-column:auto}.lab .tile.h2{grid-row:auto}}
 
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
@@ -26,7 +57,7 @@ main{max-width:1080px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywher
 .hero{padding:40px 0 24px}
 .hero h1{font-size:2.4em;line-height:1.2;margin:0 0 6px}
 .hero .role{font-size:1.15em;color:var(--acc);font-weight:600;margin:0 0 12px}
-.hero .tag{font-size:1.1em;color:var(--mute);max-width:720px;margin:0 0 16px}
+.hero .tagline{font-size:1.1em;color:var(--mute);max-width:720px;margin:0 0 16px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding:0;list-style:none}
 .chips li{font-size:13px;padding:2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
 .btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 16px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
@@ -77,13 +108,70 @@ footer.ft{display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr;gap:24px;border-t
 .ft .fb{font-weight:700;font-size:1.2em;color:var(--fg)} .ft p{margin:6px 0 0} .ft .fh{font-weight:600;color:var(--fg);margin-bottom:6px}
 .ft a{display:block;text-decoration:none;margin:3px 0} .ft .fcp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px}
 @media (max-width:720px){footer.ft{grid-template-columns:1fr 1fr}}
+
+body{font-family:var(--sans)}
+h1,h2,h3,header.top .brand{font-family:var(--serif)}
+h1{font-weight:700;letter-spacing:-.005em}
+h2{border-top:0;border-bottom:1px solid var(--line);padding:0 0 6px}
+.kick{font:600 12px/1.4 var(--sans);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
+.btn{border-radius:3px}
+.btn.p{background:var(--acc);color:var(--bg)!important}
+blockquote{background:none;border-left:2px solid var(--acc);border-radius:0}
+details{border-radius:4px}
+.card{border-radius:4px}
+.tag{display:inline-block;font:500 11.5px/1.5 var(--sans);padding:0 8px;border-radius:2px;border:1px solid var(--line);color:var(--mute);margin-right:4px;vertical-align:1px}
+.tag.hot{border-color:var(--acc);color:var(--acc)} .tag.focus{border-color:var(--acc2);color:var(--acc2)}
+
+h2{font-family:var(--serif)}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:0 26px;margin:8px 0 0}
+.pillars a{display:block;padding:12px 0 6px;border-top:2px solid var(--fg);color:var(--fg);text-decoration:none}
+.pillars a .n{display:block;font:600 12px var(--sans);letter-spacing:.12em;color:var(--acc)}
+.pillars a b{font-family:var(--serif);font-size:1.12em} .pillars a b::after{content:" →";color:var(--acc)}
+.pillars a span.d{display:block;color:var(--mute);font-size:14px;line-height:1.65;margin-top:4px}
+.stg{list-style:none;margin:14px 0 4px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0 22px;counter-reset:st}
+.stg li{counter-increment:st;padding:10px 0 12px;border-top:1px solid var(--line)}
+.stg li::before{content:counter(st,decimal-leading-zero) " ";font:600 12px var(--sans);letter-spacing:.1em;color:var(--acc)}
+.stg b{font-family:var(--serif)} .stg p{margin:2px 0 0;color:var(--mute);font-size:13.5px;line-height:1.6}
+.focus{display:flex;flex-wrap:wrap;gap:6px 8px;margin:10px 0 0}
+.focus a{font-size:13.5px;padding:2px 10px;border:1px solid var(--line);border-radius:2px;color:var(--fg);text-decoration:none}
+.focus a:hover{border-color:var(--acc);color:var(--acc)}
+.blist{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.brow{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:start;padding:12px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.brow img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:3px}
+.brow .t{font-family:var(--serif);font-weight:700;line-height:1.4} .brow:hover .t{color:var(--acc)} .brow .m{color:var(--mute);font-size:12.5px}
+section.lab .proj{background:var(--card);border-color:var(--line);border-radius:14px}
+section.lab h3{color:var(--mute);font:600 13px var(--mono);letter-spacing:.08em;margin:26px 0 10px}
+section.lab .plist{gap:12px}
+@media (max-width:860px){.pillars,.stg{grid-template-columns:1fr 1fr}.blist{grid-template-columns:1fr}}
+
+.wk-nav{background:var(--card);border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}
+.wk-nav .wk-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.wk-nav a{color:var(--fg);text-decoration:none}
+.wk-nav a:hover{color:var(--acc)}
+.wk-nav .wk-home{font-weight:700;letter-spacing:.02em}
+.wk-nav .wk-home::before{content:"◆ ";color:var(--acc)}
+.wk-nav .wk-links{display:flex;flex-wrap:wrap;gap:2px 12px}
+.wk-nav .wk-links a.on{color:var(--acc);font-weight:600}
+.wk-nav .wk-crumbs{color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 160px}
+.wk-nav .wk-crumbs a{color:var(--mute)} .wk-nav .wk-crumbs a:hover{color:var(--acc)}
+.wk-nav .wk-crumbs .sep{margin:0 5px;opacity:.6}
+.wk-gh{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+.wk-gh img{display:block;height:20px;border:0;border-radius:0;background:none}
+.wk-foot{max-width:860px;margin:32px auto 8px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px}
+.wk-foot .wk-q{font-weight:600;margin-right:4px}
+.wk-foot a{text-decoration:none}
+.wk-foot .wk-gh{margin-left:0}
+@media (max-width:640px){.wk-nav .wk-crumbs{flex-basis:100%;order:3}.wk-gh{margin-left:0}}
 </style></head><body>
+<nav class="wk-nav" aria-label="全站导航"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="回到个人主页">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/">知识</a><a href="https://wikieden.github.io/ai-books/routes/">路线</a><a href="https://wikieden.github.io/ai-books/graph/">图谱</a><a href="https://wikieden.github.io/#sites">研究</a><a href="https://wikieden.github.io/#projects">工程</a><a href="https://wikieden.github.io/#about">关于</a></span><span class="wk-crumbs"><span>文章</span></span><span class="wk-gh"><a href="https://github.com/wikieden/wikieden.github.io" title="在 GitHub 上给 wikieden.github.io 点星"><img src="https://img.shields.io/github/stars/wikieden/wikieden.github.io?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
 <header class="top"><div class="in"><a class="brand" href="../index.html">wikieden</a>
-<a href="../index.html#about">关于我</a><a href="../index.html#books">讲义书</a><a href="../index.html#sites">站点</a><a href="../index.html#projects">项目</a><a href="../blog/index.html">文章</a>
+<a href="../index.html#tools">工具</a><a href="../index.html#routes">路线</a><a href="../index.html#books">讲义书</a><a href="../index.html#sites">站点</a><a href="../index.html#projects">项目</a><a href="../index.html#about">关于我</a><a href="../blog/index.html">文章</a>
 <a href="../index.html#contact">联系</a><a href="https://github.com/wikieden">GitHub</a><span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span></div></header>
 <main>
 <h1>文章</h1><ul class="posts"><li><span class="d">2021-02-11</span><a href="../blog/volumetric_media_2020/index.html">未来媒体的最终形态：体三维全息投影，引爆 AR / VR 消费市场的关键点</a><p>为什么体三维（volumetric）视频会是 AR / VR 最打动人的内容形态。</p></li><li><span class="d">2019-09-09</span><a href="../blog/volumetric_vod_intro/index.html">体三维视频在 4G / 5G 条件下的 VOD 点播方案介绍</a><p>体三维视频从采集到点播的工作流，以及 HypeVR 与 Draco 压缩的对比。</p></li></ul>
 </main>
+<div class="wk-foot"><span class="wk-q">觉得有用？</span><span class="wk-gh"><a href="https://github.com/wikieden/wikieden.github.io" title="在 GitHub 上给 wikieden.github.io 点星"><img src="https://img.shields.io/github/stars/wikieden/wikieden.github.io?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← 回个人主页</a></div>
 <footer class="ft"><div class="fc"><div class="fb">wikieden</div><p>Physical AI 研发负责人 · 前 CTO / 创业者。写了 20 年软件，从操作系统做到虚拟世界，现在让 AI 长出身体。</p></div>
 <div class="fc"><div class="fh">导航</div><a href="../index.html#about">关于我</a><a href="../index.html#books">讲义书</a><a href="../index.html#sites">更多站点</a><a href="../index.html#projects">开源项目</a><a href="../blog/index.html">文章</a></div>
 <div class="fc"><div class="fh">链接</div><a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️</a><a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇表</a><a href="https://github.com/wikieden">GitHub</a></div>
