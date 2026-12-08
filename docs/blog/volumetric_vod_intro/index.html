@@ -91,6 +91,17 @@ h3{font-size:1.05em;color:var(--mute);margin:20px 0 8px}
 .career li::before{content:"";position:absolute;left:-24px;top:17px;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 20%,transparent)}
 .career .yr{color:var(--acc);font-weight:600;font-size:.92em;padding-top:2px} .career .at{font-weight:600} .career p{margin:2px 0 0;color:var(--mute);font-size:.94em}
 @media(max-width:720px){.career li{grid-template-columns:1fr}}
+.career p.cont{color:var(--fg);opacity:.85;font-size:.9em}
+.threads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:6px 0 10px}
+.threads .th{border:1px solid var(--line);border-radius:6px;padding:12px 16px;background:color-mix(in srgb,var(--card) 70%,transparent)}
+.threads .tn{font-weight:650;font-family:var(--serif);font-size:1.05em} .threads .tn span{font:600 12px var(--mono);color:var(--acc);margin-right:8px}
+.threads p{margin:6px 0 0;font-size:.92em;line-height:1.65} .threads .was{color:var(--mute)}
+.threads .now b{color:var(--acc);font-weight:600;margin-right:6px}
+@media(max-width:720px){.threads{grid-template-columns:1fr}}
+.langs{display:inline-flex;align-items:center;gap:1px;margin:0 6px;border:1px solid var(--line);border-radius:4px;padding:1px}
+header.top .langs a{margin:0;padding:1px 7px;border-radius:3px;font-size:12.5px;line-height:1.6;text-decoration:none}
+header.top .langs a.on{background:var(--acc);color:var(--bg)!important}
+p.note,span.note{color:var(--mute);font-size:.9em}
 .ab .at{font-weight:600;margin-bottom:4px} .ab ul{margin:0;padding-left:1.2em;color:var(--mute);font-size:.94em} .ab p{margin:0;color:var(--mute);font-size:.94em}
 .posts{list-style:none;padding:0;margin:0} .posts li{padding:12px 0;border-bottom:1px solid var(--line)}
 .posts .d{color:var(--mute);font-size:13px;margin-right:10px;font-variant-numeric:tabular-nums} .posts a{font-weight:600;text-decoration:none}
@@ -176,7 +187,7 @@ section.lab .plist{gap:12px}
 <nav class="wk-nav" aria-label="全站导航"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="回到个人主页">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/">知识</a><a href="https://wikieden.github.io/ai-books/routes/">路线</a><a href="https://wikieden.github.io/ai-books/graph/">图谱</a><a href="https://wikieden.github.io/#sites">研究</a><a href="https://wikieden.github.io/#projects">工程</a><a href="https://wikieden.github.io/#about">关于</a></span><span class="wk-crumbs"><a href="../../blog/index.html">文章</a><span class="sep">/</span><span>体三维视频在 4G / 5G 条件下的 VOD 点播方案介绍</span></span><span class="wk-gh"><a href="https://github.com/wikieden/wikieden.github.io" title="在 GitHub 上给 wikieden.github.io 点星"><img src="https://img.shields.io/github/stars/wikieden/wikieden.github.io?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
 <header class="top"><div class="in"><a class="brand" href="../../index.html">wikieden</a>
 <a href="../../index.html#tools">工具</a><a href="../../index.html#routes">路线</a><a href="../../index.html#books">讲义书</a><a href="../../index.html#sites">站点</a><a href="../../index.html#projects">项目</a><a href="../../index.html#about">关于我</a><a href="../../blog/index.html">文章</a>
-<a href="../../index.html#contact">联系</a><a href="https://github.com/wikieden">GitHub</a><span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span></div></header>
+<a href="../../index.html#contact">联系</a><a href="https://github.com/wikieden">GitHub</a><span class="langs"><a href="../../index.html" hreflang="zh" lang="zh" title="中文" class="on" aria-current="true">中</a><a href="../../en/index.html" hreflang="en" lang="en" title="English">EN</a><a href="../../ja/index.html" hreflang="ja" lang="ja" title="日本語">日</a><a href="../../de/index.html" hreflang="de" lang="de" title="Deutsch">DE</a></span><span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span></div></header>
 <main>
 <article><p class="lead">2019-09-09 · <a href="../index.html">全部文章</a></p><h1>体三维视频在 4G / 5G 条件下的 VOD 点播方案介绍</h1><h2 id="介绍">介绍</h2>
 <p>在CES2019和2020 ComCast和Intel发布了面向未来的网络方案。进来多视角视频和体三维视频的发展也对传输和点播直播技术提出了很多新的要求。</p>
@@ -227,10 +238,10 @@ Surveys, Vol. 9, No. 4, Article 29, September 2013</li>
 </ol></article>
 </main>
 <div class="wk-foot"><span class="wk-q">觉得有用？</span><span class="wk-gh"><a href="https://github.com/wikieden/wikieden.github.io" title="在 GitHub 上给 wikieden.github.io 点星"><img src="https://img.shields.io/github/stars/wikieden/wikieden.github.io?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← 回个人主页</a></div>
-<footer class="ft"><div class="fc"><div class="fb">wikieden</div><p>Physical AI 研发负责人 · 前 CTO / 创业者。写了 20 年软件，从操作系统做到虚拟世界，现在让 AI 长出身体。</p></div>
+<footer class="ft"><div class="fc"><div class="fb">wikieden</div><p>Physical AI 研发负责人 · 前 CTO / 创业者。资深软件人，从操作系统做到虚拟世界，现在让 AI 长出身体。</p></div>
 <div class="fc"><div class="fh">导航</div><a href="../../index.html#about">关于我</a><a href="../../index.html#books">讲义书</a><a href="../../index.html#sites">更多站点</a><a href="../../index.html#projects">开源项目</a><a href="../../blog/index.html">文章</a></div>
 <div class="fc"><div class="fh">链接</div><a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️</a><a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇表</a><a href="https://github.com/wikieden">GitHub</a></div>
-<div class="fc"><div class="fh">联系与合作</div><a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a><span>讲义勘误与建议、课程 / 企业内训、内容合作与转载授权、赞助本系列持续更新</span></div>
+<div class="fc"><div class="fh">联系与合作</div><a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a><span>讲义勘误与建议 · 课程 / 企业内训 · 内容合作与转载授权 · 赞助本系列持续更新</span></div>
 <div class="fcp">© 2026 wikieden</div></footer>
 <script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
 function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}

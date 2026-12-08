@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>wikieden · Physical AI 研究開発責任者 · 元 CTO / 起業家</title><meta name="description" content="ベテランのソフトウェアエンジニア。OS から仮想世界へ、そしていま AI に身体を。"><link rel="alternate" hreflang="zh" href="https://wikieden.github.io/"><link rel="alternate" hreflang="en" href="https://wikieden.github.io/en/"><link rel="alternate" hreflang="ja" href="https://wikieden.github.io/ja/"><link rel="alternate" hreflang="de" href="https://wikieden.github.io/de/">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script><style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+:root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}}
+:root[data-theme="light"]{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0}
+:root[data-theme="dark"]{--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}
+:root[data-theme="sepia"]{--bg:#f4ecdc;--fg:#3b3127;--mute:#7a6a58;--line:#e0d3ba;--card:#faf4e8;--acc:#9c4a26;--acc2:#3d6a8a;--code:#ebe0c9;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#8a3f22;--acc2:#2e6b4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#f0a07a;--acc2:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+body.lab{--bg:#07090d;--fg:#e8ecf3;--mute:#8b93a7;--line:#1b2130;--card:#0d1118;--acc:#5eead4;--acc2:#a78bfa;--code:#121826;--quote:#0c1a1a}
+:root[data-theme="light"] body.lab{--bg:#f3f5f9;--fg:#0b1220;--mute:#5b6478;--line:#dde2ec;--card:#ffffff;--acc:#0d9488;--acc2:#7c3aed;--code:#eaeef5;--quote:#e9f6f4}:root[data-theme="sepia"] body.lab{--bg:#f3f5f9;--fg:#0b1220;--mute:#5b6478;--line:#dde2ec;--card:#ffffff;--acc:#0d9488;--acc2:#7c3aed;--code:#eaeef5;--quote:#e9f6f4}:root[data-theme="green"] body.lab{--bg:#f3f5f9;--fg:#0b1220;--mute:#5b6478;--line:#dde2ec;--card:#ffffff;--acc:#0d9488;--acc2:#7c3aed;--code:#eaeef5;--quote:#e9f6f4}
+
+body.lab{background:var(--bg);color:var(--fg)}
+/* 页面里的 C 区块不换色：沿用页面当前主题的颜色（浅色就是纸色），只借 C 的版式——圆角面板、网格底纹、拼贴卡片、等宽标签 */
+section.lab{position:relative;isolation:isolate;overflow:hidden;width:min(1240px,calc(100vw - 32px));left:50%;transform:translateX(-50%);
+ margin:72px 0 64px;padding:56px 0 52px;border-radius:28px;border:1px solid var(--line);color:var(--fg);
+ background:color-mix(in srgb,var(--card) 55%,var(--bg))}
+/* 网格底纹和光晕单独一层，在面板边缘淡出 */
+section.lab::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(45% 60% at 88% 0%,color-mix(in srgb,var(--acc2) 7%,transparent),transparent),
+ radial-gradient(40% 60% at 0% 100%,color-mix(in srgb,var(--acc) 6%,transparent),transparent),
+ linear-gradient(color-mix(in srgb,var(--line) 45%,transparent) 1px,transparent 1px) 0 0/40px 40px,
+ linear-gradient(90deg,color-mix(in srgb,var(--line) 45%,transparent) 1px,transparent 1px) 0 0/40px 40px;
+ -webkit-mask-image:radial-gradient(120% 90% at 50% 40%,#000 55%,transparent 100%);mask-image:radial-gradient(120% 90% at 50% 40%,#000 55%,transparent 100%)}
+@media (max-width:720px){section.lab{border-radius:20px;padding:40px 0 36px;margin:48px 0 40px}}
+section.lab>.lin{max-width:1080px;margin:0 auto;padding:0 28px}
+.lab a{color:var(--acc)}
+.lab h2,.lab h3{color:var(--fg);border:0}
+body.lab h2,body.lab h3{font-family:var(--sans)}
+body.lab h2::before{content:"// ";color:var(--acc);font-family:var(--mono);font-weight:400}
+.lab .kick{font-family:var(--mono);letter-spacing:.14em}
+.lab .lead,.lab p{color:var(--mute)}
+.lab .bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(132px,auto);gap:14px}
+.lab .tile{position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:16px 18px;color:var(--fg);text-decoration:none;transition:box-shadow .25s,border-color .25s}
+.lab .tile:hover{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 32px color-mix(in srgb,var(--acc) 22%,transparent)}
+.lab .tile.w2{grid-column:span 2} .lab .tile.h2{grid-row:span 2}
+.lab .tile .t{font-weight:650;font-size:1.05em;line-height:1.4;color:var(--fg)} .lab .tile p{margin:6px 0 0;font-size:.92em;line-height:1.6}
+.lab .tile .m{font:12px/1.5 var(--mono);color:var(--mute);margin-bottom:4px}
+.lab .tile .go{margin-top:auto;padding-top:10px;font:12px var(--mono);color:var(--acc)}
+.lab .tile img{width:100%;border-radius:10px;border:1px solid var(--line);margin-top:10px;background:#fff}
+.lab .tile svg.mini{position:absolute;right:-8px;bottom:-8px;width:58%;opacity:.85;pointer-events:none}
+.lab .chip{display:inline-block;font:12px/1.6 var(--mono);padding:0 9px;border:1px solid var(--line);border-radius:999px;color:var(--mute);margin:0 4px 4px 0}
+.lab .chip.on{border-color:var(--acc);color:var(--acc)}
+.lab .btn{border-radius:999px;border-color:var(--acc);color:var(--acc)} .lab .btn.p{background:var(--acc);color:var(--bg)!important}
+.lab .cd{font:700 2.6em/1 var(--mono);color:var(--acc)}
+@media (max-width:900px){.lab .bento{grid-template-columns:1fr 1fr}.lab .tile.w2{grid-column:span 2}}
+@media (max-width:560px){.lab .bento{grid-template-columns:1fr}.lab .tile.w2{grid-column:auto}.lab .tile.h2{grid-row:auto}}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:700;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+.hero{padding:40px 0 24px}
+.hero h1{font-size:2.4em;line-height:1.2;margin:0 0 6px}
+.hero .role{font-size:1.15em;color:var(--acc);font-weight:600;margin:0 0 12px}
+.hero .tagline{font-size:1.1em;color:var(--mute);max-width:720px;margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding:0;list-style:none}
+.chips li{font-size:13px;padding:2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 16px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.btn.p{background:var(--acc);color:var(--bg)}
+h2{font-size:1.5em;margin:48px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:1.05em;color:var(--mute);margin:20px 0 8px}
+.lead{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover,.proj:hover{border-color:var(--acc)}
+.card img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#fff;border-bottom:1px solid var(--line)}
+.card .b{padding:10px 12px 12px} .card .t{font-weight:600;line-height:1.45} .card .m{color:var(--mute);font-size:13px}
+.badge{display:inline-block;margin-left:6px;padding:0 7px;border:1px solid var(--acc);border-radius:999px;font-size:12px;color:var(--acc);vertical-align:2px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.proj{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.proj .pn{font-weight:600;text-decoration:none} .proj .pm{color:var(--mute);font-size:13px;margin-left:8px}
+.proj p{margin:4px 0 0;font-size:.94em;color:var(--mute)} .proj .fork{font-size:12px;color:var(--mute);margin-top:4px}
+.abg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ab{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.career{list-style:none;margin:0 0 14px;padding:0 0 0 18px;border-left:2px solid var(--line)}
+.career li{position:relative;display:grid;grid-template-columns:112px 1fr;gap:4px 16px;padding:9px 0}
+.career li::before{content:"";position:absolute;left:-24px;top:17px;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 20%,transparent)}
+.career .yr{color:var(--acc);font-weight:600;font-size:.92em;padding-top:2px} .career .at{font-weight:600} .career p{margin:2px 0 0;color:var(--mute);font-size:.94em}
+@media(max-width:720px){.career li{grid-template-columns:1fr}}
+.career p.cont{color:var(--fg);opacity:.85;font-size:.9em}
+.threads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:6px 0 10px}
+.threads .th{border:1px solid var(--line);border-radius:6px;padding:12px 16px;background:color-mix(in srgb,var(--card) 70%,transparent)}
+.threads .tn{font-weight:650;font-family:var(--serif);font-size:1.05em} .threads .tn span{font:600 12px var(--mono);color:var(--acc);margin-right:8px}
+.threads p{margin:6px 0 0;font-size:.92em;line-height:1.65} .threads .was{color:var(--mute)}
+.threads .now b{color:var(--acc);font-weight:600;margin-right:6px}
+@media(max-width:720px){.threads{grid-template-columns:1fr}}
+.langs{display:inline-flex;align-items:center;gap:1px;margin:0 6px;border:1px solid var(--line);border-radius:4px;padding:1px}
+header.top .langs a{margin:0;padding:1px 7px;border-radius:3px;font-size:12.5px;line-height:1.6;text-decoration:none}
+header.top .langs a.on{background:var(--acc);color:var(--bg)!important}
+p.note,span.note{color:var(--mute);font-size:.9em}
+.ab .at{font-weight:600;margin-bottom:4px} .ab ul{margin:0;padding-left:1.2em;color:var(--mute);font-size:.94em} .ab p{margin:0;color:var(--mute);font-size:.94em}
+.posts{list-style:none;padding:0;margin:0} .posts li{padding:12px 0;border-bottom:1px solid var(--line)}
+.posts .d{color:var(--mute);font-size:13px;margin-right:10px;font-variant-numeric:tabular-nums} .posts a{font-weight:600;text-decoration:none}
+.posts p{margin:2px 0 0;color:var(--mute);font-size:.94em}
+article{max-width:780px;margin:0 auto} article img{max-width:100%;height:auto;border-radius:8px}
+article video{max-width:100%} article blockquote{margin:16px 0;padding:8px 16px;background:var(--quote);border-left:3px solid var(--acc);color:var(--mute)}
+article table{border-collapse:collapse;display:block;overflow-x:auto} article th,article td{border:1px solid var(--line);padding:6px 10px}
+article pre{background:var(--code);padding:12px;border-radius:8px;overflow-x:auto}
+footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+h2 .eb{display:inline-block;font-size:.55em;font-weight:700;letter-spacing:.12em;color:var(--acc);margin-right:12px;vertical-align:.35em;font-variant-numeric:tabular-nums}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.site{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:inherit;text-decoration:none}
+.site .ic{grid-row:span 2;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 45%,#000))}
+.site .st{font-weight:600;line-height:1.35} .site .su{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.site p{grid-column:2;margin:0;font-size:.92em;color:var(--mute)}
+.site:hover{border-color:var(--acc)}
+.cta{margin-top:56px;padding:8px 28px 28px;border-radius:20px;border:1px solid var(--line);
+  background:radial-gradient(80% 120% at 100% 0%,color-mix(in srgb,var(--acc) 18%,transparent),transparent 60%),var(--card)}
+.cta h2{margin-top:24px} .cta ul{columns:2;column-gap:32px;padding-left:1.2em} .cta li{margin:2px 0}
+@media (max-width:720px){.cta{padding:4px 18px 22px} .cta ul{columns:1}}
+.ld{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+footer.ft{display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr;gap:24px;border-top:1px solid var(--line);padding-top:32px;margin-top:24px}
+.ft .fb{font-weight:700;font-size:1.2em;color:var(--fg)} .ft p{margin:6px 0 0} .ft .fh{font-weight:600;color:var(--fg);margin-bottom:6px}
+.ft a{display:block;text-decoration:none;margin:3px 0} .ft .fcp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:720px){footer.ft{grid-template-columns:1fr 1fr}}
+
+body{font-family:var(--sans)}
+h1,h2,h3,header.top .brand{font-family:var(--serif)}
+h1{font-weight:700;letter-spacing:-.005em}
+h2{border-top:0;border-bottom:1px solid var(--line);padding:0 0 6px}
+.kick{font:600 12px/1.4 var(--sans);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
+.btn{border-radius:3px}
+.btn.p{background:var(--acc);color:var(--bg)!important}
+blockquote{background:none;border-left:2px solid var(--acc);border-radius:0}
+details{border-radius:4px}
+.card{border-radius:4px}
+.tag{display:inline-block;font:500 11.5px/1.5 var(--sans);padding:0 8px;border-radius:2px;border:1px solid var(--line);color:var(--mute);margin-right:4px;vertical-align:1px}
+.tag.hot{border-color:var(--acc);color:var(--acc)} .tag.focus{border-color:var(--acc2);color:var(--acc2)}
+
+h2{font-family:var(--serif)}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:0 26px;margin:8px 0 0}
+.pillars a{display:block;padding:12px 0 6px;border-top:2px solid var(--fg);color:var(--fg);text-decoration:none}
+.pillars a .n{display:block;font:600 12px var(--sans);letter-spacing:.12em;color:var(--acc)}
+.pillars a b{font-family:var(--serif);font-size:1.12em} .pillars a b::after{content:" →";color:var(--acc)}
+.pillars a span.d{display:block;color:var(--mute);font-size:14px;line-height:1.65;margin-top:4px}
+.stg{list-style:none;margin:14px 0 4px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0 22px;counter-reset:st}
+.stg li{counter-increment:st;padding:10px 0 12px;border-top:1px solid var(--line)}
+.stg li::before{content:counter(st,decimal-leading-zero) " ";font:600 12px var(--sans);letter-spacing:.1em;color:var(--acc)}
+.stg b{font-family:var(--serif)} .stg p{margin:2px 0 0;color:var(--mute);font-size:13.5px;line-height:1.6}
+.focus{display:flex;flex-wrap:wrap;gap:6px 8px;margin:10px 0 0}
+.focus a{font-size:13.5px;padding:2px 10px;border:1px solid var(--line);border-radius:2px;color:var(--fg);text-decoration:none}
+.focus a:hover{border-color:var(--acc);color:var(--acc)}
+.blist{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.brow{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:start;padding:12px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.brow img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:3px}
+.brow .t{font-family:var(--serif);font-weight:700;line-height:1.4} .brow:hover .t{color:var(--acc)} .brow .m{color:var(--mute);font-size:12.5px}
+section.lab .proj{background:var(--card);border-color:var(--line);border-radius:14px}
+section.lab h3{color:var(--mute);font:600 13px var(--mono);letter-spacing:.08em;margin:26px 0 10px}
+section.lab .plist{gap:12px}
+@media (max-width:860px){.pillars,.stg{grid-template-columns:1fr 1fr}.blist{grid-template-columns:1fr}}
+
+body{overflow-x:clip}
+header.top{background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.hero{position:relative;min-height:min(86vh,760px);display:flex;align-items:center;padding:24px 0 48px;isolation:isolate}
+.hero::before{content:"";position:absolute;z-index:-2;top:-60px;bottom:0;left:50%;width:100vw;transform:translateX(-50%);
+  background:radial-gradient(60% 70% at 72% 45%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 70%),
+             radial-gradient(40% 50% at 15% 85%,color-mix(in srgb,var(--acc) 12%,transparent),transparent 70%)}
+#hero3d{position:absolute;z-index:-1;top:-60px;bottom:0;left:50%;width:100vw;height:calc(100% + 60px);transform:translateX(-50%);display:block}
+.hero-in{max-width:640px;position:relative}
+.hero h1{font-family:var(--serif);font-size:clamp(2em,4.4vw,3.1em);line-height:1.25;letter-spacing:-.01em;margin:8px 0 8px;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--acc)} .hero .en{color:var(--mute);margin:0 0 14px}
+.hero .role{font-size:1.25em}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:4px 0 22px;padding:0;list-style:none}
+.stats li{font-size:13px;color:var(--mute)} .stats b{display:block;font-size:1.9em;line-height:1.1;color:var(--fg);font-variant-numeric:tabular-nums}
+.chips li{background:color-mix(in srgb,var(--card) 70%,transparent);backdrop-filter:blur(6px)}
+.btn{transition:transform .2s,box-shadow .2s} .btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px color-mix(in srgb,var(--acc) 30%,transparent)}
+.scroll-hint{position:absolute;left:0;bottom:12px;font-size:12px;color:var(--mute);letter-spacing:.1em}
+h2{border-top:0;position:relative;padding-top:0;margin-top:64px}
+h2::after{content:"";display:block;width:40px;height:2px;margin-top:8px;background:var(--acc)}
+.card,.proj,.ab,.site{position:relative;background:color-mix(in srgb,var(--card) 78%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  transition:transform .25s ease,box-shadow .25s ease,border-color .25s;transform-style:preserve-3d;will-change:transform}
+.card:hover,.proj:hover,.ab:hover,.site:hover{box-shadow:0 18px 40px -18px color-mix(in srgb,var(--acc) 55%,transparent)}
+.card::after,.proj::after,.ab::after,.site::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:radial-gradient(300px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--acc) 18%,transparent),transparent 60%)}
+.card:hover::after,.proj:hover::after,.ab:hover::after,.site:hover::after{opacity:1}
+.rv{opacity:0;transform:translateY(28px) scale(.98);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media (max-width:720px){.hero{min-height:auto;padding:0 0 32px;flex-direction:column;align-items:stretch}
+ #hero3d{position:relative;top:0;left:0;transform:none;width:calc(100% + 32px);margin:0 -16px;height:360px}
+ .hero::before{top:0} .scroll-hint{display:none}}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none} .btn,.card,.proj,.ab{transition:none}}
+
+.wk-nav{background:var(--card);border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}
+.wk-nav .wk-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.wk-nav a{color:var(--fg);text-decoration:none}
+.wk-nav a:hover{color:var(--acc)}
+.wk-nav .wk-home{font-weight:700;letter-spacing:.02em}
+.wk-nav .wk-home::before{content:"◆ ";color:var(--acc)}
+.wk-nav .wk-links{display:flex;flex-wrap:wrap;gap:2px 12px}
+.wk-nav .wk-links a.on{color:var(--acc);font-weight:600}
+.wk-nav .wk-crumbs{color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 160px}
+.wk-nav .wk-crumbs a{color:var(--mute)} .wk-nav .wk-crumbs a:hover{color:var(--acc)}
+.wk-nav .wk-crumbs .sep{margin:0 5px;opacity:.6}
+.wk-gh{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+.wk-gh img{display:block;height:20px;border:0;border-radius:0;background:none}
+.wk-foot{max-width:860px;margin:32px auto 8px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px}
+.wk-foot .wk-q{font-weight:600;margin-right:4px}
+.wk-foot a{text-decoration:none}
+.wk-foot .wk-gh{margin-left:0}
+@media (max-width:640px){.wk-nav .wk-crumbs{flex-basis:100%;order:3}.wk-gh{margin-left:0}}
+</style></head><body>
+<nav class="wk-nav" aria-label="サイトナビゲーション"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="ホームへ戻る">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/">講義</a><a href="https://wikieden.github.io/ai-books/routes/">ルート</a><a href="https://wikieden.github.io/ai-books/graph/">グラフ</a><a href="https://wikieden.github.io/#sites">研究</a><a href="https://wikieden.github.io/#projects">エンジニアリング</a><a href="https://wikieden.github.io/#about">自己紹介</a></span><span class="wk-crumbs"></span><span class="wk-gh"><a href="https://github.com/wikieden/wikieden.github.io" title="在 GitHub 上给 wikieden.github.io 点星"><img src="https://img.shields.io/github/stars/wikieden/wikieden.github.io?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
+<header class="top"><div class="in"><a class="brand" href="index.html">wikieden</a>
+<a href="index.html#tools">ツール</a><a href="index.html#routes">ルート</a><a href="index.html#books">講義</a><a href="index.html#sites">サイト</a><a href="index.html#projects">プロジェクト</a><a href="index.html#about">自己紹介</a><a href="../blog/index.html">記事</a>
+<a href="index.html#contact">連絡先</a><a href="https://github.com/wikieden">GitHub</a><span class="langs"><a href="../index.html" hreflang="zh" lang="zh" title="中文">中</a><a href="../en/index.html" hreflang="en" lang="en" title="English">EN</a><a href="../ja/index.html" hreflang="ja" lang="ja" title="日本語" class="on" aria-current="true">日</a><a href="../de/index.html" hreflang="de" lang="de" title="Deutsch">DE</a></span><span class="prefs" title="文字サイズとテーマ"><button type="button" data-fs-step="-1" aria-label="文字を小さく">A−</button><button type="button" data-fs-step="1" aria-label="文字を大きく">A+</button><select id="ab-theme" aria-label="テーマ"><option value="">システム</option><option value="light">ライト</option><option value="dark">ダーク</option><option value="sepia">セピア</option><option value="green">グリーン</option><option value="navy">ネイビー</option></select></span></div></header>
+<main>
+<section class="hero"><canvas id="hero3d" aria-hidden="true"></canvas>
+<div class="hero-in">
+<div class="kick">wikieden · Physical AI</div>
+<h1>0 から 1 へ、そして <em>∞</em> へ：Physical AI が世界を変える一歩一歩。</h1>
+<p class="en">From 0 to 1 to ∞ — every step of Physical AI changing the world.</p>
+<p class="role">Physical AI 研究開発責任者 · 元 CTO / 起業家</p>
+<p class="tagline">ベテランのソフトウェアエンジニア。OS から仮想世界へ、そしていま AI に身体を。</p>
+<a class="btn p" href="https://wikieden.github.io/ai-books/">講義を読む</a><a class="btn" href="https://wikieden.github.io/ai-books/routes/">学習ルート</a><a class="btn" href="https://wikieden.github.io/ai-books/graph/">ナレッジグラフ</a>
+<ul class="stats"><li><b>22</b>冊の図解講義</li><li><b>526</b>章</li><li><b>547</b>個のインタラクティブアニメーション</li><li><b>30</b>本の学習ルート</li></ul>
+</div>
+<div class="scroll-hint">スクロール ↓</div>
+</section>
+<h2 id="pillars"><span class="eb">01</span>知識 · 研究 · エンジニアリング</h2><p class="lead">学んだことは本とルートに、読んだことは調査に、作ったものはオープンソースに。三つは相互にリンクし、プロジェクトから原理の章へ、章から実装したプロジェクトへたどれます。</p>
+<div class="pillars"><a href="https://wikieden.github.io/ai-books/"><span class="n">01</span><b>知識 · 講義</b><span class="d">22 冊の対話形式の図解講義。一度に一つの小さな概念を扱い、各章にインタラクティブアニメーション、コード、復習カード付き。</span></a><a href="https://wikieden.github.io/ai-books/routes/"><span class="n">02</span><b>ルート · 分野別に学ぶ</b><span class="d">エンボディド AI の全工程ルートと 29 本の分野別ルートで、複数の本の章を学習順に並べています。</span></a><a href="#sites"><span class="n">03</span><b>研究 · 最前線と調査</b><span class="d">エンボディド AI のナレッジベース、オープンソースの追跡、技術方式の調査。最前線レーダーを準備中。</span></a><a href="#projects"><span class="n">04</span><b>エンジニアリング · オープンソース</b><span class="d">ロボット AgentOS、エンボディドブレイン、小型二足、開発用 Skills。そのまま動かせるものです。</span></a></div>
+<section class="lab" id="tools"><div class="lin">
+<div class="kick">tools &amp; demos</div><h2>ツールとデモ</h2>
+<p class="lead">開けばすぐ使えます。すべて静的ページで、ログイン不要です。</p>
+<div class="bento">
+<a class="tile w2 h2" href="https://wikieden.github.io/ai-books/graph/"><div class="m">knowledge graph</div><div class="t">ナレッジグラフ</div>
+<p>526 章、1,406 個の概念、159 本の論文、365 本の本をまたぐリンク。概念を検索すると、どの本のどの章に出てくるかが分かります。</p>
+<svg class="mini" viewBox="0 0 300 200" aria-hidden="true"><line x1="107" y1="41" x2="36" y2="101" stroke="var(--line)"/><line x1="196" y1="27" x2="284" y2="23" stroke="var(--line)"/><line x1="165" y1="77" x2="36" y2="50" stroke="var(--line)"/><line x1="36" y1="101" x2="217" y2="64" stroke="var(--line)"/><line x1="30" y1="89" x2="196" y2="27" stroke="var(--line)"/><line x1="39" y1="30" x2="189" y2="176" stroke="var(--line)"/><line x1="135" y1="156" x2="193" y2="78" stroke="var(--line)"/><line x1="53" y1="53" x2="86" y2="113" stroke="var(--line)"/><line x1="189" y1="176" x2="226" y2="112" stroke="var(--line)"/><line x1="176" y1="82" x2="135" y2="156" stroke="var(--line)"/><line x1="284" y1="23" x2="103" y2="154" stroke="var(--line)"/><line x1="252" y1="64" x2="142" y2="66" stroke="var(--line)"/><line x1="59" y1="35" x2="61" y2="98" stroke="var(--line)"/><line x1="103" y1="154" x2="30" y2="89" stroke="var(--line)"/><line x1="69" y1="114" x2="252" y2="64" stroke="var(--line)"/><line x1="193" y1="78" x2="204" y2="88" stroke="var(--line)"/><line x1="168" y1="26" x2="285" y2="35" stroke="var(--line)"/><line x1="36" y1="50" x2="165" y2="77" stroke="var(--line)"/><line x1="204" y1="88" x2="176" y2="82" stroke="var(--line)"/><line x1="105" y1="115" x2="168" y2="26" stroke="var(--line)"/><line x1="142" y1="66" x2="162" y2="164" stroke="var(--line)"/><line x1="234" y1="134" x2="107" y2="41" stroke="var(--line)"/><line x1="86" y1="113" x2="53" y2="53" stroke="var(--line)"/><line x1="162" y1="164" x2="69" y2="114" stroke="var(--line)"/><line x1="217" y1="64" x2="234" y2="134" stroke="var(--line)"/><line x1="285" y1="35" x2="31" y2="129" stroke="var(--line)"/><line x1="133" y1="144" x2="39" y2="30" stroke="var(--line)"/><line x1="61" y1="98" x2="59" y2="35" stroke="var(--line)"/><line x1="31" y1="129" x2="105" y2="115" stroke="var(--line)"/><line x1="226" y1="112" x2="133" y2="144" stroke="var(--line)"/><line x1="107" y1="41" x2="36" y2="101" stroke="var(--line)"/><line x1="196" y1="27" x2="284" y2="23" stroke="var(--line)"/><line x1="165" y1="77" x2="36" y2="50" stroke="var(--line)"/><line x1="36" y1="101" x2="217" y2="64" stroke="var(--line)"/><line x1="30" y1="89" x2="196" y2="27" stroke="var(--line)"/><line x1="39" y1="30" x2="189" y2="176" stroke="var(--line)"/><line x1="135" y1="156" x2="193" y2="78" stroke="var(--line)"/><line x1="53" y1="53" x2="86" y2="113" stroke="var(--line)"/><line x1="189" y1="176" x2="226" y2="112" stroke="var(--line)"/><line x1="176" y1="82" x2="135" y2="156" stroke="var(--line)"/><line x1="284" y1="23" x2="103" y2="154" stroke="var(--line)"/><line x1="252" y1="64" x2="142" y2="66" stroke="var(--line)"/><circle cx="107" cy="41" r="4.6" fill="var(--acc2)"/><circle cx="196" cy="27" r="2.2" fill="var(--mute)"/><circle cx="165" cy="77" r="2.2" fill="var(--mute)"/><circle cx="36" cy="101" r="2.2" fill="var(--mute)"/><circle cx="30" cy="89" r="2.2" fill="var(--mute)"/><circle cx="39" cy="30" r="2.2" fill="var(--mute)"/><circle cx="135" cy="156" r="4.6" fill="var(--acc)"/><circle cx="53" cy="53" r="2.2" fill="var(--mute)"/><circle cx="189" cy="176" r="2.2" fill="var(--mute)"/><circle cx="176" cy="82" r="2.2" fill="var(--mute)"/><circle cx="284" cy="23" r="2.2" fill="var(--mute)"/><circle cx="252" cy="64" r="2.2" fill="var(--mute)"/><circle cx="59" cy="35" r="4.6" fill="var(--acc2)"/><circle cx="103" cy="154" r="2.2" fill="var(--mute)"/><circle cx="69" cy="114" r="2.2" fill="var(--mute)"/><circle cx="193" cy="78" r="2.2" fill="var(--mute)"/><circle cx="168" cy="26" r="2.2" fill="var(--mute)"/><circle cx="36" cy="50" r="2.2" fill="var(--mute)"/><circle cx="204" cy="88" r="4.6" fill="var(--acc)"/><circle cx="105" cy="115" r="2.2" fill="var(--mute)"/><circle cx="142" cy="66" r="2.2" fill="var(--mute)"/><circle cx="234" cy="134" r="2.2" fill="var(--mute)"/><circle cx="86" cy="113" r="2.2" fill="var(--mute)"/><circle cx="162" cy="164" r="2.2" fill="var(--mute)"/><circle cx="217" cy="64" r="4.6" fill="var(--acc2)"/><circle cx="285" cy="35" r="2.2" fill="var(--mute)"/><circle cx="133" cy="144" r="2.2" fill="var(--mute)"/><circle cx="61" cy="98" r="2.2" fill="var(--mute)"/><circle cx="31" cy="129" r="2.2" fill="var(--mute)"/><circle cx="226" cy="112" r="2.2" fill="var(--mute)"/></svg><span class="go">グラフを開く →</span></a>
+<div class="tile w2"><div class="m">まもなく公開 · 2026-12-22</div><div class="t">OpenRobotAgents <span class="cd" data-to="2026-12-22" style="font-size:1.1em;margin-left:6px"></span></div>
+<p>マルチモーダル対話に対応したオープンソースのロボット AgentOS。音声と視覚を一つの Agent ランタイムにつなぎ、同じ役割・知識・スキルを異なる機種で再利用でき、プライベート運用と複数台協調にも対応します。</p>
+<a class="go" href="#projects">プロジェクト紹介 →</a></div>
+<a class="tile" href="https://wikieden.github.io/ai-books/routes/"><div class="m">learning routes</div><div class="t">学習ルート</div><p>エンボディド AI 全工程の 8 ステーションと分野別の深掘りルート。</p><span class="go">ルートを選ぶ →</span></a>
+<a class="tile" href="https://wikieden.github.io/ai-books/glossary.html"><div class="m">glossary</div><div class="t">用語集</div><p>1,988 件の略語と専門用語。それぞれ最初に説明した章にリンクしています。</p><span class="go">用語を調べる →</span></a>
+</div></div></section>
+<h2 id="routes"><span class="eb">02</span>学習ルート</h2>
+<p class="lead">エンボディド AI は独立したトラックです。まず<a href="https://wikieden.github.io/ai-books/routes/embodied.html">全工程のメインルート</a>を一巡し、必要に応じて 23 本の分野別ルートへ。数学・大規模モデル・学習システムの基礎は 6 本の<a href="https://wikieden.github.io/ai-books/routes/#general">AI 基礎ルート</a>にあります（ルートのページは中国語です）。</p><p><a class="btn p" href="https://wikieden.github.io/ai-books/routes/">全 30 ルート</a></p>
+<h2 id="books"><span class="eb">03</span>講義</h2>
+<p class="lead">22 冊の対話形式の図解講義。一度に一つの小さな概念を、たとえ話 → 数式 → 例の順で説明し、各章にインタラクティブアニメーションと復習カード付き。コードのある章は Colab でそのまま実行できます。入口：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️</a> · <a href="https://wikieden.github.io/ai-books/glossary.html">用語集</a></p>
+<p class="note">講義は中国語で書かれています。タイトルは原題のまま表示しています。</p><h3>数学の基礎</h3><div class="blist"><a class="brow" href="https://wikieden.github.io/math-and-eval-stats/"><img loading="lazy" src="https://wikieden.github.io/ai-books/thumbs/math.gif" alt=""><span><span class="t">数学与实验统计</span><span class="m" style="display:block">66 章 · 66 アニメーション · 215 カード</span></span></a><a class="brow" href="https://wikieden.github.io/classic-algorithms/"><img loading="lazy" src="https://wikieden.github.io/ai-books/thumbs/algo.gif" alt=""><span><span class="t">经典算法一图流</span><span class="m" style="display:block">32 章 · 32 アニメーション</span></span></a></div><h3>大規模モデルの基礎</h3><div class="blist"><a class="brow" href="https://wikieden.github.io/transformer-visual/"><img loading="lazy" src="https://wikieden.github.io/ai-books/thumbs/transformer.gif" alt=""><span><span class="t">从零读懂 Transformer</span><span class="m" style="display:block">24 章 · 24 アニメーション · 70 カード</span></span></a><a class="brow" href="https://wikieden.github.io/beyond-transformer/"><img loading="lazy" src="https://wikieden.github.io/ai-books/thumbs/beyond.gif" alt=""><span><span class="t">超越 Transformer</span><span class="m" style="display:block">51 章 · 51 アニメーション · 84 カード</span></span></a></div><h3>生成モデル</h3><div class="blist"><a class="brow" href="https://wikieden.github.io/diffusion-from-scratch/"><img loading="lazy" src="https://wikieden.github.io/ai-books/thumbs/diffusion.gif" alt=""><span><span class="t">从零读懂扩散模型</span><span class="m" style="display:block">18 章 · 18 アニメーション · 38 カード</span></span></a></div><h3>学習システムと GPU</h3><div class="blist"><a class="brow" href="https://wikieden.github.io/pytorch-inside-out/"><img loading="lazy" src="https://wikieden.github.io/ai-books/thumbs/pytorch.gif" alt=""><span><span class="t">PyTorch 从里到外</span><span class="m" style="display:block">36 章 · 36 アニメーション · 135 カード</span></span></a><a class="brow" href="https://wikieden.github.io/cuda-to-tensor-core/"><img loading="lazy" src="https://wikieden.github.io/ai-books/thumbs/cuda.gif" alt=""><span><span class="t">CUDA 从线程到 Tensor Core</span><span class="m" style="display:block">27 章 · 27 アニメーション · 64 カード</span></span></a><a class="brow" href="https://wikieden.github.io/ai-infra-from-constraints/"><img loading="lazy" src="https://wikieden.github.io/ai-books/thumbs/infra.gif" alt=""><span><span class="t">从约束推导 AI Infra</span><span class="m" style="display:block">67 章 · 68 アニメーション · 222 カード</span></span></a></div><h3>AI Agent</h3><div class="blist"><a class="brow" href="https://wikieden.github.io/agent-harness-from-scratch/"><img loading="lazy" src="https://wikieden.github.io/ai-books/thumbs/harness.gif" alt=""><span><span class="t">从零造 Agent Harness</span><span class="m" style="display:block">18 章 · 18 アニメーション · 36 カード</span></span></a></div><h3>強化学習</h3><div class="blist"><a class="brow" href="https://wikieden.github.io/rl-from-scratch/"><img loading="lazy" src="https://wikieden.github.io/ai-books/thumbs/rl.gif" alt=""><span><span class="t">从零学强化学习</span><span class="m" style="display:block">24 章 · 33 アニメーション · 42 カード</span></span></a><a class="brow" href="https://wikieden.github.io/robot-motion-rl/"><img loading="lazy" src="https://wikieden.github.io/ai-books/thumbs/motion.gif" alt=""><span><span class="t">机器人运控与强化学习</span><span class="m" style="display:block">18 章 · 18 アニメーション · 36 カード</span></span></a></div><h3>エンボディド AI</h3><div class="blist"><a class="brow" href="https://wikieden.github.io/vla-from-scratch/"><img loading="lazy" src="https://wikieden.github.io/ai-books/thumbs/vla.gif" alt=""><span><span class="t">VLA 从零到 π0</span><span class="m" style="display:block">21 章 · 26 アニメーション · 50 カード</span></span></a><a class="brow" href="https://wikieden.github.io/embodied-data-pipeline/"><img loading="lazy" src="https://wikieden.github.io/ai-books/thumbs/data.gif" alt=""><span><span class="t">具身数据采集与管线</span><span class="m" style="display:block">22 章 · 22 アニメーション · 66 カード</span></span></a><a class="brow" href="https://wikieden.github.io/embodied-navigation-vln/"><img loading="lazy" src="https://wikieden.github.io/ai-books/thumbs/vln.gif" alt=""><span><span class="t">具身导航 · VLN</span><span class="m" style="display:block">12 章 · 13 アニメーション · 24 カード</span></span></a><a class="brow" href="https://wikieden.github.io/world-models-wam/"><img loading="lazy" src="https://wikieden.github.io/ai-books/thumbs/wam.gif" alt=""><span><span class="t">世界模型与 WAM 流派</span><span class="m" style="display:block">13 章 · 13 アニメーション · 14 カード</span></span></a><a class="brow" href="https://wikieden.github.io/generative-world-models/"><img loading="lazy" src="https://wikieden.github.io/ai-books/thumbs/gwm.gif" alt=""><span><span class="t">生成式世界模型</span><span class="m" style="display:block">12 章 · 12 アニメーション · 24 カード</span></span></a><a class="brow" href="https://wikieden.github.io/reading-gr00t2/"><img loading="lazy" src="https://wikieden.github.io/ai-books/thumbs/gr00t2.gif" alt=""><span><span class="t">读懂 GR00T 2</span><span class="m" style="display:block">11 章 · 11 アニメーション · 24 カード</span></span></a><a class="brow" href="https://wikieden.github.io/reading-gemini-robotics/"><img loading="lazy" src="https://wikieden.github.io/ai-books/thumbs/gemini.gif" alt=""><span><span class="t">读懂 Gemini Robotics</span><span class="m" style="display:block">15 章 · 15 アニメーション · 52 カード</span></span></a><a class="brow" href="https://wikieden.github.io/self-improving-robots/"><img loading="lazy" src="https://wikieden.github.io/ai-books/thumbs/rsi.gif" alt=""><span><span class="t">RSI 与 WAM/VLA</span><span class="m" style="display:block">1 章 · 1 アニメーション · 10 カード</span></span></a></div><h3>ロボットシステム</h3><div class="blist"><a class="brow" href="https://wikieden.github.io/robot-architecture/"><img loading="lazy" src="https://wikieden.github.io/ai-books/thumbs/robot.gif" alt=""><span><span class="t">机器人软硬件架构</span><span class="m" style="display:block">10 章 · 14 アニメーション · 40 カード</span></span></a><a class="brow" href="https://wikieden.github.io/ros2-from-scratch/"><img loading="lazy" src="https://wikieden.github.io/ai-books/thumbs/ros2.gif" alt=""><span><span class="t">从零学 ROS 2</span><span class="m" style="display:block">20 章 · 21 アニメーション · 47 カード</span></span></a><a class="brow" href="https://wikieden.github.io/robot-edge-inference/"><img loading="lazy" src="https://wikieden.github.io/ai-books/thumbs/edge.gif" alt=""><span><span class="t">AI Infra 扩展 · 机器人端侧推理</span><span class="m" style="display:block">8 章 · 8 アニメーション · 16 カード</span></span></a></div>
+<h2 id="sites"><span class="eb">04</span>研究・調査サイト</h2><p class="lead">講義シリーズ以外の独立サイト：エンボディド AI のナレッジベース、オープンソースの追跡、技術調査とガイド。</p>
+<h3>エンボディド AI のナレッジと調査</h3><div class="sgrid"><a class="site" href="https://wikieden.github.io/embodied-brain-wiki/"><span class="ic">エ</span><span class="st">エンボディドブレイン Wiki<span class="su">wikieden.github.io/embodied-brain-wiki</span></span><p>反射型ロボットから知能エージェントまでの全体像をまとめたナレッジベース</p></a><a class="site" href="https://wikieden.github.io/embodied-zoo/"><span class="ic">E</span><span class="st">Embodied Zoo<span class="su">wikieden.github.io/embodied-zoo</span></span><p>13 の研究分野にわたるエンボディド AI オープンソースの追跡</p></a><a class="site" href="https://wikieden.github.io/Soul2Humanoid/"><span class="ic">S</span><span class="st">Soul2Humanoid<span class="su">wikieden.github.io/Soul2Humanoid</span></span><p>エンボディドブレインの技術方式の調査</p></a></div><h3>ガイドと振り返り</h3><div class="sgrid"><a class="site" href="https://wikieden.github.io/Freedom-To-Chatgpt-Claude-Agent/"><span class="ic">A</span><span class="st">AI プロンプト大全<span class="su">wikieden.github.io/Freedom-To-Chatgpt-Claude-Agent</span></span><p>初心者向けの ChatGPT / Claude プロンプトと使い方ガイド</p></a><a class="site" href="https://wikieden.github.io/freeroad/"><span class="ic">F</span><span class="st">Freeroad 実践メモ<span class="su">wikieden.github.io/freeroad</span></span><p>マルチプラットフォームのプロキシ振り分け設定の記録</p></a></div>
+<section class="lab" id="projects"><div class="lin"><div class="kick">open source</div><h2>オープンソースプロジェクト</h2>
+<p class="lead">自分のリポジトリのみ。エンボディドブレインとロボット基盤が先、Agent 開発ツールが後です。</p>
+<h3>まもなく公開</h3><div class="plist"><div class="proj"><span class="pn">OpenRobotAgents</span><span class="pm">2026-12-22 公開 · あと <span data-to="2026-12-22"></span></span><p>マルチモーダル対話に対応したオープンソースのロボット AgentOS。音声と視覚を一つの Agent ランタイムにつなぎ、同じ役割・知識・スキルを異なる機種で再利用でき、プライベート運用と複数台協調にも対応します。MicroDuck、XGO-Duck、シミュレーションに対応済みで、2 台の MuJoCo 協調も検証済みです。</p></div></div><h3>エンボディド AI · Chronotope エンボディドブレイン</h3><div class="plist"><div class="proj"><a class="pn" href="https://github.com/wikieden/tempomem">tempomem</a><span class="pm"><i class="ld" style="background:#3572A5"></i>Python · ★ 3</span><p>Spatial memory layer for AI agents — RGB-D / point clouds to a persistent, queryable, LLM-native 3D scene graph. Mem0 for 3D space.</p></div><div class="proj"><a class="pn" href="https://github.com/wikieden/worldsense">worldsense</a><span class="pm"><i class="ld" style="background:#3572A5"></i>Python</span><p>Chronotope 的眼睛：把 RGB(-D) 画面变成世界坐标系下的检测结果，交给记忆层</p></div><div class="proj"><a class="pn" href="https://github.com/wikieden/mindloop">mindloop</a><span class="pm"><i class="ld" style="background:#3572A5"></i>Python</span><p>Chronotope 的大脑：把记忆、推理和感知绑成一个认知循环的 LLM 层</p></div><div class="proj"><a class="pn" href="https://github.com/wikieden/bodylink">bodylink</a><span class="pm"><i class="ld" style="background:#3572A5"></i>Python</span><p>bodylink — executor-adapter layer for Chronotope (MockBody + multi-model manifests + Genesis sim)</p></div><div class="proj"><a class="pn" href="https://github.com/wikieden/voicelink">voicelink</a><span class="pm"><i class="ld" style="background:#3572A5"></i>Python</span><p>voicelink — voice I/O (ASR/TTS) for Chronotope; fills mindloop Listener/Speaker seams</p></div><div class="proj"><a class="pn" href="https://github.com/wikieden/skillforge">skillforge</a><span class="pm"><i class="ld" style="background:#3572A5"></i>Python</span><p>skillforge — ENPIRE self-learning lab for Chronotope (research track)</p></div><div class="proj"><a class="pn" href="https://github.com/wikieden/SpatialRobot">SpatialRobot</a><span class="pm"><i class="ld" style="background:#8b949e"></i>Makefile · ★ 1</span><p>Embodied-brain workspace: uv workspace + submodules for spatialmem (memory), spatialmem-perception (eyes), spatialmem-brain (brain)</p></div></div><h3>エンボディド AI</h3><div class="plist"><div class="proj"><a class="pn" href="https://github.com/wikieden/Soul2Humanoid">Soul2Humanoid</a><span class="pm"><i class="ld" style="background:#3572A5"></i>Python · ★ 6</span><p>Soul2Humanoid — 具身大脑技术方案调研</p></div><div class="proj"><a class="pn" href="https://github.com/wikieden/embodied-brain-wiki">embodied-brain-wiki</a><span class="pm">★ 1</span><p>Embodied Brain Wiki - 从反射型机器人到智能体的全景知识库</p></div><div class="proj"><a class="pn" href="https://github.com/wikieden/embodied-zoo">embodied-zoo</a><span class="pm">★ 1</span><p>具身智能开源项目的动物园 — 13个研究方向全景追踪</p></div></div><h3>オープンソース Agent Skills</h3><div class="plist"><div class="proj"><a class="pn" href="https://github.com/wikieden/humanoid-robotics-skills">humanoid-robotics-skills</a><span class="pm"><i class="ld" style="background:#3572A5"></i>Python · ★ 1</span><p>Open agent skills for humanoid robotics development, from teleoperation and policy training to safety verification.</p></div><div class="proj"><a class="pn" href="https://github.com/wikieden/ai-model-dev-skills">ai-model-dev-skills</a><span class="pm"><i class="ld" style="background:#3572A5"></i>Python · ★ 1</span><p>Claude Code skills for the full AI model lifecycle: compute budgets, training, quantization, serving, edge deployment, evaluation and self-improvement loops. AI 模型全流程开发 Skills（中英双语）</p></div><div class="proj"><a class="pn" href="https://github.com/wikieden/MuseGameWorkshop">MuseGameWorkshop</a><span class="pm"><i class="ld" style="background:#3572A5"></i>Python</span><p>AI 辅助独立游戏制作工作流包：26 个游戏制作 Agent Skills + 模板与检查，适配 Three.js WebGPU / Unity / Unreal / Godot</p></div><div class="proj"><a class="pn" href="https://github.com/wikieden/hybrid-dispatcher">hybrid-dispatcher</a><span class="pm"><i class="ld" style="background:#3178c6"></i>TypeScript · ★ 1</span><p>A cross-platform agent skill for tiered model dispatch in multi-agent work: the main session (the model you chose — e.g. Fable 5) keeps all planning, judgment, and synthesis, while every sub-agent runs at the cheapest model tier that can do its job well</p></div><div class="proj"><a class="pn" href="https://github.com/wikieden/cage-setup-skill">cage-setup-skill</a><span class="pm"><i class="ld" style="background:#3572A5"></i>Python</span><p>Codex skill for installing Claude-Cage and configuring verified proxy chains</p></div></div><h3>AI Agent と開発ツール</h3><div class="plist"><div class="proj"><a class="pn" href="https://github.com/wikieden/viden">viden</a><span class="pm"><i class="ld" style="background:#dea584"></i>Rust · ★ 88</span><p>Rust-first reimplementation of a local agent CLI inspired by Claude Code.</p></div><div class="proj"><a class="pn" href="https://github.com/wikieden/vloop">vloop</a><span class="pm"><i class="ld" style="background:#89e051"></i>Shell · ★ 1</span><p>Three-layer closed-loop engineering for AI coding agents — plan-execute, acceptance-redesign, and human-review loops. 12 backends: claude/codex/opencode/gemini/aider/copilot/cursor-agent/droid/amp/qwen/goose/kiro-cli</p></div><div class="proj"><a class="pn" href="https://github.com/wikieden/clihub">clihub</a><span class="pm"><i class="ld" style="background:#3178c6"></i>TypeScript · ★ 3</span><p>One-command setup for AI CLI tools (Claude Code, Codex, Kiro) with skill management</p></div><div class="proj"><a class="pn" href="https://github.com/wikieden/jingubang">jingubang</a><span class="pm"><i class="ld" style="background:#3572A5"></i>Python · ★ 1</span><p>金箍棒 —— 中文网站聚合搜索 CLI 工具，一根搜遍中文互联网。</p></div><div class="proj"><a class="pn" href="https://github.com/wikieden/Freedom-To-Chatgpt-Claude-Agent">Freedom-To-Chatgpt-Claude-Agent</a><span class="pm"><i class="ld" style="background:#f1e05a"></i>JavaScript · ★ 1420</span><p>ChatGPT调教指南|咒语指南|聊天提示词指南|学习指南</p></div></div><h3>ゲームとバーチャルキャラクター</h3><div class="plist"><div class="proj"><a class="pn" href="https://github.com/wikieden/UnrealWaifu">UnrealWaifu</a><span class="pm"></span><p>Use ChatGPT and Unreal5 make yourself Waifu</p></div></div><h3>ネットワークとプロキシ設定</h3><div class="plist"><div class="proj"><a class="pn" href="https://github.com/wikieden/freeroad">freeroad</a><span class="pm"><i class="ld" style="background:#f1e05a"></i>JavaScript · ★ 2</span><p>Freeroad 分流配置-Shadowrocket/FLClash/Clash Verge Rev多平台多种不同工具，AI工具分流策略配置方案，安全评分轻松满分</p></div></div></div></section>
+<h2 id="about"><span class="eb">05</span>自己紹介</h2><p class="lead">データ・モデル・シミュレーション・エッジ実装まで、ロボット開発の全工程をチームで通し、自分でもコードを書き推論をチューニングしています。以前は人体モーションのセンシング、リアルタイム通信、生成 3D に取り組み、その流れがいまはすべてロボットにつながっています：遠隔操作、モーションリターゲティング、シミュレーションシーン、VLA / 世界モデルの学習。CTO と起業を経験し（コア資産は売却）、海外ピーク DAU 500 万超のソーシャルプロダクトを率いました。学んだことは、無料の図解講義シリーズにまとめています。</p><h3>得意分野</h3><div class="abg"><div class="ab"><div class="at">エンボディド AI の全工程</div><ul><li>VLA（Vision-Language-Action：視覚・言語・行動モデル）と WAM（World-Action Model：世界・行動モデル）の方向性判断、選定、タスク適応</li><li>データ収集、品質管理、学習、シミュレーション評価から実機検証までを一つのループに</li><li>アルゴリズム・データ・ハードウェア・基盤の各チームを束ね、性能・速度・安定性・コストの指標で改善を回す</li></ul></div><div class="ab"><div class="at">エッジ実装と推論最適化</div><ul><li>ロボット用モデルを自らエッジに実装し、TensorRT で推論を最適化</li><li>モデルのコンパイル、キャッシュ再利用、通信最適化を進め、数値一致と長時間稼働を検証</li></ul></div><div class="ab"><div class="at">AI Agent と開発ツール</div><ul><li>viden、vloop、clihub、hybrid-dispatcher を立ち上げ、アーキテクチャとコアモジュールを担当</li><li>Agent harness の設計：ツールインターフェース、コンテキストとメモリ、権限管理、長時間タスク</li><li>チームに AI コーディングを導入し、仕様・開発・レビュー・回帰の各段階にルールを整備</li></ul></div></div><h3>技術の軸</h3><p class="lead">経歴の幅は広く見えますが、実は 4 本の技術の流れがすべてロボットにつながっています。</p><div class="threads"><div class="th"><div class="tn"><span>01</span>人体モーションのセンシングと駆動</div><p class="was">深度カメラの骨格トラッキング、VR の手と全身のトラッキング、光学モーションキャプチャによるリアルタイムデジタルヒューマン、人型・動物キャラクターのリターゲティングと表情・動作の理解</p><p class="now"><b>→ ロボット</b>ロボットの遠隔操作、人からロボットへのモーションリターゲティング、人の動画データ処理、マルチモーダル対話</p></div><div class="th"><div class="tn"><span>02</span>リアルタイム通信と多端末同期</div><p class="was">VR ソーシャルの多チャンネル音声、多人数の状態同期とルーム分け。データ交換とデータ同期で発明特許 2 件</p><p class="now"><b>→ ロボット</b>遠隔操作の基盤：低遅延の音声・映像と制御指令の伝送、デバイス登録とマッチング、多端末の状態同期、タイムスタンプ整合</p></div><div class="th"><div class="tn"><span>03</span>生成 3D とシミュレーション</div><p class="was">拡散モデルとフローマッチング、3D 生成モデルのゼロからの学習。生成基盤の主な用途はロボットのシミュレーション環境とデジタルツイン（sim2sim：シミュレータ間の移行、real2sim：実環境をシミュレーション資産に変換）</p><p class="now"><b>→ ロボット</b>シミュレーション学習シーンを大量に生成し、VLA / 世界モデルの学習を支える</p></div><div class="th"><div class="tn"><span>04</span>マルチモデル Agent</div><p class="was">マルチモデルの創作 Agent とコーディング Agent</p><p class="now"><b>→ ロボット</b>ロボット Agent 基盤とエンボディドブレイン</p></div></div><h3>経歴</h3><ol class="career"><li><span class="yr">現在</span><div><div class="at">Physical AI 研究開発責任者</div><p>ロボットのソフトウェア・アルゴリズム・基盤開発を統括：遠隔操作と教示データ、人からロボットへのリターゲティング、シミュレーションシーン、VLA / 世界モデルの学習から、エッジ実装と実機検証まで。</p></div></li><li><span class="yr">AIGC</span><div><div class="at">AIGC 基盤 技術責任者</div><p>文章・画像・動画・3D・コードを生成する基盤を主導し、3D 生成モデルをゼロから学習するチームを率いた。</p><p class="cont">→ 基盤の主な用途はロボットのシミュレーションとデジタルツインで、3D シーン生成は後にシミュレーション学習シーンの大量生成に直接使われた。</p></div></li><li><span class="yr">ソーシャル・デジタルヒューマン</span><div><div class="at">技術チーム責任者 / チーフアーキテクト</div><p>多国籍チームでグローバルなソーシャルプロダクトを開発し、海外ピーク DAU 500 万超。光学モーションキャプチャで表情と動作を駆動する自社リアルタイムデジタルヒューマンを主導。</p><p class="cont">→ 人型・動物キャラクターのリターゲティングや表情・動作の理解は、ロボットの人→ロボットのリターゲティングやマルチモーダル対話と同種の問題。</p></div></li><li><span class="yr">起業</span><div><div class="at">VR 企業 創業者 兼 CEO / CTO</div><p>VR ソーシャルと VR ゲームを開発：手と全身のトラッキング、多チャンネル音声、多人数同期。発明特許 2 件を取得し、コア資産を売却。</p><p class="cont">→ リアルタイム通信と同期の技術は、ロボット遠隔操作の基盤と多くの共通技術を持つ。</p></div></li><li><span class="yr">BAT</span><div><div class="at">BAT（中国三大ネット企業）の技術専門家、のち BAT 系企業の CTO / 技術パートナー</div><p>システム・基盤開発チームの統率から、技術基盤と組織全体の責任者へ。</p></div></li><li><span class="yr">マイクロソフト</span><div><div class="at">ソフトウェアエンジニア</div><p>OS と検索基盤から始め、深度カメラの骨格トラッキングにも携わり、システム開発の土台を築いた。</p><p class="cont">→ 骨格トラッキングが人体モーションの流れの出発点。</p></div></li></ol><p class="lead">学歴：コンピュータサイエンス修士（パターン認識と人工知能）。</p><h3>趣味</h3><div class="abg"><div class="ab"><div class="at">ロボット・ハードウェア作り</div><p>個人プロジェクト MicroDino：MicroDuck のオープンソースエコシステムを基に、Rust のコアコード、ハードとソフトの構成、運動制御を担当。歩行・起き上がり・着座のポリシーを AI と協力して学習し、シミュレーション評価と ONNX 出力まで。</p></div><div class="ab"><div class="at">執筆と知識共有</div><p>学んだことを図解講義に。一度に一つの小さな概念を、アニメーション、コード、復習カード付きで。</p></div><div class="ab"><div class="at">ネットワークとツール</div><p>プロキシの振り分け、セルフホスト、効率化ツール。自動化できるものは自動化したい。</p></div></div>
+<h2 id="posts"><span class="eb">06</span>記事</h2><p class="lead">新しい内容はすべて講義に書いています。ここにあるのはボリュメトリック映像に取り組んでいた頃の 2 本です。 <span class="note">（中国語）</span></p>
+<ul class="posts"><li><span class="d">2021-02-11</span><a href="../blog/volumetric_media_2020/index.html">未来媒体的最终形态：体三维全息投影，引爆 AR / VR 消费市场的关键点</a><p>为什么体三维（volumetric）视频会是 AR / VR 最打动人的内容形态。</p></li><li><span class="d">2019-09-09</span><a href="../blog/volumetric_vod_intro/index.html">体三维视频在 4G / 5G 条件下的 VOD 点播方案介绍</a><p>体三维视频从采集到点播的工作流，以及 HypeVR 与 Draco 压缩的对比。</p></li></ul>
+<section class="cta"><h2 id="contact"><span class="eb">07</span>連絡・協業</h2><p>ご連絡は <a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a> まで。協業できる分野：</p><ul><li>講義の誤り指摘や提案</li><li>講座 / 企業研修</li><li>コンテンツ協業と転載許諾</li><li>シリーズへのスポンサー</li></ul>
+<p>スポンサーについてはメールでご連絡ください.</p><a class="btn p" href="mailto:wikieden@gmail.com">メールを送る</a></section>
+
+</main>
+<div class="wk-foot"><span class="wk-q">役に立ちましたか？</span><span class="wk-gh"><a href="https://github.com/wikieden/wikieden.github.io" title="在 GitHub 上给 wikieden.github.io 点星"><img src="https://img.shields.io/github/stars/wikieden/wikieden.github.io?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← ホームへ</a></div>
+<footer class="ft"><div class="fc"><div class="fb">wikieden</div><p>Physical AI 研究開発責任者 · 元 CTO / 起業家. ベテランのソフトウェアエンジニア。OS から仮想世界へ、そしていま AI に身体を。</p></div>
+<div class="fc"><div class="fh">ナビゲーション</div><a href="index.html#about">自己紹介</a><a href="index.html#books">講義</a><a href="index.html#sites">その他のサイト</a><a href="index.html#projects">オープンソース</a><a href="../blog/index.html">記事</a></div>
+<div class="fc"><div class="fh">リンク</div><a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️</a><a href="https://wikieden.github.io/ai-books/glossary.html">用語集</a><a href="https://github.com/wikieden">GitHub</a></div>
+<div class="fc"><div class="fh">連絡・協業</div><a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a><span>講義の誤り指摘や提案 · 講座 / 企業研修 · コンテンツ協業と転載許諾 · シリーズへのスポンサー</span></div>
+<div class="fcp">© 2026 wikieden</div></footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>(function(){
+var cvs=document.getElementById("hero3d");if(!cvs)return;
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(!window.THREE){cvs.remove();return}
+var R;try{R=new THREE.WebGLRenderer({canvas:cvs,antialias:true,alpha:true})}catch(e){cvs.remove();return}
+R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));R.outputEncoding=THREE.sRGBEncoding;
+var S=new THREE.Scene(),C=new THREE.PerspectiveCamera(34,1,.1,100);C.position.set(0,.6,11);
+var hemi=new THREE.HemisphereLight(0xdfe8ff,0x1a2030,.3),key=new THREE.DirectionalLight(0xffffff,1.1),
+ rimA=new THREE.PointLight(0x2f6fdf,3.2,16),rimB=new THREE.PointLight(0xff6a3d,1.8,16),fill=new THREE.DirectionalLight(0x9fb6ff,.35);
+key.position.set(5,6,8);fill.position.set(-6,2,4);rimA.position.set(-3.2,2.6,-2.2);rimB.position.set(3.2,1.2,-2.6);S.add(hemi,key,fill,rimA,rimB);
+/* 环境反射：用几块发光板拼一个"摄影棚"，烘成反射贴图，金属和装甲才有高光 */
+try{var pm=new THREE.PMREMGenerator(R),es=new THREE.Scene(),eb=function(c,w,h,x,y,z,ry){var m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};
+ es.background=new THREE.Color(0x10141c);eb(0xffffff,6,2,0,6,2);eb(0x9fc0ff,3,5,-6,1,1);eb(0xffb080,3,5,6,1,-1);eb(0xffffff,5,2,0,1,7);eb(0x3060c0,8,3,0,-5,0);
+ S.environment=pm.fromScene(es,.02).texture;pm.dispose()}catch(e){}
+var world=new THREE.Group();S.add(world);
+/* 柔光晕贴图：做发光部位的 bloom 感 */
+function glowTex(){var c=document.createElement("canvas");c.width=c.height=128;var g=c.getContext("2d"),r=g.createRadialGradient(64,64,0,64,64,64);
+ r.addColorStop(0,"rgba(255,255,255,1)");r.addColorStop(.25,"rgba(255,255,255,.55)");r.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=r;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
+var GT=glowTex(),glows=[];
+function glow(parent,x,y,z,s,col){var m=new THREE.SpriteMaterial({map:GT,color:col||0xffffff,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.85});
+ var sp=new THREE.Sprite(m);sp.position.set(x,y,z);sp.scale.set(s,s,1);parent.add(sp);glows.push(sp);return sp}
+/* 知识星球 */
+var planet=new THREE.Group();planet.position.set(.2,1.0,-4.5);world.add(planet);
+var core=new THREE.Mesh(new THREE.IcosahedronGeometry(2.4,1),new THREE.MeshBasicMaterial({wireframe:true,transparent:true,opacity:.32}));
+var shell=new THREE.Mesh(new THREE.IcosahedronGeometry(1.9,2),new THREE.MeshBasicMaterial({transparent:true,opacity:.07}));planet.add(core,shell);
+var ring=new THREE.Mesh(new THREE.TorusGeometry(3.3,.01,8,200),new THREE.MeshBasicMaterial({transparent:true,opacity:.3}));ring.rotation.x=1.36;ring.position.y=-.2;world.add(ring);
+var ring2=new THREE.Mesh(new THREE.TorusGeometry(3.9,.006,8,200),new THREE.MeshBasicMaterial({transparent:true,opacity:.18}));ring2.rotation.set(1.2,.3,0);ring2.position.y=.2;world.add(ring2);
+/* 材质：白色主装甲 + 主题色胸甲 / 条纹 + 红色腰扣与脚甲 + 金色 V 角与散热片 + 深色金属骨架 */
+var armor=new THREE.MeshStandardMaterial({color:0xe9edf3,metalness:.15,roughness:.34,envMapIntensity:.55}),
+ frame=new THREE.MeshStandardMaterial({color:0x2a2f38,metalness:.85,roughness:.3}),
+ joint=new THREE.MeshStandardMaterial({color:0x14171c,metalness:.95,roughness:.22}),
+ chrome=new THREE.MeshStandardMaterial({color:0xcfd6df,metalness:1,roughness:.12}),
+ trim=new THREE.MeshStandardMaterial({color:0x2f6fdf,metalness:.3,roughness:.3,envMapIntensity:.6}),
+ redA=new THREE.MeshStandardMaterial({color:0xc8323c,metalness:.25,roughness:.34,envMapIntensity:.5}),
+ gold=new THREE.MeshStandardMaterial({color:0xf2c14e,metalness:.9,roughness:.2,emissive:0x4a3000,emissiveIntensity:.35}),
+ energy=new THREE.MeshStandardMaterial({color:0x2f6fdf,emissive:0x2f6fdf,emissiveIntensity:2,metalness:0,roughness:.2}),
+ red=new THREE.MeshStandardMaterial({color:0xff3b3b,emissive:0xff2020,emissiveIntensity:1.6});
+/* 几何工具：挤出多边形（带倒角）、方截锥（棱角肢体）、盒、圆柱、球 */
+function shp(a){var s=new THREE.Shape();s.moveTo(a[0],a[1]);for(var i=2;i<a.length;i+=2)s.lineTo(a[i],a[i+1]);s.closePath();return s}
+function ext(a,d,bv,m){var g=new THREE.ExtrudeGeometry(shp(a),{depth:d,bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelSegments:1,curveSegments:1});g.center();return new THREE.Mesh(g,m)}
+function fr(rt,rb,h,m,sx,sz){var g=new THREE.CylinderGeometry(rt,rb,h,4,1);g.rotateY(Math.PI/4);var o=new THREE.Mesh(g,m);o.scale.set(sx||1,1,sz||1);return o}
+function oc(rt,rb,h,m,sx,sz){var g=new THREE.CylinderGeometry(rt,rb,h,8,1);g.rotateY(Math.PI/8);var o=new THREE.Mesh(g,m);o.scale.set(sx||1,1,sz||1);return o}
+function bx(w,h,d,m){return new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m)}
+function cy(r,h,m,seg){return new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg||20),m)}
+function sp(r,m){return new THREE.Mesh(new THREE.SphereGeometry(r,20,14),m)}
+function at(o,x,y,z,rx,ry,rz){o.position.set(x,y,z);o.rotation.set(rx||0,ry||0,rz||0);return o}
+function add(p){for(var i=1;i<arguments.length;i++)p.add(arguments[i]);return arguments[1]}
+var mech=new THREE.Group();world.add(mech);
+var body=new THREE.Group();mech.add(body);
+/* 腰、腹 */
+var waist=add(body,at(oc(.36,.3,.3,frame,1.45,1),0,0,0));
+for(var i=0;i<3;i++)add(body,at(oc(.3-.02*i,.27-.02*i,.1,joint,1.5,1),0,.22+i*.11,0));
+[-1,1].forEach(function(s){for(var k=0;k<2;k++)add(body,at(ext([-.13,.06,.13,.06,.11,-.06,-.11,-.06],.06,.015,armor),s*.15,.27+k*.15,.27))});
+/* 胸：白色主体 + 主题色左右胸甲 + 中线龙骨 + 金色散热片 + 能量核心 */
+var chest=add(body,at(ext([-.74,.46,.74,.46,.66,-.14,.36,-.4,-.36,-.4,-.66,-.14],.72,.04,armor),0,1.02,0));
+[-1,1].forEach(function(s){
+ var pl=add(body,at(ext([.04,.38,.64,.38,.6,-.06,.3,-.32,.04,-.32],.08,.02,trim),s*.33,1.07,.42));if(s<0)pl.scale.x=-1;
+ for(var k=0;k<4;k++)add(body,at(bx(.24,.028,.04,gold),s*.4,1.26-k*.065,.49,0,0,-s*.06));
+ add(body,at(bx(.05,.18,.05,frame),s*.6,.94,.42,0,0,s*.2))});
+add(body,at(ext([-.07,.4,.07,.4,.09,-.3,0,-.4,-.09,-.3],.12,.015,armor),0,1.02,.44));
+add(body,at(ext([-.05,.08,.05,.08,0,-.1],.04,.01,energy),0,.86,.52));glow(body,0,.86,.58,.42);
+/* 领口与颈 */
+add(body,at(ext([-.42,.08,.42,.08,.34,-.08,-.34,-.08],.5,.02,armor),0,1.5,-.02));
+add(body,at(cy(.12,.1,frame),0,1.58,0));
+/* 背包：两支光剑柄 + 两个推进器喷口 */
+add(body,at(ext([-.36,.32,.36,.32,.4,-.2,.24,-.36,-.24,-.36,-.4,-.2],.3,.03,frame),0,1.05,-.52));
+add(body,at(bx(.5,.08,.06,trim),0,1.28,-.69));
+var flames=[];[-1,1].forEach(function(s){
+ var h=at(new THREE.Group(),s*.24,1.42,-.58,-.3,0,s*.18);body.add(h);add(h,at(cy(.045,.42,armor),0,0,0),at(cy(.055,.06,frame),0,.2,0),at(cy(.05,.04,trim),0,-.1,0),at(cy(.03,.06,frame),0,.24,0));
+ var bell=add(body,at(new THREE.Mesh(new THREE.CylinderGeometry(.09,.15,.3,24,1,true),joint),s*.2,.72,-.74,.3));bell.material.side=THREE.DoubleSide;
+ add(body,at(cy(.1,.08,frame),s*.2,.88,-.69,.3));
+ var f=new THREE.Mesh(new THREE.ConeGeometry(.11,.8,24,1,true),new THREE.MeshBasicMaterial({color:0x2f6fdf,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}));
+ at(f,s*.2,.32,-.88,Math.PI+.3);body.add(f);flames.push({f:f,g:glow(body,s*.2,.5,-.84,.7)})});
+/* 头：头盔 + 横向发光面罩 + 面甲与红下巴 + 金色 V 角 + 额头红色感应器 + 耳部模块 */
+var head=new THREE.Group();head.position.set(0,1.66,.05);head.scale.setScalar(1.18);body.add(head);
+add(head,at(ext([-.21,.2,.21,.2,.26,.04,.21,-.1,-.21,-.1,-.26,.04],.44,.03,armor),0,.18,-.02));
+add(head,at(bx(.06,.05,.44,trim),0,.405,-.02));
+add(head,at(bx(.36,.17,.06,joint),0,.12,.22));
+var visor=add(head,at(bx(.34,.065,.04,energy),0,.15,.262));var vg=glow(head,0,.155,.3,1.05);
+add(head,at(bx(.4,.035,.08,armor),0,.2,.24,-.25));
+add(head,at(ext([-.12,.035,.12,.035,.075,-.09,-.075,-.09],.07,.015,armor),0,.05,.24));
+for(var k=0;k<2;k++)add(head,at(bx(.07,.012,.02,joint),0,.055-k*.03,.29));
+add(head,at(ext([-.05,.02,.05,.02,0,-.05],.06,.01,redA),0,-.03,.25));
+var vfin=[];[-1,1].forEach(function(s){var b=at(ext([0,0,.5,.34,.53,.4,.08,.12,0,.1],.022,.006,gold),s*.2,.47,.2);if(s<0)b.scale.x=-1;head.add(b);vfin.push(b);
+ add(head,at(cy(.075,.08,frame),s*.29,.12,-.02,0,0,Math.PI/2),at(cy(.08,.02,trim),s*.335,.12,-.02,0,0,Math.PI/2),at(cy(.012,.32,chrome,8),s*.3,.32,-.16,-.45,0,0))});
+add(head,at(ext([-.06,.06,.06,.06,0,-.07],.04,.01,gold),0,.33,.24));
+add(head,at(new THREE.Mesh(new THREE.OctahedronGeometry(.04),red),0,.34,.27));glow(head,0,.34,.31,.24,0xff4040);
+/* 手臂：球关节 + 大护肩 + 上臂骨架与袖甲 + 肘 + 前臂甲 + 五指手 */
+function arm(s){var sh=new THREE.Group();sh.position.set(s*.96,1.34,0);body.add(sh);
+ add(sh,at(sp(.17,joint),0,0,0));
+ add(sh,at(ext([-.27,.22,.27,.22,.32,.1,.32,-.2,-.32,-.2,-.32,.1],.66,.04,armor),s*.06,.1,0,0,0,s*.1));
+ add(sh,at(bx(.5,.05,.7,trim),s*.05,.34,0,0,0,s*.1));
+ add(sh,at(bx(.04,.22,.5,trim),s*.41,.0,0,0,0,s*.1));
+ add(sh,at(bx(.02,.12,.4,joint),s*.43,-.16,0,0,0,s*.1));
+ add(sh,at(cy(.12,.5,frame),s*.03,-.36,0));
+ add(sh,at(oc(.17,.15,.3,armor),s*.03,-.3,0));
+ var el=new THREE.Group();el.position.set(s*.03,-.64,0);sh.add(el);
+ add(el,at(cy(.11,.26,joint),0,0,0,0,0,Math.PI/2),at(ext([-.08,.08,.08,.08,0,-.1],.05,.01,armor),0,.02,-.14,0,0,0));
+ add(el,at(fr(.19,.25,.6,armor,1,1.12),0,-.38,0));
+ add(el,at(bx(.04,.44,.24,trim),s*.18,-.38,0));
+ add(el,at(oc(.15,.15,.08,frame),0,-.7,0));
+ var hd=new THREE.Group();hd.position.set(0,-.8,.01);el.add(hd);
+ add(hd,at(bx(.17,.15,.2,frame),0,0,0));
+ for(var k=0;k<4;k++){var f=at(new THREE.Group(),-s*.05,-.07,.075-k*.05,0,0,s*.25);hd.add(f);add(f,at(bx(.04,.07,.04,joint),0,-.035,0));var f2=at(new THREE.Group(),0,-.07,0,0,0,s*.6);f.add(f2);add(f2,at(bx(.036,.06,.036,joint),0,-.03,0))}
+ add(hd,at(bx(.04,.09,.045,joint),s*.07,-.06,.1,.3,0,-s*.2));
+ return {sh:sh,el:el,hand:hd}}
+var AL=arm(-1),AR=arm(1);AL.sh.rotation.set(.08,0,-.2);AR.sh.rotation.set(-.25,0,.16);AL.el.rotation.x=-.3;AR.el.rotation.x=-.75;
+/* 右手光束步枪 */
+var rifle=at(new THREE.Group(),.0,-.06,.12,1.12,0,0);AR.hand.add(rifle);
+add(rifle,at(bx(.12,.16,.78,frame),0,0,.12),at(bx(.13,.05,.6,armor),0,.1,.1),at(cy(.035,.5,joint),0,.01,.75,Math.PI/2),at(cy(.05,.08,trim),0,.01,.5,Math.PI/2),
+ at(cy(.04,.26,frame),0,.17,.05,Math.PI/2),at(cy(.042,.02,energy),0,.17,.18,Math.PI/2),at(bx(.07,.2,.1,joint),0,-.16,.18,.2),at(bx(.08,.14,.22,armor),0,-.02,-.36));
+/* 下体：护裆 + 红色腰扣 + 前 / 侧 / 后裙甲 */
+add(mech,at(ext([-.15,.1,.15,.1,.09,-.16,-.09,-.16],.32,.02,armor),0,-.24,.02));
+add(mech,at(ext([-.13,.05,.13,.05,0,-.08],.05,.01,redA),0,-.06,.3));
+add(mech,at(bx(.07,.05,.03,gold),0,-.04,.34));
+[-1,1].forEach(function(s){
+ var fs=add(mech,at(ext([-.15,.12,.15,.12,.13,-.2,-.11,-.2],.05,.015,armor),s*.22,-.24,.3,-.16,0,s*.06));
+ add(mech,at(bx(.26,.03,.04,trim),s*.22,-.42,.36,-.16,0,s*.06));
+ add(mech,at(ext([-.08,.16,.08,.16,.09,-.2,-.07,-.18],.24,.02,armor),s*.52,-.14,0,0,0,s*.14));
+ add(mech,at(bx(.03,.2,.18,trim),s*.62,-.12,0,0,0,s*.14))});
+add(mech,at(ext([-.3,.1,.3,.1,.26,-.16,-.26,-.16],.06,.015,armor),0,-.2,-.3,.2));
+/* 腿：球关节 + 大腿 + 尖膝甲 + 外扩小腿甲 + 液压杆 + 踝 + 红色脚甲 */
+function leg(s){var hp=new THREE.Group();hp.position.set(s*.27,-.3,0);mech.add(hp);hp.rotation.z=s*.1;
+ add(hp,at(sp(.15,joint),0,0,0));
+ add(hp,at(cy(.13,.7,frame),0,-.4,0));
+ add(hp,at(fr(.25,.21,.56,armor,1,1.08),0,-.36,0));
+ add(hp,at(bx(.03,.4,.2,trim),s*.19,-.36,0));
+ var kn=new THREE.Group();kn.position.y=-.8;hp.add(kn);
+ add(kn,at(cy(.12,.3,joint),0,0,0,0,0,Math.PI/2));
+ add(kn,at(ext([-.14,.17,.14,.17,.13,-.08,0,-.24,-.13,-.08],.12,.02,armor),0,.02,.22,-.12));
+ add(kn,at(bx(.06,.05,.03,gold),0,.08,.3,-.12));
+ add(kn,at(fr(.25,.36,.94,armor,1,1.28),0,-.58,0));
+ add(kn,at(bx(.05,.6,.24,trim),s*.25,-.58,.02,0,0,-s*.1));
+ for(var k=0;k<3;k++)add(kn,at(bx(.22,.025,.04,joint),0,-.7-k*.06,.33,-.1));
+ add(kn,at(bx(.16,.22,.05,frame),0,-.32,.3,-.08));
+ add(kn,at(cy(.035,.36,frame),0,-.34,-.27,.12),at(cy(.018,.3,chrome,8),0,-.56,-.3,.12));
+ add(kn,at(sp(.1,joint),0,-1.08,0));
+ add(kn,at(ext([-.17,.06,.17,.06,.2,-.06,-.2,-.06],.42,.02,armor),0,-1.06,-.02));
+ add(kn,at(bx(.44,.07,.74,joint),0,-1.24,.1));
+ add(kn,at(ext([-.19,.05,.19,.05,.22,-.05,-.22,-.05],.36,.02,redA),0,-1.16,.27,.16));
+ add(kn,at(bx(.36,.1,.2,armor),0,-1.16,-.18));
+ return {hp:hp,kn:kn}}
+var LL=leg(-1),LR=leg(1);LL.hp.rotation.x=-.2;LL.kn.rotation.x=.22;LR.hp.rotation.x=.1;LR.kn.rotation.x=.06;
+/* 刻线：装甲板外缘描一圈深色细线，像拼装模型的墨线 */
+var inkMat=new THREE.LineBasicMaterial({color:0x0b0e14,transparent:true,opacity:.5});
+mech.updateMatrixWorld(true);mech.traverse(function(o){if(o.isMesh&&(o.material===armor||o.material===trim||o.material===redA)){var e=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,28),inkMat);o.add(e)}});
+mech.position.y=.3;mech.scale.setScalar(.88);
+/* 脚下接地阴影 */
+var shc=document.createElement("canvas");shc.width=shc.height=128;var sg=shc.getContext("2d"),sr=sg.createRadialGradient(64,64,0,64,64,64);sr.addColorStop(0,"rgba(0,0,0,.55)");sr.addColorStop(1,"rgba(0,0,0,0)");sg.fillStyle=sr;sg.fillRect(0,0,128,128);
+var shadow=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.3),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shc),transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.set(0,-1.95,.05);world.add(shadow);
+/* 节点与连线 */
+var N=22,nodes=[],nodeGeo=new THREE.OctahedronGeometry(.07),nodeMat=new THREE.MeshBasicMaterial();
+for(var i=0;i<N;i++){var m=new THREE.Mesh(nodeGeo,nodeMat);nodes.push({m:m,g:glow(world,0,0,0,.22),r:2.6+(i%3)*.75,s:.14+.06*((i*7)%5)/5,p:i/N*Math.PI*2,inc:.22+((i*5)%7)/7*.7,az:(i*2.4)%(Math.PI*2)});world.add(m)}
+var lineGeo=new THREE.BufferGeometry(),lp=new Float32Array(N*2*3*2);lineGeo.setAttribute("position",new THREE.BufferAttribute(lp,3));
+var lines=new THREE.LineSegments(lineGeo,new THREE.LineBasicMaterial({transparent:true,opacity:.16,blending:THREE.AdditiveBlending}));world.add(lines);
+var P=1100,pg=new THREE.BufferGeometry(),pp=new Float32Array(P*3);
+for(var k=0;k<P;k++){var u=Math.random()*2-1,t=Math.random()*Math.PI*2,rr=5+Math.random()*10,q=Math.sqrt(1-u*u);pp[k*3]=rr*q*Math.cos(t);pp[k*3+1]=rr*u;pp[k*3+2]=rr*q*Math.sin(t)-6}
+pg.setAttribute("position",new THREE.BufferAttribute(pp,3));
+var dust=new THREE.Points(pg,new THREE.PointsMaterial({size:.03,transparent:true,opacity:.45,depthWrite:false}));S.add(dust);
+/* 主题色 */
+function cv(n,d){var v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();try{return new THREE.Color(v||d)}catch(e){return new THREE.Color(d)}}
+function theme(){var a=cv("--acc","#2f6fdf"),f=cv("--fg","#1f2328"),c=cv("--card","#ffffff"),b=cv("--bg","#fbfbfa");var dark=b.getHSL({}).l<.4;
+ [core.material,shell.material,ring.material,ring2.material,nodeMat,lines.material].forEach(function(m){m.color=a});
+ energy.color=a;energy.emissive=a;trim.color=a.clone().lerp(new THREE.Color(0x0a1530),dark?.4:.15);rimA.color=a;dust.material.color=f;
+ flames.forEach(function(o){o.f.material.color=a});glows.forEach(function(g){if(g.material.color.getHex()!==0xff4040)g.material.color=a});
+ armor.color=dark?new THREE.Color(0xc3cad4):new THREE.Color(0xe9edf3);frame.color=dark?new THREE.Color(0x1c2028):new THREE.Color(0x2b303a);draw()}
+new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",theme)}catch(e){}
+function size(){var w=cvs.clientWidth,h=cvs.clientHeight;if(!w||!h)return;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();
+ world.position.x=w>1200?3.7:(w>900?3.2:(w>720?2.3:0));world.position.y=w>720?-.15:.1;C.fov=w>720?34:37;C.updateProjectionMatrix();draw()}
+var mx=0,my=0,tx=0,ty=0,T=0,visible=true,cx=new THREE.Vector3();
+addEventListener("pointermove",function(e){tx=(e.clientX/innerWidth-.5);ty=(e.clientY/innerHeight-.5)},{passive:true});
+function L(a,b,k){return a+(b-a)*k}
+function pose(t){var br=Math.sin(t*1.4);
+ body.position.y=br*.015;chest.scale.set(1+br*.006,1+br*.01,1);
+ head.rotation.y=L(head.rotation.y,mx*1.0+Math.sin(t*.45)*.28,.06);head.rotation.x=L(head.rotation.x,my*.35-.04,.06);
+ AL.el.rotation.x=-.3+br*.03;AR.el.rotation.x=-.75-br*.02;AL.sh.rotation.x=.08+br*.02;AR.sh.rotation.x=-.25-br*.015;
+ var p=.5+.5*Math.sin(t*2.4);energy.emissiveIntensity=1.4+1.4*p;vg.material.opacity=.5+.45*p;
+ flames.forEach(function(o,i){var fl=.85+.3*Math.sin(t*23+i*2)+.15*Math.sin(t*37+i);o.f.scale.set(1,fl,1);o.g.material.opacity=.45+.35*fl})}
+function place(t){mech.updateMatrixWorld(true);waist.getWorldPosition(cx);world.worldToLocal(cx);cx.y+=1.0;var j=0;
+ for(var i=0;i<N;i++){var o=nodes[i],a=o.p+t*o.s,x=o.r*Math.cos(a),z=o.r*Math.sin(a),y=z*Math.sin(o.inc)+.5;z=z*Math.cos(o.inc);
+  var ca=Math.cos(o.az),sa=Math.sin(o.az),X=x*ca-z*sa,Z=x*sa+z*ca;o.m.position.set(X,y,Z);o.g.position.set(X,y,Z);o.m.rotation.y=t*2+i;
+  lp[j++]=cx.x;lp[j++]=cx.y;lp[j++]=cx.z;lp[j++]=X;lp[j++]=y;lp[j++]=Z;var nb=nodes[(i+1)%N].m.position;lp[j++]=X;lp[j++]=y;lp[j++]=Z;lp[j++]=nb.x;lp[j++]=nb.y;lp[j++]=nb.z}
+ lineGeo.attributes.position.needsUpdate=true}
+function draw(){pose(T);place(T);R.render(S,C)}
+function loop(){if(visible){T+=.016;mx=L(mx,tx,.035);my=L(my,ty,.035);
+ core.rotation.y+=.0018;core.rotation.x+=.0007;shell.rotation.y-=.001;ring.rotation.z+=.001;ring2.rotation.z-=.0007;dust.rotation.y+=.0003;
+ mech.rotation.y=-.68+mx*.32+Math.sin(T*.3)*.05;world.rotation.x=my*.08;C.position.x=mx*.55;C.position.y=.6-my*.3;C.lookAt(world.position.x*.3,.2,0);draw()}
+ requestAnimationFrame(loop)}
+addEventListener("resize",size);mech.rotation.y=-.68;theme();size();
+if("IntersectionObserver" in window){new IntersectionObserver(function(es){visible=es[0].isIntersecting}).observe(cvs)}
+if(!reduce)requestAnimationFrame(loop);
+})();</script><script>(function(){
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;if(reduce)return;
+if(matchMedia("(hover: hover)").matches){document.querySelectorAll(".card,.proj,.ab,.site").forEach(function(el){
+ el.addEventListener("pointermove",function(e){var r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+  el.style.transform="perspective(800px) rotateX("+(-y*9)+"deg) rotateY("+(x*11)+"deg) translateZ(8px)";el.style.setProperty("--mx",(x+.5)*100+"%");el.style.setProperty("--my",(y+.5)*100+"%")});
+ el.addEventListener("pointerleave",function(){el.style.transform=""})})}
+if("IntersectionObserver" in window){var els=document.querySelectorAll("main h2,main h3,.card,.proj,.ab,.site,.posts li,.lead");
+ var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){var d=en.target;setTimeout(function(){d.classList.add("in");setTimeout(function(){d.classList.remove("rv","in")},800)},(d.dataset.i%6)*60);io.unobserve(d)}})},{rootMargin:"0px 0px -6% 0px"});
+ els.forEach(function(e,i){e.dataset.i=i;e.classList.add("rv");io.observe(e)})}
+})();</script><script>(function(){document.querySelectorAll("[data-to]").forEach(function(e){
+var d=Math.ceil((new Date(e.dataset.to+"T00:00:00+08:00")-new Date())/864e5);e.textContent=d>0?d+" 日":"公開済み"})})();</script>
+</body></html>
