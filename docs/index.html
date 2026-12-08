@@ -17,11 +17,19 @@
 :root[data-theme="light"] .lab{--bg:#f3f5f9;--fg:#0b1220;--mute:#5b6478;--line:#dde2ec;--card:#ffffff;--acc:#0d9488;--acc2:#7c3aed;--code:#eaeef5;--quote:#e9f6f4}:root[data-theme="sepia"] .lab{--bg:#f3f5f9;--fg:#0b1220;--mute:#5b6478;--line:#dde2ec;--card:#ffffff;--acc:#0d9488;--acc2:#7c3aed;--code:#eaeef5;--quote:#e9f6f4}:root[data-theme="green"] .lab{--bg:#f3f5f9;--fg:#0b1220;--mute:#5b6478;--line:#dde2ec;--card:#ffffff;--acc:#0d9488;--acc2:#7c3aed;--code:#eaeef5;--quote:#e9f6f4}
 
 .lab{background:var(--bg);color:var(--fg)}
-section.lab{position:relative;left:50%;width:100vw;margin-left:-50vw;padding:44px 0 40px;margin-top:56px;
- background:radial-gradient(40% 70% at 85% 0%,color-mix(in srgb,var(--acc2) 18%,transparent),transparent),
- radial-gradient(35% 60% at 5% 100%,color-mix(in srgb,var(--acc) 14%,transparent),transparent),
- linear-gradient(var(--line) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/40px 40px,var(--bg)}
-section.lab>.lin{max-width:1080px;margin:0 auto;padding:0 16px}
+/* 局部 C 区块做成页面里的一块圆角深色面板，四周留出纸面，不和纸面硬碰一条通栏直线 */
+section.lab{position:relative;isolation:isolate;overflow:hidden;width:min(1240px,calc(100vw - 32px));left:50%;transform:translateX(-50%);
+ margin:72px 0 64px;padding:56px 0 52px;border-radius:28px;border:1px solid color-mix(in srgb,var(--fg) 8%,transparent);
+ box-shadow:0 1px 0 color-mix(in srgb,#fff 6%,transparent) inset,0 40px 80px -48px rgba(10,12,20,.55),0 12px 28px -18px rgba(10,12,20,.35)}
+/* 网格底纹和光晕单独一层，在面板边缘淡出 */
+section.lab::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(45% 60% at 88% 0%,color-mix(in srgb,var(--acc2) 22%,transparent),transparent),
+ radial-gradient(40% 60% at 0% 100%,color-mix(in srgb,var(--acc) 15%,transparent),transparent),
+ linear-gradient(color-mix(in srgb,var(--line) 70%,transparent) 1px,transparent 1px) 0 0/40px 40px,
+ linear-gradient(90deg,color-mix(in srgb,var(--line) 70%,transparent) 1px,transparent 1px) 0 0/40px 40px;
+ -webkit-mask-image:radial-gradient(120% 90% at 50% 40%,#000 55%,transparent 100%);mask-image:radial-gradient(120% 90% at 50% 40%,#000 55%,transparent 100%)}
+@media (max-width:720px){section.lab{border-radius:20px;padding:40px 0 36px;margin:48px 0 40px}}
+section.lab>.lin{max-width:1080px;margin:0 auto;padding:0 28px}
 .lab a{color:var(--acc)}
 .lab h2,.lab h3{font-family:var(--sans);color:var(--fg);border:0}
 .lab h2::before{content:"// ";color:var(--acc);font-family:var(--mono);font-weight:400}
