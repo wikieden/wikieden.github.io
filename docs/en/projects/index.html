@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engineering · Projects · wikieden</title>
+<meta name="description" content="Physical AI engineering: a robot AgentOS, an embodied brain, robot-development skills, R&amp;D tooling, on-robot inference and a small biped — each with its problem, architecture…">
+<link rel="canonical" href="https://wikieden.github.io/en/projects/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="Engineering · Projects · wikieden">
+<meta property="og:description" content="Physical AI engineering: a robot AgentOS, an embodied brain, robot-development skills, R&amp;D tooling, on-robot inference and a small biped — each with its problem, architecture…">
+<meta property="og:url" content="https://wikieden.github.io/en/projects/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="de_DE">
+<link rel="alternate" hreflang="zh" href="https://wikieden.github.io/projects/">
+<link rel="alternate" hreflang="en" href="https://wikieden.github.io/en/projects/">
+<link rel="alternate" hreflang="ja" href="https://wikieden.github.io/ja/projects/">
+<link rel="alternate" hreflang="de" href="https://wikieden.github.io/de/projects/">
+<link rel="alternate" hreflang="x-default" href="https://wikieden.github.io/projects/">
+<meta property="og:image" content="https://wikieden.github.io/og/projects-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Engineering · Projects · wikieden">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/og/projects-en.png">
+<meta name="twitter:title" content="Engineering · Projects · wikieden">
+<meta name="twitter:description" content="Physical AI engineering: a robot AgentOS, an embodied brain, robot-development skills, R&amp;D tooling, on-robot inference and a small biped — each with its problem, architecture…">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script><style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+:root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}}
+:root[data-theme="light"]{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0}
+:root[data-theme="dark"]{--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}
+:root[data-theme="sepia"]{--bg:#f4ecdc;--fg:#3b3127;--mute:#7a6a58;--line:#e0d3ba;--card:#faf4e8;--acc:#9c4a26;--acc2:#3d6a8a;--code:#ebe0c9;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#8a3f22;--acc2:#2e6b4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#f0a07a;--acc2:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+body.lab{--bg:#07090d;--fg:#e8ecf3;--mute:#8b93a7;--line:#1b2130;--card:#0d1118;--acc:#5eead4;--acc2:#a78bfa;--code:#121826;--quote:#0c1a1a}
+:root[data-theme="light"] body.lab{--bg:#f3f5f9;--fg:#0b1220;--mute:#5b6478;--line:#dde2ec;--card:#ffffff;--acc:#0d9488;--acc2:#7c3aed;--code:#eaeef5;--quote:#e9f6f4}:root[data-theme="sepia"] body.lab{--bg:#f3f5f9;--fg:#0b1220;--mute:#5b6478;--line:#dde2ec;--card:#ffffff;--acc:#0d9488;--acc2:#7c3aed;--code:#eaeef5;--quote:#e9f6f4}:root[data-theme="green"] body.lab{--bg:#f3f5f9;--fg:#0b1220;--mute:#5b6478;--line:#dde2ec;--card:#ffffff;--acc:#0d9488;--acc2:#7c3aed;--code:#eaeef5;--quote:#e9f6f4}
+
+body.lab{background:var(--bg);color:var(--fg)}
+/* 页面里的 C 区块不换色：沿用页面当前主题的颜色（浅色就是纸色），只借 C 的版式——圆角面板、网格底纹、拼贴卡片、等宽标签 */
+section.lab{position:relative;isolation:isolate;overflow:hidden;width:min(1240px,calc(100vw - 32px));left:50%;transform:translateX(-50%);
+ margin:72px 0 64px;padding:56px 0 52px;border-radius:28px;border:1px solid var(--line);color:var(--fg);
+ background:color-mix(in srgb,var(--card) 55%,var(--bg))}
+/* 网格底纹和光晕单独一层，在面板边缘淡出 */
+section.lab::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(45% 60% at 88% 0%,color-mix(in srgb,var(--acc2) 7%,transparent),transparent),
+ radial-gradient(40% 60% at 0% 100%,color-mix(in srgb,var(--acc) 6%,transparent),transparent),
+ linear-gradient(color-mix(in srgb,var(--line) 45%,transparent) 1px,transparent 1px) 0 0/40px 40px,
+ linear-gradient(90deg,color-mix(in srgb,var(--line) 45%,transparent) 1px,transparent 1px) 0 0/40px 40px;
+ -webkit-mask-image:radial-gradient(120% 90% at 50% 40%,#000 55%,transparent 100%);mask-image:radial-gradient(120% 90% at 50% 40%,#000 55%,transparent 100%)}
+@media (max-width:720px){section.lab{border-radius:20px;padding:40px 0 36px;margin:48px 0 40px}}
+section.lab>.lin{max-width:1080px;margin:0 auto;padding:0 28px}
+.lab a{color:var(--acc)}
+.lab h2,.lab h3{color:var(--fg);border:0}
+body.lab h2,body.lab h3{font-family:var(--sans)}
+body.lab h2::before{content:"// ";color:var(--acc);font-family:var(--mono);font-weight:400}
+.lab .kick{font-family:var(--mono);letter-spacing:.14em}
+.lab .lead,.lab p{color:var(--mute)}
+.lab .bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(132px,auto);gap:14px}
+.lab .tile{position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:16px 18px;color:var(--fg);text-decoration:none;transition:box-shadow .25s,border-color .25s}
+.lab .tile:hover{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 32px color-mix(in srgb,var(--acc) 22%,transparent)}
+.lab .tile.w2{grid-column:span 2} .lab .tile.h2{grid-row:span 2}
+.lab .tile .t{font-weight:650;font-size:1.05em;line-height:1.4;color:var(--fg)} .lab .tile p{margin:6px 0 0;font-size:.92em;line-height:1.6}
+.lab .tile .m{font:12px/1.5 var(--mono);color:var(--mute);margin-bottom:4px}
+.lab .tile .go{margin-top:auto;padding-top:10px;font:12px var(--mono);color:var(--acc)}
+.lab .tile img{width:100%;border-radius:10px;border:1px solid var(--line);margin-top:10px;background:#fff}
+.lab .tile svg.mini{position:absolute;right:-8px;bottom:-8px;width:58%;opacity:.85;pointer-events:none}
+.lab .chip{display:inline-block;font:12px/1.6 var(--mono);padding:0 9px;border:1px solid var(--line);border-radius:999px;color:var(--mute);margin:0 4px 4px 0}
+.lab .chip.on{border-color:var(--acc);color:var(--acc)}
+.lab .btn{border-radius:999px;border-color:var(--acc);color:var(--acc)} .lab .btn.p{background:var(--acc);color:var(--bg)!important}
+.lab .cd{font:700 2.6em/1 var(--mono);color:var(--acc)}
+@media (max-width:900px){.lab .bento{grid-template-columns:1fr 1fr}.lab .tile.w2{grid-column:span 2}}
+@media (max-width:560px){.lab .bento{grid-template-columns:1fr}.lab .tile.w2{grid-column:auto}.lab .tile.h2{grid-row:auto}}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:700;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+.hero{padding:40px 0 24px}
+.hero h1{font-size:2.4em;line-height:1.2;margin:0 0 6px}
+.hero .role{font-size:1.15em;color:var(--acc);font-weight:600;margin:0 0 12px}
+.hero .tagline{font-size:1.1em;color:var(--mute);max-width:720px;margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding:0;list-style:none}
+.chips li{font-size:13px;padding:2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 16px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.btn.p{background:var(--acc);color:var(--bg)}
+h2{font-size:1.5em;margin:48px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:1.05em;color:var(--mute);margin:20px 0 8px}
+.lead{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover,.proj:hover{border-color:var(--acc)}
+.card img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#fff;border-bottom:1px solid var(--line)}
+.card .b{padding:10px 12px 12px} .card .t{font-weight:600;line-height:1.45} .card .m{color:var(--mute);font-size:13px}
+.badge{display:inline-block;margin-left:6px;padding:0 7px;border:1px solid var(--acc);border-radius:999px;font-size:12px;color:var(--acc);vertical-align:2px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.proj{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.proj .pn{font-weight:600;text-decoration:none} .proj .pm{color:var(--mute);font-size:13px;margin-left:8px}
+.proj p{margin:4px 0 0;font-size:.94em;color:var(--mute)} .proj .fork{font-size:12px;color:var(--mute);margin-top:4px}
+.abg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ab{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.career{list-style:none;margin:0 0 14px;padding:0 0 0 18px;border-left:2px solid var(--line)}
+.career li{position:relative;display:grid;grid-template-columns:112px 1fr;gap:4px 16px;padding:9px 0}
+.career li::before{content:"";position:absolute;left:-24px;top:17px;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 20%,transparent)}
+.career .yr{color:var(--acc);font-weight:600;font-size:.92em;padding-top:2px} .career .at{font-weight:600} .career p{margin:2px 0 0;color:var(--mute);font-size:.94em}
+@media(max-width:720px){.career li{grid-template-columns:1fr}}
+.career p.cont{color:var(--fg);opacity:.85;font-size:.9em}
+.threads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:6px 0 10px}
+.threads .th{border:1px solid var(--line);border-radius:6px;padding:12px 16px;background:color-mix(in srgb,var(--card) 70%,transparent)}
+.threads .tn{font-weight:650;font-family:var(--serif);font-size:1.05em} .threads .tn span{font:600 12px var(--mono);color:var(--acc);margin-right:8px}
+.threads p{margin:6px 0 0;font-size:.92em;line-height:1.65} .threads .was{color:var(--mute)}
+.threads .now b{color:var(--acc);font-weight:600;margin-right:6px}
+@media(max-width:720px){.threads{grid-template-columns:1fr}}
+.langs{display:inline-flex;align-items:center;gap:1px;margin:0 6px;border:1px solid var(--line);border-radius:4px;padding:1px}
+header.top .langs a{margin:0;padding:1px 7px;border-radius:3px;font-size:12.5px;line-height:1.6;text-decoration:none}
+header.top .langs a.on{background:var(--acc);color:var(--bg)!important}
+p.note,span.note{color:var(--mute);font-size:.9em}
+.ab .at{font-weight:600;margin-bottom:4px} .ab ul{margin:0;padding-left:1.2em;color:var(--mute);font-size:.94em} .ab p{margin:0;color:var(--mute);font-size:.94em}
+.posts{list-style:none;padding:0;margin:0} .posts li{padding:12px 0;border-bottom:1px solid var(--line)}
+.posts .d{color:var(--mute);font-size:13px;margin-right:10px;font-variant-numeric:tabular-nums} .posts a{font-weight:600;text-decoration:none}
+.posts p{margin:2px 0 0;color:var(--mute);font-size:.94em}
+article{max-width:780px;margin:0 auto} article img{max-width:100%;height:auto;border-radius:8px}
+article video{max-width:100%} article blockquote{margin:16px 0;padding:8px 16px;background:var(--quote);border-left:3px solid var(--acc);color:var(--mute)}
+article table{border-collapse:collapse;display:block;overflow-x:auto} article th,article td{border:1px solid var(--line);padding:6px 10px}
+article pre{background:var(--code);padding:12px;border-radius:8px;overflow-x:auto}
+footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+h2 .eb{display:inline-block;font-size:.55em;font-weight:700;letter-spacing:.12em;color:var(--acc);margin-right:12px;vertical-align:.35em;font-variant-numeric:tabular-nums}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.site{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:inherit;text-decoration:none}
+.site .ic{grid-row:span 2;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 45%,#000))}
+.site .st{font-weight:600;line-height:1.35} .site .su{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.site p{grid-column:2;margin:0;font-size:.92em;color:var(--mute)}
+.site:hover{border-color:var(--acc)}
+.cta{margin-top:56px;padding:8px 28px 28px;border-radius:20px;border:1px solid var(--line);
+  background:radial-gradient(80% 120% at 100% 0%,color-mix(in srgb,var(--acc) 18%,transparent),transparent 60%),var(--card)}
+.cta h2{margin-top:24px} .cta ul{columns:2;column-gap:32px;padding-left:1.2em} .cta li{margin:2px 0}
+@media (max-width:720px){.cta{padding:4px 18px 22px} .cta ul{columns:1}}
+.ld{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+footer.ft{display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr;gap:24px;border-top:1px solid var(--line);padding-top:32px;margin-top:24px}
+.ft .fb{font-weight:700;font-size:1.2em;color:var(--fg)} .ft p{margin:6px 0 0} .ft .fh{font-weight:600;color:var(--fg);margin-bottom:6px}
+.ft a{display:block;text-decoration:none;margin:3px 0} .ft .fcp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:720px){footer.ft{grid-template-columns:1fr 1fr}}
+
+body{font-family:var(--sans)}
+h1,h2,h3,header.top .brand{font-family:var(--serif)}
+h1{font-weight:700;letter-spacing:-.005em}
+h2{border-top:0;border-bottom:1px solid var(--line);padding:0 0 6px}
+.kick{font:600 12px/1.4 var(--sans);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
+.btn{border-radius:3px}
+.btn.p{background:var(--acc);color:var(--bg)!important}
+blockquote{background:none;border-left:2px solid var(--acc);border-radius:0}
+details{border-radius:4px}
+.card{border-radius:4px}
+.tag{display:inline-block;font:500 11.5px/1.5 var(--sans);padding:0 8px;border-radius:2px;border:1px solid var(--line);color:var(--mute);margin-right:4px;vertical-align:1px}
+.tag.hot{border-color:var(--acc);color:var(--acc)} .tag.focus{border-color:var(--acc2);color:var(--acc2)}
+
+h2{font-family:var(--serif)}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:0 26px;margin:8px 0 0}
+.pillars a{display:block;padding:12px 0 6px;border-top:2px solid var(--fg);color:var(--fg);text-decoration:none}
+.pillars a .n{display:block;font:600 12px var(--sans);letter-spacing:.12em;color:var(--acc)}
+.pillars a b{font-family:var(--serif);font-size:1.12em} .pillars a b::after{content:" →";color:var(--acc)}
+.pillars a span.d{display:block;color:var(--mute);font-size:14px;line-height:1.65;margin-top:4px}
+.stg{list-style:none;margin:14px 0 4px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0 22px;counter-reset:st}
+.stg li{counter-increment:st;padding:10px 0 12px;border-top:1px solid var(--line)}
+.stg li::before{content:counter(st,decimal-leading-zero) " ";font:600 12px var(--sans);letter-spacing:.1em;color:var(--acc)}
+.stg b{font-family:var(--serif)} .stg p{margin:2px 0 0;color:var(--mute);font-size:13.5px;line-height:1.6}
+.focus{display:flex;flex-wrap:wrap;gap:6px 8px;margin:10px 0 0}
+.focus a{font-size:13.5px;padding:2px 10px;border:1px solid var(--line);border-radius:2px;color:var(--fg);text-decoration:none}
+.focus a:hover{border-color:var(--acc);color:var(--acc)}
+.blist{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.brow{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:start;padding:12px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.brow img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:3px}
+.brow .t{font-family:var(--serif);font-weight:700;line-height:1.4} .brow:hover .t{color:var(--acc)} .brow .m{color:var(--mute);font-size:12.5px}
+section.lab .proj{background:var(--card);border-color:var(--line);border-radius:14px}
+section.lab h3{color:var(--mute);font:600 13px var(--mono);letter-spacing:.08em;margin:26px 0 10px}
+section.lab .plist{gap:12px}
+@media (max-width:860px){.pillars,.stg{grid-template-columns:1fr 1fr}.blist{grid-template-columns:1fr}}
+
+.pj-hero{padding:28px 0 6px}.pj-hero h1{font-family:var(--serif);font-size:clamp(1.8em,3.6vw,2.5em);line-height:1.25;margin:6px 0 10px}
+.pj-hero .lead{max-width:780px}
+.pmap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 6px;margin:14px 0 6px;overflow-x:auto}
+.pmap .stg5{font:600 12.5px var(--sans);letter-spacing:.06em;color:var(--mute);padding:6px 8px;border-bottom:2px solid var(--fg);text-align:center}
+.pmap .stg5 b{display:block;color:var(--acc);font-size:11px;letter-spacing:.12em}
+.pmap a.bar{display:block;padding:7px 12px;border-radius:4px;color:var(--fg);text-decoration:none;font-size:13.5px;font-weight:600;
+  line-height:1.35;border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmap a.bar small{font-weight:400;color:var(--mute);margin-left:8px}
+.pmap a.bar:hover{border-color:var(--acc)}
+.pmap .s1{background:color-mix(in srgb,var(--acc) 34%,var(--card))}.pmap .s2{background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+.pmap .s3{background:color-mix(in srgb,var(--acc) 12%,var(--card))}.pmap .s4{background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.pmap .s5{background:color-mix(in srgb,var(--acc) 18%,var(--card))}.pmap .s6{background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.pmap-note{color:var(--mute);font-size:13px;margin:4px 0 0}
+.pjsec{margin-top:8px}
+.pcard{border-top:2px solid var(--fg);padding:14px 0 6px;margin:8px 0 18px}
+.pcard h3{font-family:var(--serif);font-size:1.3em;color:var(--fg);margin:0 0 4px}
+.pcard .st{display:inline-block;font:600 12px var(--sans);letter-spacing:.04em;padding:1px 9px;border-radius:999px;border:1px solid var(--acc);color:var(--acc);margin:0 8px 0 0;vertical-align:3px}
+.pcard dl{display:grid;grid-template-columns:120px 1fr;gap:6px 18px;margin:10px 0 0}
+.pcard dt{color:var(--mute);font-size:13px;font-weight:600;padding-top:2px}.pcard dd{margin:0;max-width:820px}
+.pcard ul.pts{margin:4px 0 0;padding-left:1.1em}.pcard ul.pts b{margin-right:6px}
+.chs{display:flex;flex-wrap:wrap;gap:6px 8px}.chs a{font-size:13px;padding:2px 9px;border:1px solid var(--line);border-radius:2px;color:var(--fg);text-decoration:none}
+.chs a:hover{border-color:var(--acc);color:var(--acc)}.chs a span{color:var(--mute);margin-right:5px}
+.rps{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px}.rps a{font-weight:600;text-decoration:none}.rps .m{color:var(--mute);font-weight:400;margin-left:4px;font-size:12.5px}
+.tl{list-style:none;padding:0;margin:4px 0 0}.tl li{padding:5px 0;border-bottom:1px dashed var(--line)}.tl li a{font-weight:600;margin-right:8px;text-decoration:none}
+table.flow{border-collapse:collapse;margin:12px 0 4px;font-size:13.5px;width:100%;max-width:760px}
+table.flow th,table.flow td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:center}table.flow th:first-child,table.flow td:first-child{text-align:left}
+table.flow td.y{color:var(--acc);font-weight:700}table.flow td.n{color:var(--line)}
+.ttl{list-style:none;padding:0;margin:8px 0 0;columns:2;column-gap:28px}.ttl li{padding:6px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.ttl li::before{content:"○ ";color:var(--acc)}
+.cloop{width:100%;max-width:900px;height:auto;margin:6px 0 4px}
+.cloop .nd rect{fill:var(--card);stroke:var(--line);stroke-width:1.5}.cloop .core rect{stroke:var(--acc);stroke-width:2.5}
+.cloop .nt{font:700 17px var(--serif);fill:var(--fg);text-anchor:middle}.cloop .nd2{font:13px var(--sans);fill:var(--mute);text-anchor:middle}
+.cloop .ar{stroke:var(--acc);stroke-width:2;fill:none}.cloop .ah{fill:var(--acc)}
+.cloop .al{font:12px var(--sans);fill:var(--mute);text-anchor:middle}
+.cloop .sf{fill:none;stroke:var(--acc);stroke-width:1.5;stroke-dasharray:6 6;opacity:.7}.cloop .sl{font:600 14px var(--sans);fill:var(--acc);text-anchor:middle}
+.lyr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.lyr section{border-top:2px solid var(--fg);padding:12px 0 10px}
+.lyr h3{font-family:var(--serif);font-size:1.15em;color:var(--fg);margin:0 0 6px}.lyr h3 .v{color:var(--acc);margin-right:8px}
+.lyr h3 a{font:600 13px var(--mono);margin-left:8px;text-decoration:none}
+.lyr p{margin:4px 0;font-size:.95em}.lyr p b{color:var(--mute);font-size:12.5px;margin-right:6px}
+.prn{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.prn li{border-left:2px solid var(--acc);padding:2px 0 2px 12px}.prn b{display:block;font-family:var(--serif)}.prn span{color:var(--mute);font-size:.92em}
+main pre{background:var(--code);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:13px;line-height:1.55}
+table.rt{border-collapse:collapse;font-size:14px;width:100%}table.rt td,table.rt th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+@media(max-width:760px){.pcard dl{grid-template-columns:1fr}.lyr{grid-template-columns:1fr}.ttl{columns:1}.pmap{grid-template-columns:repeat(5,120px)}}
+
+.wk-nav{background:var(--card);border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}
+.wk-nav .wk-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.wk-nav a{color:var(--fg);text-decoration:none}
+.wk-nav a:hover{color:var(--acc)}
+.wk-nav .wk-home{font-weight:700;letter-spacing:.02em}
+.wk-nav .wk-home::before{content:"◆ ";color:var(--acc)}
+.wk-nav .wk-links{display:flex;flex-wrap:wrap;gap:2px 12px}
+.wk-nav .wk-links a.on{color:var(--acc);font-weight:600}
+.wk-nav .wk-crumbs{color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 160px}
+.wk-nav .wk-crumbs a{color:var(--mute)} .wk-nav .wk-crumbs a:hover{color:var(--acc)}
+.wk-nav .wk-crumbs .sep{margin:0 5px;opacity:.6}
+.wk-gh{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+.wk-gh img{display:block;height:20px;border:0;border-radius:0;background:none}
+.wk-foot{max-width:860px;margin:32px auto 8px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px}
+.wk-foot .wk-q{font-weight:600;margin-right:4px}
+.wk-foot a{text-decoration:none}
+.wk-foot .wk-gh{margin-left:0}
+@media (max-width:640px){.wk-nav .wk-crumbs{flex-basis:100%;order:3}.wk-gh{margin-left:0}}
+</style></head><body>
+<nav class="wk-nav" aria-label="Site navigation"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="Back to home">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/">Books</a><a href="https://wikieden.github.io/ai-books/routes/">Routes</a><a href="https://wikieden.github.io/ai-books/graph/">Graph</a><a href="https://wikieden.github.io/#sites">Research</a><a href="https://wikieden.github.io/projects/">Engineering</a><a href="https://wikieden.github.io/#about">About</a></span><span class="wk-crumbs"><span>Engineering · Projects</span></span><span class="wk-gh"><a href="https://github.com/wikieden/wikieden.github.io" title="在 GitHub 上给 wikieden.github.io 点星"><img src="https://img.shields.io/github/stars/wikieden/wikieden.github.io?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
+<header class="top"><div class="in"><a class="brand" href="../../en/index.html">wikieden</a>
+<a href="../../en/index.html#tools">Tools</a><a href="../../en/index.html#routes">Routes</a><a href="../../en/index.html#books">Books</a><a href="../../en/index.html#sites">Sites</a><a href="../../en/projects/index.html">Projects</a><a href="../../en/index.html#about">About</a><a href="../../blog/index.html">Posts</a>
+<a href="../../en/index.html#contact">Contact</a><a href="https://github.com/wikieden">GitHub</a><span class="langs"><a href="../../projects/index.html" hreflang="zh" lang="zh" title="中文">中</a><a href="../../en/projects/index.html" hreflang="en" lang="en" title="English" class="on" aria-current="true">EN</a><a href="../../ja/projects/index.html" hreflang="ja" lang="ja" title="日本語">日</a><a href="../../de/projects/index.html" hreflang="de" lang="de" title="Deutsch">DE</a></span><span class="prefs" title="Font size and theme"><button type="button" data-fs-step="-1" aria-label="Smaller text">A−</button><button type="button" data-fs-step="1" aria-label="Larger text">A+</button><select id="ab-theme" aria-label="Theme"><option value="">System</option><option value="light">Light</option><option value="dark">Dark</option><option value="sepia">Sepia</option><option value="green">Green</option><option value="navy">Navy</option></select></span></div></header>
+<main>
+<section class="pj-hero"><div class="kick">engineering · projects</div>
+<h1>What I teach, I also build</h1><p class="lead">This page places my robotics projects on one chain: data → models → simulation → edge → real robot. For each: what problem it solves, how it is built, where it stands, and which lecture chapters explain the ideas. The books explain; these projects show it runs.</p></section>
+<h2 id="map">System map</h2><p class="lead">Columns are the five stages from data to a real robot; each band is the span a project covers, darker means closer to the robot. Click a band to jump to it.</p><div class="pmap"><div class="stg5" style="grid-row:1"><b>01</b>Data</div><div class="stg5" style="grid-row:1"><b>02</b>Models</div><div class="stg5" style="grid-row:1"><b>03</b>Simulation</div><div class="stg5" style="grid-row:1"><b>04</b>Edge</div><div class="stg5" style="grid-row:1"><b>05</b>Real robot</div><a class="bar s1" style="grid-row:2;grid-column:3/6" href="#ora" title="OpenRobotAgents">OpenRobotAgents<small>Robot agent platform</small></a><a class="bar s2" style="grid-row:3;grid-column:3/6" href="#chronotope" title="Chronotope">Chronotope<small>Embodied brain</small></a><a class="bar s6" style="grid-row:4;grid-column:2/6" href="#microdino" title="MicroDino">MicroDino<small>Robot bodies</small></a><a class="bar s5" style="grid-row:5;grid-column:4/5" href="#thorenv" title="ThorEnv">ThorEnv<small>Edge deployment</small></a><a class="bar s4" style="grid-row:6;grid-column:2/4" href="#harness4pi" title="Harness4Pi · Workbench4PI">Harness4Pi · Workbench4PI<small>R&amp;D toolchain</small></a><a class="bar s3" style="grid-row:7;grid-column:1/6" href="#humanoid-robotics-skills" title="humanoid-robotics-skills">humanoid-robotics-skills<small>Robot development skills</small></a><a class="bar s3" style="grid-row:8;grid-column:1/5" href="#ai-model-dev-skills" title="ai-model-dev-skills">ai-model-dev-skills<small>Robot development skills</small></a><a class="bar s4" style="grid-row:9;grid-column:1/6" href="#coding-tools" title="RoboCode · vloop · hybrid-dispatcher · clihub">RoboCode · vloop · hybrid-dispatcher · clihub<small>R&amp;D toolchain</small></a></div><p class="pmap-note">Skills and coding tools run through every stage; the platform, brain and robot sit after simulation.</p>
+<section class="pjsec" id="platform"><h2><span class="eb">01</span>Robot agent platform</h2><p class="lead">The flagship: one or many robots that talk, answer questions about what they see and run multi-step actions — across robot models, on-premises.</p><div class="pcard" id="ora"><h3><span class="st">Open-sourcing soon</span><span class="st">2026-12-22 · <span data-to="2026-12-22"></span></span>OpenRobotAgents · an open-source robot AgentOS</h3><dl><dt>Problem</dt><dd>Robots that can listen, see, talk and act — with one agent that moves across robot models, runs on-premises, and coordinates several robots at once.</dd><dt>Architecture</dt><dd>Edge-cloud design: a Go platform manages tenants, apps, knowledge bases and devices; a Python runner executes the agent; an on-robot agent connects microphones, cameras and the body. PostgreSQL + Redis for state. Every action is checked against device capabilities and permissions first, and confirmed by the robot's own receipt.</dd><dt>Highlights</dt><dd><ul class="pts"><li><b>Multiple robot models</b>Roles, knowledge and skills are reused across robots; a per-model adapter maps skills onto the body. MicroDuck and XGO-Duck adapters ship today; Unitree G1 has been integrated in software.</li><li><b>Private deployment</b>Self-hosted speech recognition, vision-language and text-to-speech models; reception still works offline.</li><li><b>Multi-robot</b>Robots share apps and knowledge but keep their own sessions and action logs; one microphone can address a single robot or the whole group, and any robot or the group can be stopped.</li><li><b>Verified</b>In a two-duck MuJoCo simulation, each robot avoids obstacles, stops in front of the speaker and nods; stopping one leaves the other running.</li></ul></dd><dt>Repositories</dt><dd>Repository link goes live on release day.</dd><dt>Chapters (in Chinese)</dt><dd><div class="chs"><a href="https://wikieden.github.io/agent-harness-from-scratch/lessons/01-agent-and-harness.html" title="从零造 Agent Harness · Agent = Model + Harness：模型只管下一步，其余都是 Harness"><span>从零造 Agent Harness</span>1 · Agent = Model + Harness</a><a href="https://wikieden.github.io/agent-harness-from-scratch/lessons/10-constrain-verify-correct.html" title="从零造 Agent Harness · 约束、验证、纠正：出错是常态，出事不是"><span>从零造 Agent Harness</span>10 · 约束、验证、纠正</a><a href="https://wikieden.github.io/reading-gemini-robotics/lessons/08-er-orchestrator.html" title="读懂 Gemini Robotics · ER 当 Orchestrator：把 VLA 变成工具"><span>读懂 Gemini Robotics</span>8 · ER 当 Orchestrator</a><a href="https://wikieden.github.io/robot-architecture/lessons/08-autonomy-stack.html" title="机器人软硬件架构 · 自主栈：从模块化流水线到端到端 VLA 与双系统"><span>机器人软硬件架构</span>8 · 自主栈</a><a href="https://wikieden.github.io/robot-edge-inference/lessons/07-power-and-cloud.html" title="AI Infra 扩展 · 机器人端侧推理 · 功耗、散热和端云分工"><span>AI Infra 扩展 · 机器人端侧推理</span>7 · 功耗、散热和端云分工</a></div></dd></dl></div></section>
+<section class="pjsec" id="brain"><h2><span class="eb">02</span>Embodied brain</h2><p class="lead">One robot's cognitive stack: how what it sees becomes memory, and memory becomes answers and actions.</p><div class="pcard" id="chronotope"><h3><span class="st">Public · early</span>Chronotope embodied brain</h3><dl><dt>Problem</dt><dd>How a robot remembers what it has seen, can still answer "where is the mug?" days later, and acts on that answer.</dd><dt>Architecture</dt><dd>See (worldsense) → remember (tempomem) → think (mindloop) → act (bodylink); voice (voicelink) plugs into the brain, and self-learning (skillforge) drives the whole loop from outside. Seven repos, versioned separately; SpatialRobot ties them into one workspace.</dd><dt>Repositories</dt><dd><div class="rps"><a href="https://github.com/wikieden/SpatialRobot">SpatialRobot</a><span class="m"><i class="ld" style="background:#8b949e"></i>Makefile · ★ 1</span><a href="https://github.com/wikieden/tempomem">tempomem</a><span class="m"><i class="ld" style="background:#3572A5"></i>Python · ★ 3</span><a href="https://github.com/wikieden/worldsense">worldsense</a><span class="m"><i class="ld" style="background:#3572A5"></i>Python</span><a href="https://github.com/wikieden/mindloop">mindloop</a><span class="m"><i class="ld" style="background:#3572A5"></i>Python</span><a href="https://github.com/wikieden/bodylink">bodylink</a><span class="m"><i class="ld" style="background:#3572A5"></i>Python</span><a href="https://github.com/wikieden/voicelink">voicelink</a><span class="m"><i class="ld" style="background:#3572A5"></i>Python</span><a href="https://github.com/wikieden/skillforge">skillforge</a><span class="m"><i class="ld" style="background:#3572A5"></i>Python</span></div></dd><dt>Chapters (in Chinese)</dt><dd><div class="chs"><a href="https://wikieden.github.io/embodied-navigation-vln/lessons/10-spatial-memory.html" title="具身导航 · VLN · 长期空间记忆：LingBot-Map 建图，LingBot-Navi 记住场景"><span>具身导航 · VLN</span>10 · 长期空间记忆</a><a href="https://wikieden.github.io/embodied-navigation-vln/lessons/12-my-stack.html" title="具身导航 · VLN · 我做的具身大脑与 TempoMem，以及可以直接用的后训练模型"><span>具身导航 · VLN</span>12 · 我做的具身大脑与 TempoMem，以及可以直接用的后训练模型</a><a href="https://wikieden.github.io/embodied-navigation-vln/lessons/07-dual-system.html" title="具身导航 · VLN · 双系统：慢的想、快的走，中间传什么"><span>具身导航 · VLN</span>7 · 双系统</a><a href="https://wikieden.github.io/agent-harness-from-scratch/lessons/06-memory-retrieval.html" title="从零造 Agent Harness · 记忆与知识：存在哪、怎么存、怎么找回来"><span>从零造 Agent Harness</span>6 · 记忆与知识</a><a href="https://wikieden.github.io/self-improving-robots/lessons/01-self-improvement-loop.html" title="RSI 与 WAM/VLA · 全景：RL 怎样让 VLA / WAM 自己变强"><span>RSI 与 WAM/VLA</span>1 · 全景</a></div></dd></dl><p><a class="btn p" href="chronotope/index.html">Chronotope in depth →</a></p></div></section>
+<section class="pjsec" id="skills"><h2><span class="eb">03</span>Robot development skills</h2><p class="lead">Working methods from robot and model R&D, written as skills a coding agent can use, laid out along the R&D flow.</p><table class="flow"><tr><th></th><th>Teleop</th><th>Data</th><th>Training</th><th>Evaluation</th><th>Deployment</th><th>Safety</th></tr><tr><td><a href="#humanoid-robotics-skills">humanoid-robotics-skills</a></td><td class="y">●</td><td class="y">●</td><td class="y">●</td><td class="y">●</td><td class="y">●</td><td class="y">●</td></tr><tr><td><a href="#ai-model-dev-skills">ai-model-dev-skills</a></td><td class="n">—</td><td class="y">●</td><td class="y">●</td><td class="y">●</td><td class="y">●</td><td class="n">—</td></tr></table><div class="pcard" id="humanoid-robotics-skills"><h3><span class="st">Public · in use</span>humanoid-robotics-skills</h3><dl><dt>Problem</dt><dd>Coding agents asked to calibrate sensors, collect teleoperation data, train and evaluate policies, deploy on ROS 2 or check safety lack the field's working methods and acceptance criteria.</dd><dt>Architecture</dt><dd>60 specialist skills plus one entry skill that picks a workflow and routes to them. Nine categories, led by grasping, planning and motion control (12), systems, deployment and safety (11), and perception, calibration and navigation (9); includes a six-stage robot RSI (recursive self-improvement) workflow. Works with Claude Code and Codex.</dd><dt>Repositories</dt><dd><div class="rps"><a href="https://github.com/wikieden/humanoid-robotics-skills">humanoid-robotics-skills</a><span class="m"><i class="ld" style="background:#3572A5"></i>Python · ★ 1</span></div></dd><dt>Chapters (in Chinese)</dt><dd><div class="chs"><a href="https://wikieden.github.io/embodied-data-pipeline/lessons/03-teleop-takeover-and-sim-amplification.html" title="具身数据采集与管线 · 真机遥操作、接管打点与仿真增殖"><span>具身数据采集与管线</span>3 · 真机遥操作、接管打点与仿真增殖</a><a href="https://wikieden.github.io/ros2-from-scratch/lessons/20-policy-node.html" title="从零学 ROS 2 · 收尾：把学习策略部署成 ROS 2 节点"><span>从零学 ROS 2</span>20 · 收尾</a><a href="https://wikieden.github.io/robot-motion-rl/lessons/18-deploy.html" title="机器人运控与强化学习 · 上真机：执行器网络、动作修正量与 sim2sim 检查"><span>机器人运控与强化学习</span>18 · 上真机</a><a href="https://wikieden.github.io/math-and-eval-stats/lessons/04-paired-comparison.html" title="数学与实验统计 · 配对比较：同一批初始条件交替跑，省下一半样本"><span>数学与实验统计</span>4 · 配对比较</a></div></dd></dl></div><div class="pcard" id="ai-model-dev-skills"><h3><span class="st">Public · in use</span>ai-model-dev-skills</h3><dl><dt>Problem</dt><dd>The most common mistakes in training and shipping models: not doing the arithmetic first, and not checking whether a difference is real.</dd><dt>Architecture</dt><dd>14 skills across compute budgets, data, architecture, distributed training, tuning and debugging, post-training, quantization and edge deployment, serving, and evaluation loops; the compute and statistics skills come with tested calculator scripts. English and Chinese.</dd><dt>Repositories</dt><dd><div class="rps"><a href="https://github.com/wikieden/ai-model-dev-skills">ai-model-dev-skills</a><span class="m"><i class="ld" style="background:#3572A5"></i>Python · ★ 1</span></div></dd><dt>Chapters (in Chinese)</dt><dd><div class="chs"><a href="https://wikieden.github.io/robot-edge-inference/lessons/03-lower-bounds.html" title="AI Infra 扩展 · 机器人端侧推理 · 先算下限：读权重要多久、算一遍要多久、放不放得下"><span>AI Infra 扩展 · 机器人端侧推理</span>3 · 先算下限</a><a href="https://wikieden.github.io/robot-edge-inference/lessons/04-quantization.html" title="AI Infra 扩展 · 机器人端侧推理 · 量化：省内存、省带宽，但不一定变快"><span>AI Infra 扩展 · 机器人端侧推理</span>4 · 量化</a><a href="https://wikieden.github.io/ai-infra-from-constraints/lessons/56-training-budget.html" title="从约束推导 AI Infra · 训练的容量与时间估算：100B token、30 天要几张卡"><span>从约束推导 AI Infra</span>56 · 训练的容量与时间估算</a><a href="https://wikieden.github.io/math-and-eval-stats/lessons/01-success-rate-ci.html" title="数学与实验统计 · 一个成功率有多准：30 次试验里成了 21 次，真实水平在哪"><span>数学与实验统计</span>1 · 一个成功率有多准</a></div></dd></dl></div></section>
+<section class="pjsec" id="toolchain"><h2><span class="eb">04</span>R&amp;D toolchain</h2><p class="lead">Agents in the R&D loop: change code, submit simulation and training jobs, read evidence, iterate.</p><div class="pcard" id="harness4pi"><h3><span class="st">Public · local MVP</span>Harness4Pi</h3><dl><dt>Problem</dt><dd>Coding agents that don't just edit code but submit simulation, training and evaluation jobs, watch them, read the evidence and iterate.</dd><dt>Architecture</dt><dd>Built around an open-source agent runtime. A plugin adds tools to submit, query and cancel jobs and read metrics and artifacts; a separate runner keeps job state and logs so jobs survive a closed session; every run records code version, config, seed and artifacts. The read-evidence → change-config → rerun loop works end to end on a simulated table-wiping task.</dd><dt>Repositories</dt><dd><div class="rps"><a href="https://github.com/wikieden/Harness4Pi">Harness4Pi</a><span class="m">★ 1</span></div></dd><dt>Chapters (in Chinese)</dt><dd><div class="chs"><a href="https://wikieden.github.io/agent-harness-from-scratch/lessons/09-coding-agent.html" title="从零造 Agent Harness · Coding Agent 的 harness：找得到、改得准、测得出、退得回"><span>从零造 Agent Harness</span>9 · Coding Agent 的 harness</a><a href="https://wikieden.github.io/agent-harness-from-scratch/lessons/11-long-running.html" title="从零造 Agent Harness · 长程任务：每个新窗口都失忆，进度要写在环境里"><span>从零造 Agent Harness</span>11 · 长程任务</a><a href="https://wikieden.github.io/agent-harness-from-scratch/lessons/12-harness-engineering.html" title="从零造 Agent Harness · Harness 工程：Agent 每犯一次错，就改一次环境"><span>从零造 Agent Harness</span>12 · Harness 工程</a></div></dd></dl></div><div class="pcard" id="workbench4pi"><h3><span class="st">Design draft · not public</span>Workbench4PI</h3><dl><dt>Problem</dt><dd>One traceable experiment flow for AI-assisted development, simulation, training, evaluation and continual learning.</dd><dt>Architecture</dt><dd>Three layers: the workbench is the entry point (review diffs, submit jobs, watch logs, metrics and replays, compare candidates with baselines), Harness4Pi executes, and the robot controller owns real-time control and safe stops. First acceptance loop: a resettable simulated pick-and-place task.</dd><dt>Chapters (in Chinese)</dt><dd><div class="chs"><a href="https://wikieden.github.io/agent-harness-from-scratch/lessons/16-self-evolution.html" title="从零造 Agent Harness · 自我进化与自动优化 harness：经验写到哪里，让 Agent 读完整轨迹来改 harness"><span>从零造 Agent Harness</span>16 · 自我进化与自动优化 harness</a><a href="https://wikieden.github.io/self-improving-robots/lessons/01-self-improvement-loop.html" title="RSI 与 WAM/VLA · 全景：RL 怎样让 VLA / WAM 自己变强"><span>RSI 与 WAM/VLA</span>1 · 全景</a><a href="https://wikieden.github.io/math-and-eval-stats/lessons/04-paired-comparison.html" title="数学与实验统计 · 配对比较：同一批初始条件交替跑，省下一半样本"><span>数学与实验统计</span>4 · 配对比较</a></div></dd></dl></div><div class="pcard" id="coding-tools"><h3><span class="st">Public · in use</span>Agent coding tools</h3><dl><dt>Problem</dt><dd>The daily workflow behind the robot code: a coding agent, an acceptance loop, a dispatcher that sends each task to the cheapest capable model, one-command setup.</dd><dt>Repositories</dt><dd><ul class="tl"><li><a href="https://github.com/wikieden/viden">viden</a><span class="m"><i class="ld" style="background:#dea584"></i>Rust · ★ 88</span><br><span>RoboCode: a local-first coding agent CLI written in Rust, with a cockpit-style terminal UI</span></li><li><a href="https://github.com/wikieden/vloop">vloop</a><span class="m"><i class="ld" style="background:#89e051"></i>Shell · ★ 1</span><br><span>A three-layer loop for coding agents: plan and execute, acceptance and redesign, human review; 12 backends</span></li><li><a href="https://github.com/wikieden/hybrid-dispatcher">hybrid-dispatcher</a><span class="m"><i class="ld" style="background:#3178c6"></i>TypeScript · ★ 1</span><br><span>Tiered multi-agent dispatch: the main session plans and judges, subtasks go to the cheapest capable model</span></li><li><a href="https://github.com/wikieden/clihub">clihub</a><span class="m"><i class="ld" style="background:#3178c6"></i>TypeScript · ★ 3</span><br><span>One command to install AI CLI tools and manage their skills</span></li></ul></dd><dt>Chapters (in Chinese)</dt><dd><div class="chs"><a href="https://wikieden.github.io/agent-harness-from-scratch/lessons/03-tool-design.html" title="从零造 Agent Harness · 工具设计：给模型用的接口，要像给人用的接口一样下功夫"><span>从零造 Agent Harness</span>3 · 工具设计</a><a href="https://wikieden.github.io/agent-harness-from-scratch/lessons/09-coding-agent.html" title="从零造 Agent Harness · Coding Agent 的 harness：找得到、改得准、测得出、退得回"><span>从零造 Agent Harness</span>9 · Coding Agent 的 harness</a><a href="https://wikieden.github.io/agent-harness-from-scratch/lessons/10-constrain-verify-correct.html" title="从零造 Agent Harness · 约束、验证、纠正：出错是常态，出事不是"><span>从零造 Agent Harness</span>10 · 约束、验证、纠正</a><a href="https://wikieden.github.io/agent-harness-from-scratch/lessons/14-evaluation.html" title="从零造 Agent Harness · 评估：看终态不看自述，看 pass^k 不只看 pass@k，看配对差不只看平均分"><span>从零造 Agent Harness</span>14 · 评估</a><a href="https://wikieden.github.io/agent-harness-from-scratch/lessons/08-orchestration.html" title="从零造 Agent Harness · 编排：工作流还是自主，能简单就别复杂"><span>从零造 Agent Harness</span>8 · 编排</a><a href="https://wikieden.github.io/agent-harness-from-scratch/lessons/13-multi-agent.html" title="从零造 Agent Harness · 多 Agent：多花 token 换并行，前提是新信息和少依赖"><span>从零造 Agent Harness</span>13 · 多 Agent</a><a href="https://wikieden.github.io/agent-harness-from-scratch/lessons/07-skills-mcp-code.html" title="从零造 Agent Harness · Skills、MCP 与代码执行：能力很多时，一次只让模型看见要用的"><span>从零造 Agent Harness</span>7 · Skills、MCP 与代码执行</a></div></dd></dl></div></section>
+<section class="pjsec" id="edge"><h2><span class="eb">05</span>Edge deployment</h2><p class="lead">Models on the robot: one compute board, several models, and a control loop that must not slow down.</p><div class="pcard" id="thorenv"><h3><span class="st">Local · not public</span>ThorEnv</h3><dl><dt>Problem</dt><dd>A single Jetson Thor on the robot has to run a VLA (vision-language-action) policy, scene perception, speech and on-demand LLMs without slowing the control loop.</dd><dt>Architecture</dt><dd>A multi-model serving platform: the VLA control path gets its own top-priority partition, perception, speech and LLMs share another; scheduling by unified-memory budget and GPU time slices, plus a real-time watchdog and a ROS 2 bridge.</dd><dt>Chapters (in Chinese)</dt><dd><div class="chs"><a href="https://wikieden.github.io/robot-edge-inference/lessons/02-edge-chips.html" title="AI Infra 扩展 · 机器人端侧推理 · 端侧芯片：看懂 Jetson 的三个数"><span>AI Infra 扩展 · 机器人端侧推理</span>2 · 端侧芯片</a><a href="https://wikieden.github.io/robot-edge-inference/lessons/05-inference-engines.html" title="AI Infra 扩展 · 机器人端侧推理 · 推理引擎：从 PyTorch 到 TensorRT，再到 CUDA Graph"><span>AI Infra 扩展 · 机器人端侧推理</span>5 · 推理引擎</a><a href="https://wikieden.github.io/robot-edge-inference/lessons/06-realtime-scheduling.html" title="AI Infra 扩展 · 机器人端侧推理 · 实时调度：动作块、异步推理、快慢两套系统"><span>AI Infra 扩展 · 机器人端侧推理</span>6 · 实时调度</a></div></dd></dl></div></section>
+<section class="pjsec" id="body"><h2><span class="eb">06</span>Robot bodies</h2><p class="lead">Robots I build and train myself, to land the whole chain on hardware.</p><div class="pcard" id="microdino"><h3><span class="st">Local · not public</span>MicroDino small biped</h3><dl><dt>Problem</dt><dd>A cheap, self-built small biped for walking the whole chain myself: train policies in simulation → export → run on the real robot.</dd><dt>Architecture</dt><dd>Built on the MicroDuck open-source ecosystem: MuJoCo model, reinforcement-learning policies for standing, walking, running and kicking, exported to ONNX for the robot; plus servo selection, bill of materials and the motion-control stack.</dd><dt>Chapters (in Chinese)</dt><dd><div class="chs"><a href="https://wikieden.github.io/robot-motion-rl/lessons/01-layers-pd.html" title="机器人运控与强化学习 · 运控的三层与 PD 目标接口：策略不直接给力矩"><span>机器人运控与强化学习</span>1 · 运控的三层与 PD 目标接口</a><a href="https://wikieden.github.io/robot-motion-rl/lessons/04-sim2real.html" title="机器人运控与强化学习 · 从仿真到真机：域随机化、特权信息与 teacher-student"><span>机器人运控与强化学习</span>4 · 从仿真到真机</a><a href="https://wikieden.github.io/robot-motion-rl/lessons/18-deploy.html" title="机器人运控与强化学习 · 上真机：执行器网络、动作修正量与 sim2sim 检查"><span>机器人运控与强化学习</span>18 · 上真机</a><a href="https://wikieden.github.io/robot-architecture/lessons/03-actuators.html" title="机器人软硬件架构 · 执行器：电机 + 减速器 = 一个关节"><span>机器人软硬件架构</span>3 · 执行器</a></div></dd></dl></div></section>
+<section class="pjsec" id="online"><h2><span class="eb">07</span>Online tools</h2><p class="lead">Small browser tools that go with the lecture books, coming one by one.</p><p><span class="st" style="font-size:12px">Planned</span></p><ul class="ttl"><li>Evaluation statistics: success-rate intervals, A/B comparison, sample size</li><li>VLA on-device rate estimator: from chip and model to achievable control rate</li><li>Action chunking and async execution timeline: how inference latency overlaps execution</li><li>URDF / MJCF checker: drop in a model file, check inertias, joint limits and collision geometry</li><li>PD gain tuner: move sliders, watch joint tracking</li></ul></section>
+<p class="lead" style="margin-top:36px">Other open-source work (game-dev skills, a search CLI, prompt guides) is listed on the <a href="../index.html#projects">home page</a>.</p>
+</main>
+<div class="wk-foot"><span class="wk-q">Found it useful?</span><span class="wk-gh"><a href="https://github.com/wikieden/wikieden.github.io" title="在 GitHub 上给 wikieden.github.io 点星"><img src="https://img.shields.io/github/stars/wikieden/wikieden.github.io?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← Home</a></div>
+<footer class="ft"><div class="fc"><div class="fb">wikieden</div><p>Head of Physical AI R&D · former CTO / founder. A seasoned software engineer — from operating systems to virtual worlds, and now giving AI a body.</p></div>
+<div class="fc"><div class="fh">Navigate</div><a href="../../en/index.html#about">About</a><a href="../../en/index.html#books">Books</a><a href="../../en/index.html#sites">Sites</a><a href="../../en/projects/index.html">Projects</a><a href="../../blog/index.html">Posts</a></div>
+<div class="fc"><div class="fh">Links</div><a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️</a><a href="https://wikieden.github.io/ai-books/glossary.html">Glossary</a><a href="https://github.com/wikieden">GitHub</a></div>
+<div class="fc"><div class="fh">Contact</div><a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a><span>Corrections and suggestions for the books · Courses / corporate training · Content partnerships and reprint licensing · Sponsoring the series</span></div>
+<div class="fcp">© 2026 wikieden</div></footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script><script>(function(){document.querySelectorAll("[data-to]").forEach(function(e){
+var d=Math.ceil((new Date(e.dataset.to+"T00:00:00+08:00")-new Date())/864e5);e.textContent=d>0?d+" days":"released"})})();</script>
+</body></html>

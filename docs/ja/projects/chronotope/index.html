@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronotope embodied brain · wikieden</title>
+<meta name="description" content="This page answers: how does a robot turn what it sees into what it remembers — and then into answers and actions?Chronotope splits an embodied brain">
+<link rel="canonical" href="https://wikieden.github.io/ja/projects/chronotope/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="Chronotope embodied brain · wikieden">
+<meta property="og:description" content="This page answers: how does a robot turn what it sees into what it remembers — and then into answers and actions?Chronotope splits an embodied brain">
+<meta property="og:url" content="https://wikieden.github.io/ja/projects/chronotope/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<link rel="alternate" hreflang="zh" href="https://wikieden.github.io/projects/chronotope/">
+<link rel="alternate" hreflang="en" href="https://wikieden.github.io/en/projects/chronotope/">
+<link rel="alternate" hreflang="ja" href="https://wikieden.github.io/ja/projects/chronotope/">
+<link rel="alternate" hreflang="de" href="https://wikieden.github.io/de/projects/chronotope/">
+<link rel="alternate" hreflang="x-default" href="https://wikieden.github.io/projects/chronotope/">
+<meta property="og:image" content="https://wikieden.github.io/og/projects-ja.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Chronotope embodied brain · wikieden">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/og/projects-ja.png">
+<meta name="twitter:title" content="Chronotope embodied brain · wikieden">
+<meta name="twitter:description" content="This page answers: how does a robot turn what it sees into what it remembers — and then into answers and actions?Chronotope splits an embodied brain">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script><style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+:root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}}
+:root[data-theme="light"]{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0}
+:root[data-theme="dark"]{--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}
+:root[data-theme="sepia"]{--bg:#f4ecdc;--fg:#3b3127;--mute:#7a6a58;--line:#e0d3ba;--card:#faf4e8;--acc:#9c4a26;--acc2:#3d6a8a;--code:#ebe0c9;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#8a3f22;--acc2:#2e6b4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#f0a07a;--acc2:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+body.lab{--bg:#07090d;--fg:#e8ecf3;--mute:#8b93a7;--line:#1b2130;--card:#0d1118;--acc:#5eead4;--acc2:#a78bfa;--code:#121826;--quote:#0c1a1a}
+:root[data-theme="light"] body.lab{--bg:#f3f5f9;--fg:#0b1220;--mute:#5b6478;--line:#dde2ec;--card:#ffffff;--acc:#0d9488;--acc2:#7c3aed;--code:#eaeef5;--quote:#e9f6f4}:root[data-theme="sepia"] body.lab{--bg:#f3f5f9;--fg:#0b1220;--mute:#5b6478;--line:#dde2ec;--card:#ffffff;--acc:#0d9488;--acc2:#7c3aed;--code:#eaeef5;--quote:#e9f6f4}:root[data-theme="green"] body.lab{--bg:#f3f5f9;--fg:#0b1220;--mute:#5b6478;--line:#dde2ec;--card:#ffffff;--acc:#0d9488;--acc2:#7c3aed;--code:#eaeef5;--quote:#e9f6f4}
+
+body.lab{background:var(--bg);color:var(--fg)}
+/* 页面里的 C 区块不换色：沿用页面当前主题的颜色（浅色就是纸色），只借 C 的版式——圆角面板、网格底纹、拼贴卡片、等宽标签 */
+section.lab{position:relative;isolation:isolate;overflow:hidden;width:min(1240px,calc(100vw - 32px));left:50%;transform:translateX(-50%);
+ margin:72px 0 64px;padding:56px 0 52px;border-radius:28px;border:1px solid var(--line);color:var(--fg);
+ background:color-mix(in srgb,var(--card) 55%,var(--bg))}
+/* 网格底纹和光晕单独一层，在面板边缘淡出 */
+section.lab::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(45% 60% at 88% 0%,color-mix(in srgb,var(--acc2) 7%,transparent),transparent),
+ radial-gradient(40% 60% at 0% 100%,color-mix(in srgb,var(--acc) 6%,transparent),transparent),
+ linear-gradient(color-mix(in srgb,var(--line) 45%,transparent) 1px,transparent 1px) 0 0/40px 40px,
+ linear-gradient(90deg,color-mix(in srgb,var(--line) 45%,transparent) 1px,transparent 1px) 0 0/40px 40px;
+ -webkit-mask-image:radial-gradient(120% 90% at 50% 40%,#000 55%,transparent 100%);mask-image:radial-gradient(120% 90% at 50% 40%,#000 55%,transparent 100%)}
+@media (max-width:720px){section.lab{border-radius:20px;padding:40px 0 36px;margin:48px 0 40px}}
+section.lab>.lin{max-width:1080px;margin:0 auto;padding:0 28px}
+.lab a{color:var(--acc)}
+.lab h2,.lab h3{color:var(--fg);border:0}
+body.lab h2,body.lab h3{font-family:var(--sans)}
+body.lab h2::before{content:"// ";color:var(--acc);font-family:var(--mono);font-weight:400}
+.lab .kick{font-family:var(--mono);letter-spacing:.14em}
+.lab .lead,.lab p{color:var(--mute)}
+.lab .bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(132px,auto);gap:14px}
+.lab .tile{position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:16px 18px;color:var(--fg);text-decoration:none;transition:box-shadow .25s,border-color .25s}
+.lab .tile:hover{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 32px color-mix(in srgb,var(--acc) 22%,transparent)}
+.lab .tile.w2{grid-column:span 2} .lab .tile.h2{grid-row:span 2}
+.lab .tile .t{font-weight:650;font-size:1.05em;line-height:1.4;color:var(--fg)} .lab .tile p{margin:6px 0 0;font-size:.92em;line-height:1.6}
+.lab .tile .m{font:12px/1.5 var(--mono);color:var(--mute);margin-bottom:4px}
+.lab .tile .go{margin-top:auto;padding-top:10px;font:12px var(--mono);color:var(--acc)}
+.lab .tile img{width:100%;border-radius:10px;border:1px solid var(--line);margin-top:10px;background:#fff}
+.lab .tile svg.mini{position:absolute;right:-8px;bottom:-8px;width:58%;opacity:.85;pointer-events:none}
+.lab .chip{display:inline-block;font:12px/1.6 var(--mono);padding:0 9px;border:1px solid var(--line);border-radius:999px;color:var(--mute);margin:0 4px 4px 0}
+.lab .chip.on{border-color:var(--acc);color:var(--acc)}
+.lab .btn{border-radius:999px;border-color:var(--acc);color:var(--acc)} .lab .btn.p{background:var(--acc);color:var(--bg)!important}
+.lab .cd{font:700 2.6em/1 var(--mono);color:var(--acc)}
+@media (max-width:900px){.lab .bento{grid-template-columns:1fr 1fr}.lab .tile.w2{grid-column:span 2}}
+@media (max-width:560px){.lab .bento{grid-template-columns:1fr}.lab .tile.w2{grid-column:auto}.lab .tile.h2{grid-row:auto}}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:700;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+.hero{padding:40px 0 24px}
+.hero h1{font-size:2.4em;line-height:1.2;margin:0 0 6px}
+.hero .role{font-size:1.15em;color:var(--acc);font-weight:600;margin:0 0 12px}
+.hero .tagline{font-size:1.1em;color:var(--mute);max-width:720px;margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding:0;list-style:none}
+.chips li{font-size:13px;padding:2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 16px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.btn.p{background:var(--acc);color:var(--bg)}
+h2{font-size:1.5em;margin:48px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:1.05em;color:var(--mute);margin:20px 0 8px}
+.lead{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover,.proj:hover{border-color:var(--acc)}
+.card img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#fff;border-bottom:1px solid var(--line)}
+.card .b{padding:10px 12px 12px} .card .t{font-weight:600;line-height:1.45} .card .m{color:var(--mute);font-size:13px}
+.badge{display:inline-block;margin-left:6px;padding:0 7px;border:1px solid var(--acc);border-radius:999px;font-size:12px;color:var(--acc);vertical-align:2px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.proj{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.proj .pn{font-weight:600;text-decoration:none} .proj .pm{color:var(--mute);font-size:13px;margin-left:8px}
+.proj p{margin:4px 0 0;font-size:.94em;color:var(--mute)} .proj .fork{font-size:12px;color:var(--mute);margin-top:4px}
+.abg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ab{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.career{list-style:none;margin:0 0 14px;padding:0 0 0 18px;border-left:2px solid var(--line)}
+.career li{position:relative;display:grid;grid-template-columns:112px 1fr;gap:4px 16px;padding:9px 0}
+.career li::before{content:"";position:absolute;left:-24px;top:17px;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 20%,transparent)}
+.career .yr{color:var(--acc);font-weight:600;font-size:.92em;padding-top:2px} .career .at{font-weight:600} .career p{margin:2px 0 0;color:var(--mute);font-size:.94em}
+@media(max-width:720px){.career li{grid-template-columns:1fr}}
+.career p.cont{color:var(--fg);opacity:.85;font-size:.9em}
+.threads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:6px 0 10px}
+.threads .th{border:1px solid var(--line);border-radius:6px;padding:12px 16px;background:color-mix(in srgb,var(--card) 70%,transparent)}
+.threads .tn{font-weight:650;font-family:var(--serif);font-size:1.05em} .threads .tn span{font:600 12px var(--mono);color:var(--acc);margin-right:8px}
+.threads p{margin:6px 0 0;font-size:.92em;line-height:1.65} .threads .was{color:var(--mute)}
+.threads .now b{color:var(--acc);font-weight:600;margin-right:6px}
+@media(max-width:720px){.threads{grid-template-columns:1fr}}
+.langs{display:inline-flex;align-items:center;gap:1px;margin:0 6px;border:1px solid var(--line);border-radius:4px;padding:1px}
+header.top .langs a{margin:0;padding:1px 7px;border-radius:3px;font-size:12.5px;line-height:1.6;text-decoration:none}
+header.top .langs a.on{background:var(--acc);color:var(--bg)!important}
+p.note,span.note{color:var(--mute);font-size:.9em}
+.ab .at{font-weight:600;margin-bottom:4px} .ab ul{margin:0;padding-left:1.2em;color:var(--mute);font-size:.94em} .ab p{margin:0;color:var(--mute);font-size:.94em}
+.posts{list-style:none;padding:0;margin:0} .posts li{padding:12px 0;border-bottom:1px solid var(--line)}
+.posts .d{color:var(--mute);font-size:13px;margin-right:10px;font-variant-numeric:tabular-nums} .posts a{font-weight:600;text-decoration:none}
+.posts p{margin:2px 0 0;color:var(--mute);font-size:.94em}
+article{max-width:780px;margin:0 auto} article img{max-width:100%;height:auto;border-radius:8px}
+article video{max-width:100%} article blockquote{margin:16px 0;padding:8px 16px;background:var(--quote);border-left:3px solid var(--acc);color:var(--mute)}
+article table{border-collapse:collapse;display:block;overflow-x:auto} article th,article td{border:1px solid var(--line);padding:6px 10px}
+article pre{background:var(--code);padding:12px;border-radius:8px;overflow-x:auto}
+footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+h2 .eb{display:inline-block;font-size:.55em;font-weight:700;letter-spacing:.12em;color:var(--acc);margin-right:12px;vertical-align:.35em;font-variant-numeric:tabular-nums}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.site{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:inherit;text-decoration:none}
+.site .ic{grid-row:span 2;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 45%,#000))}
+.site .st{font-weight:600;line-height:1.35} .site .su{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.site p{grid-column:2;margin:0;font-size:.92em;color:var(--mute)}
+.site:hover{border-color:var(--acc)}
+.cta{margin-top:56px;padding:8px 28px 28px;border-radius:20px;border:1px solid var(--line);
+  background:radial-gradient(80% 120% at 100% 0%,color-mix(in srgb,var(--acc) 18%,transparent),transparent 60%),var(--card)}
+.cta h2{margin-top:24px} .cta ul{columns:2;column-gap:32px;padding-left:1.2em} .cta li{margin:2px 0}
+@media (max-width:720px){.cta{padding:4px 18px 22px} .cta ul{columns:1}}
+.ld{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+footer.ft{display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr;gap:24px;border-top:1px solid var(--line);padding-top:32px;margin-top:24px}
+.ft .fb{font-weight:700;font-size:1.2em;color:var(--fg)} .ft p{margin:6px 0 0} .ft .fh{font-weight:600;color:var(--fg);margin-bottom:6px}
+.ft a{display:block;text-decoration:none;margin:3px 0} .ft .fcp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:720px){footer.ft{grid-template-columns:1fr 1fr}}
+
+body{font-family:var(--sans)}
+h1,h2,h3,header.top .brand{font-family:var(--serif)}
+h1{font-weight:700;letter-spacing:-.005em}
+h2{border-top:0;border-bottom:1px solid var(--line);padding:0 0 6px}
+.kick{font:600 12px/1.4 var(--sans);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
+.btn{border-radius:3px}
+.btn.p{background:var(--acc);color:var(--bg)!important}
+blockquote{background:none;border-left:2px solid var(--acc);border-radius:0}
+details{border-radius:4px}
+.card{border-radius:4px}
+.tag{display:inline-block;font:500 11.5px/1.5 var(--sans);padding:0 8px;border-radius:2px;border:1px solid var(--line);color:var(--mute);margin-right:4px;vertical-align:1px}
+.tag.hot{border-color:var(--acc);color:var(--acc)} .tag.focus{border-color:var(--acc2);color:var(--acc2)}
+
+h2{font-family:var(--serif)}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:0 26px;margin:8px 0 0}
+.pillars a{display:block;padding:12px 0 6px;border-top:2px solid var(--fg);color:var(--fg);text-decoration:none}
+.pillars a .n{display:block;font:600 12px var(--sans);letter-spacing:.12em;color:var(--acc)}
+.pillars a b{font-family:var(--serif);font-size:1.12em} .pillars a b::after{content:" →";color:var(--acc)}
+.pillars a span.d{display:block;color:var(--mute);font-size:14px;line-height:1.65;margin-top:4px}
+.stg{list-style:none;margin:14px 0 4px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0 22px;counter-reset:st}
+.stg li{counter-increment:st;padding:10px 0 12px;border-top:1px solid var(--line)}
+.stg li::before{content:counter(st,decimal-leading-zero) " ";font:600 12px var(--sans);letter-spacing:.1em;color:var(--acc)}
+.stg b{font-family:var(--serif)} .stg p{margin:2px 0 0;color:var(--mute);font-size:13.5px;line-height:1.6}
+.focus{display:flex;flex-wrap:wrap;gap:6px 8px;margin:10px 0 0}
+.focus a{font-size:13.5px;padding:2px 10px;border:1px solid var(--line);border-radius:2px;color:var(--fg);text-decoration:none}
+.focus a:hover{border-color:var(--acc);color:var(--acc)}
+.blist{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.brow{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:start;padding:12px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.brow img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:3px}
+.brow .t{font-family:var(--serif);font-weight:700;line-height:1.4} .brow:hover .t{color:var(--acc)} .brow .m{color:var(--mute);font-size:12.5px}
+section.lab .proj{background:var(--card);border-color:var(--line);border-radius:14px}
+section.lab h3{color:var(--mute);font:600 13px var(--mono);letter-spacing:.08em;margin:26px 0 10px}
+section.lab .plist{gap:12px}
+@media (max-width:860px){.pillars,.stg{grid-template-columns:1fr 1fr}.blist{grid-template-columns:1fr}}
+
+.pj-hero{padding:28px 0 6px}.pj-hero h1{font-family:var(--serif);font-size:clamp(1.8em,3.6vw,2.5em);line-height:1.25;margin:6px 0 10px}
+.pj-hero .lead{max-width:780px}
+.pmap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 6px;margin:14px 0 6px;overflow-x:auto}
+.pmap .stg5{font:600 12.5px var(--sans);letter-spacing:.06em;color:var(--mute);padding:6px 8px;border-bottom:2px solid var(--fg);text-align:center}
+.pmap .stg5 b{display:block;color:var(--acc);font-size:11px;letter-spacing:.12em}
+.pmap a.bar{display:block;padding:7px 12px;border-radius:4px;color:var(--fg);text-decoration:none;font-size:13.5px;font-weight:600;
+  line-height:1.35;border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmap a.bar small{font-weight:400;color:var(--mute);margin-left:8px}
+.pmap a.bar:hover{border-color:var(--acc)}
+.pmap .s1{background:color-mix(in srgb,var(--acc) 34%,var(--card))}.pmap .s2{background:color-mix(in srgb,var(--acc) 26%,var(--card))}
+.pmap .s3{background:color-mix(in srgb,var(--acc) 12%,var(--card))}.pmap .s4{background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.pmap .s5{background:color-mix(in srgb,var(--acc) 18%,var(--card))}.pmap .s6{background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.pmap-note{color:var(--mute);font-size:13px;margin:4px 0 0}
+.pjsec{margin-top:8px}
+.pcard{border-top:2px solid var(--fg);padding:14px 0 6px;margin:8px 0 18px}
+.pcard h3{font-family:var(--serif);font-size:1.3em;color:var(--fg);margin:0 0 4px}
+.pcard .st{display:inline-block;font:600 12px var(--sans);letter-spacing:.04em;padding:1px 9px;border-radius:999px;border:1px solid var(--acc);color:var(--acc);margin:0 8px 0 0;vertical-align:3px}
+.pcard dl{display:grid;grid-template-columns:120px 1fr;gap:6px 18px;margin:10px 0 0}
+.pcard dt{color:var(--mute);font-size:13px;font-weight:600;padding-top:2px}.pcard dd{margin:0;max-width:820px}
+.pcard ul.pts{margin:4px 0 0;padding-left:1.1em}.pcard ul.pts b{margin-right:6px}
+.chs{display:flex;flex-wrap:wrap;gap:6px 8px}.chs a{font-size:13px;padding:2px 9px;border:1px solid var(--line);border-radius:2px;color:var(--fg);text-decoration:none}
+.chs a:hover{border-color:var(--acc);color:var(--acc)}.chs a span{color:var(--mute);margin-right:5px}
+.rps{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px}.rps a{font-weight:600;text-decoration:none}.rps .m{color:var(--mute);font-weight:400;margin-left:4px;font-size:12.5px}
+.tl{list-style:none;padding:0;margin:4px 0 0}.tl li{padding:5px 0;border-bottom:1px dashed var(--line)}.tl li a{font-weight:600;margin-right:8px;text-decoration:none}
+table.flow{border-collapse:collapse;margin:12px 0 4px;font-size:13.5px;width:100%;max-width:760px}
+table.flow th,table.flow td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:center}table.flow th:first-child,table.flow td:first-child{text-align:left}
+table.flow td.y{color:var(--acc);font-weight:700}table.flow td.n{color:var(--line)}
+.ttl{list-style:none;padding:0;margin:8px 0 0;columns:2;column-gap:28px}.ttl li{padding:6px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.ttl li::before{content:"○ ";color:var(--acc)}
+.cloop{width:100%;max-width:900px;height:auto;margin:6px 0 4px}
+.cloop .nd rect{fill:var(--card);stroke:var(--line);stroke-width:1.5}.cloop .core rect{stroke:var(--acc);stroke-width:2.5}
+.cloop .nt{font:700 17px var(--serif);fill:var(--fg);text-anchor:middle}.cloop .nd2{font:13px var(--sans);fill:var(--mute);text-anchor:middle}
+.cloop .ar{stroke:var(--acc);stroke-width:2;fill:none}.cloop .ah{fill:var(--acc)}
+.cloop .al{font:12px var(--sans);fill:var(--mute);text-anchor:middle}
+.cloop .sf{fill:none;stroke:var(--acc);stroke-width:1.5;stroke-dasharray:6 6;opacity:.7}.cloop .sl{font:600 14px var(--sans);fill:var(--acc);text-anchor:middle}
+.lyr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.lyr section{border-top:2px solid var(--fg);padding:12px 0 10px}
+.lyr h3{font-family:var(--serif);font-size:1.15em;color:var(--fg);margin:0 0 6px}.lyr h3 .v{color:var(--acc);margin-right:8px}
+.lyr h3 a{font:600 13px var(--mono);margin-left:8px;text-decoration:none}
+.lyr p{margin:4px 0;font-size:.95em}.lyr p b{color:var(--mute);font-size:12.5px;margin-right:6px}
+.prn{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.prn li{border-left:2px solid var(--acc);padding:2px 0 2px 12px}.prn b{display:block;font-family:var(--serif)}.prn span{color:var(--mute);font-size:.92em}
+main pre{background:var(--code);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:13px;line-height:1.55}
+table.rt{border-collapse:collapse;font-size:14px;width:100%}table.rt td,table.rt th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+@media(max-width:760px){.pcard dl{grid-template-columns:1fr}.lyr{grid-template-columns:1fr}.ttl{columns:1}.pmap{grid-template-columns:repeat(5,120px)}}
+
+.wk-nav{background:var(--card);border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}
+.wk-nav .wk-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.wk-nav a{color:var(--fg);text-decoration:none}
+.wk-nav a:hover{color:var(--acc)}
+.wk-nav .wk-home{font-weight:700;letter-spacing:.02em}
+.wk-nav .wk-home::before{content:"◆ ";color:var(--acc)}
+.wk-nav .wk-links{display:flex;flex-wrap:wrap;gap:2px 12px}
+.wk-nav .wk-links a.on{color:var(--acc);font-weight:600}
+.wk-nav .wk-crumbs{color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 160px}
+.wk-nav .wk-crumbs a{color:var(--mute)} .wk-nav .wk-crumbs a:hover{color:var(--acc)}
+.wk-nav .wk-crumbs .sep{margin:0 5px;opacity:.6}
+.wk-gh{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+.wk-gh img{display:block;height:20px;border:0;border-radius:0;background:none}
+.wk-foot{max-width:860px;margin:32px auto 8px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px}
+.wk-foot .wk-q{font-weight:600;margin-right:4px}
+.wk-foot a{text-decoration:none}
+.wk-foot .wk-gh{margin-left:0}
+@media (max-width:640px){.wk-nav .wk-crumbs{flex-basis:100%;order:3}.wk-gh{margin-left:0}}
+</style></head><body>
+<nav class="wk-nav" aria-label="サイトナビゲーション"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="ホームへ戻る">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/">講義</a><a href="https://wikieden.github.io/ai-books/routes/">ルート</a><a href="https://wikieden.github.io/ai-books/graph/">グラフ</a><a href="https://wikieden.github.io/#sites">研究</a><a href="https://wikieden.github.io/projects/">エンジニアリング</a><a href="https://wikieden.github.io/#about">自己紹介</a></span><span class="wk-crumbs"><a href="../index.html">エンジニアリング · プロジェクト</a><span class="sep">/</span><span>Chronotope</span></span><span class="wk-gh"><a href="https://github.com/wikieden/wikieden.github.io" title="在 GitHub 上给 wikieden.github.io 点星"><img src="https://img.shields.io/github/stars/wikieden/wikieden.github.io?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
+<header class="top"><div class="in"><a class="brand" href="../../../ja/index.html">wikieden</a>
+<a href="../../../ja/index.html#tools">ツール</a><a href="../../../ja/index.html#routes">ルート</a><a href="../../../ja/index.html#books">講義</a><a href="../../../ja/index.html#sites">サイト</a><a href="../../../ja/projects/index.html">プロジェクト</a><a href="../../../ja/index.html#about">自己紹介</a><a href="../../../blog/index.html">記事</a>
+<a href="../../../ja/index.html#contact">連絡先</a><a href="https://github.com/wikieden">GitHub</a><span class="langs"><a href="../../../projects/chronotope/index.html" hreflang="zh" lang="zh" title="中文">中</a><a href="../../../en/projects/chronotope/index.html" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/projects/chronotope/index.html" hreflang="ja" lang="ja" title="日本語" class="on" aria-current="true">日</a><a href="../../../de/projects/chronotope/index.html" hreflang="de" lang="de" title="Deutsch">DE</a></span><span class="prefs" title="文字サイズとテーマ"><button type="button" data-fs-step="-1" aria-label="文字を小さく">A−</button><button type="button" data-fs-step="1" aria-label="文字を大きく">A+</button><select id="ab-theme" aria-label="テーマ"><option value="">システム</option><option value="light">ライト</option><option value="dark">ダーク</option><option value="sepia">セピア</option><option value="green">グリーン</option><option value="navy">ネイビー</option></select></span></div></header>
+<main>
+<p><a href="../index.html">← All projects</a></p>
+<section class="pj-hero"><div class="kick">Chronotope · embodied brain</div><h1>Chronotope embodied brain</h1>
+<p class="lead"><b>This page answers: how does a robot turn what it sees into what it remembers — and then into answers and actions?</b></p><p class="lead">Chronotope splits an embodied brain into six abilities, one repo each: see, remember, think, act, listen & speak, learn. Memory is the core; every other layer connects to it through an interface, so each can be swapped alone — a different detector, a different reasoning model, a different robot — without touching the rest.</p><p class="note">プロジェクトの説明は英語です。</p></section>
+<h2 id="loop">The loop</h2>
+<svg class="cloop" viewBox="0 0 900 450" role="img" aria-label="Chronotope loop">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker></defs>
+<rect x="170" y="14" width="560" height="356" rx="16" class="sf"/>
+<text x="450" y="400" class="sl">Learn · skillforge: try, score, improve the policy across episodes</text>
+<path d="M450 384 L450 372" class="ar"/>
+<g class="nd"><rect x="10" y="175" width="140" height="80" rx="10"/><text x="80.0" y="207" class="nt">World</text><text x="80.0" y="231" class="nd2">around the robot</text></g>
+<g class="nd"><rect x="200" y="40" width="220" height="80" rx="10"/><text x="310.0" y="72" class="nt">See · worldsense</text><text x="310.0" y="96" class="nd2">frames → world-frame detections</text></g>
+<g class="nd core"><rect x="480" y="40" width="230" height="80" rx="10"/><text x="595.0" y="72" class="nt">Remember · tempomem</text><text x="595.0" y="96" class="nd2">3D scene graph: fuse, persist, query</text></g>
+<g class="nd"><rect x="480" y="270" width="230" height="80" rx="10"/><text x="595.0" y="302" class="nt">Think · mindloop</text><text x="595.0" y="326" class="nd2">retrieve → LLM → cited answer</text></g>
+<g class="nd"><rect x="200" y="270" width="220" height="80" rx="10"/><text x="310.0" y="302" class="nt">Act · bodylink</text><text x="310.0" y="326" class="nd2">subtasks → a specific body</text></g>
+<g class="nd"><rect x="772" y="270" width="122" height="80" rx="10"/><text x="833.0" y="302" class="nt">Voice · voicelink</text><text x="833.0" y="326" class="nd2">ASR / TTS</text></g>
+<line x1="420" y1="80" x2="478" y2="80" class="ar" marker-end="url(#ah)"/><text x="449" y="70" class="al">detections</text>
+<line x1="595" y1="120" x2="595" y2="268" class="ar" marker-end="url(#ah)"/><text x="630" y="200" class="al">scene</text>
+<line x1="480" y1="310" x2="422" y2="310" class="ar" marker-end="url(#ah)"/><text x="451" y="300" class="al">subtasks</text>
+<line x1="200" y1="330" x2="120" y2="257" class="ar" marker-end="url(#ah)"/><text x="140" y="318" class="al">actions</text>
+<line x1="110" y1="173" x2="198" y2="100" class="ar" marker-end="url(#ah)"/><text x="130" y="122" class="al">frames</text>
+<line x1="712" y1="310" x2="770" y2="310" class="ar" marker-start="url(#ah)" marker-end="url(#ah)"/>
+<text x="741" y="298" class="al">speech</text>
+</svg>
+<h2 id="layers">Six abilities, one repo each</h2>
+<div class="lyr"><section id="see"><h3><span class="v">See</span>Perception<a href="https://github.com/wikieden/worldsense">worldsense</a></h3><p><b>What it does</b>Turns RGB-D (color + depth) frames into world-frame detections: label, 3D bounding box and feature vector.</p><p><b>Interface and trade-off</b>Implements the memory layer's PerceptionAdapter interface; the camera-to-world lift is pure numpy.</p><p><b>Status</b>Geometry and the image encoder work; an adapter for a large 3D-detection model is in design and needs a GPU.</p></section><section id="remember"><h3><span class="v">Remember</span>Memory (the core)<a href="https://github.com/wikieden/tempomem">tempomem</a></h3><p><b>What it does</b>Fuses detections frame by frame into a persistent, queryable 3D scene graph stored in a single SQLite file; spatial, temporal, keyword and semantic queries, tracking of moved and stale objects, and compact serialization for an LLM (large language model).</p><p><b>Interface and trade-off</b>The core depends only on numpy; encoders, vector index and perception plug in as optional extras.</p><p><b>Status</b>Fusion, queries, memory hygiene, rooms, spatial relations, change detection and multi-session merge all work; still pre-alpha.</p></section><section id="think"><h3><span class="v">Think</span>Cognition<a href="https://github.com/wikieden/mindloop">mindloop</a></h3><p><b>What it does</b>The cognitive loop: observe → write to memory; when asked, retrieve from memory, reason with an LLM, and answer with the memory node ids it relied on.</p><p><b>Interface and trade-off</b>The Reasoner interface swaps models; the reasoning model can be self-hosted on a local GPU. It also defines the act, listen and speak interfaces the next layers fill.</p><p><b>Status</b>The question-answering loop works; tests use a scripted reasoner and run offline.</p></section><section id="act"><h3><span class="v">Act</span>Execution<a href="https://github.com/wikieden/bodylink">bodylink</a></h3><p><b>What it does</b>Hands the brain's subtasks to a specific body. Each real robot is its own device package implementing the same executor interface, differing only in its body profile and verb set.</p><p><b>Interface and trade-off</b>Swap the body, keep the mind: changing robots never changes the brain.</p><p><b>Status</b>A no-hardware reference body and a wheeled-humanoid capability manifest exist; the behavior-tree runtime and real-robot adapters come later.</p></section><section id="voice"><h3><span class="v">Listen &amp; speak</span>Voice<a href="https://github.com/wikieden/voicelink">voicelink</a></h3><p><b>What it does</b>The brain's ears and mouth: ASR (automatic speech recognition) turns speech into text and TTS (text-to-speech) speaks the answer; the brain itself stays text-only.</p><p><b>Interface and trade-off</b>Talks to OpenAI-compatible audio endpoints using only the standard library; can fall back to on-robot models when the network drops.</p><p><b>Status</b>Endpoint-based listening and speaking work; fully offline engines are planned.</p></section><section id="learn"><h3><span class="v">Learn</span>Self-learning<a href="https://github.com/wikieden/skillforge">skillforge</a></h3><p><b>What it does</b>Lets the robot learn a skill from its own trials: reset and score the environment → rewrite the policy from experience → run a budgeted trial → compound attempts into a skill, until solved or out of budget.</p><p><b>Interface and trade-off</b>Complements the brain's in-episode replanning: one repairs a step within an episode, the other improves the policy across episodes.</p><p><b>Status</b>A research track; the thinnest complete loop runs with one task and a simulated body, no network or GPU.</p></section></div>
+<h2 id="principles">Design choices</h2>
+<ul class="prn"><li><b>A light core</b><span>The memory layer needs only numpy; GPUs, large models and speech live in other repos and install on demand.</span></li><li><b>Seams, not stacks</b><span>Perception, reasoning, execution, listening and speaking are interfaces; the core defines them, each repo fills one.</span></li><li><b>Swap the body, keep the mind</b><span>One brain drives different robots; only the body profile and verb set change.</span></li><li><b>Grounded answers</b><span>Every answer cites the memory nodes it used, so you can check why.</span></li><li><b>Works offline</b><span>Reasoning and speech can switch to local models; the whole chain keeps running without a network.</span></li></ul>
+<h2 id="code">What using it looks like</h2>
+<pre><code>from tempomem import TempoMem, Detection
+from mindloop import Brain, VerbalizerReasoner
+
+mem = TempoMem.open("home.smem", embedding_dim=512)      # one file = one memory
+mem.add_detections([Detection("mug", feat, center_xyz=(1.2, 0.3, 0.9),
+                              bbox_min=(1.15, 0.25, 0.85), bbox_max=(1.25, 0.35, 0.95))])
+mem.commit()                                             # fusion: dedup, merge, reject
+mem.spatial(near=(1.0, 0.0, 1.0), radius=2.0)            # spatial query
+mem.serialize(format="prompt")                           # the graph as compact LLM text
+
+brain = Brain(mem, VerbalizerReasoner(my_llm))           # any LLM, local or hosted
+print(brain.ask("where is the mug?"))                    # retrieve → reason → cited answer</code></pre><p class="note">Condensed from the tempomem and mindloop quickstarts; runs on a CPU.</p>
+<h2 id="chapters">Where the ideas are explained</h2>
+<div class="chs"><a href="https://wikieden.github.io/embodied-navigation-vln/lessons/10-spatial-memory.html" title="具身导航 · VLN · 长期空间记忆：LingBot-Map 建图，LingBot-Navi 记住场景"><span>具身导航 · VLN</span>10 · 长期空间记忆</a><a href="https://wikieden.github.io/embodied-navigation-vln/lessons/12-my-stack.html" title="具身导航 · VLN · 我做的具身大脑与 TempoMem，以及可以直接用的后训练模型"><span>具身导航 · VLN</span>12 · 我做的具身大脑与 TempoMem，以及可以直接用的后训练模型</a><a href="https://wikieden.github.io/embodied-navigation-vln/lessons/07-dual-system.html" title="具身导航 · VLN · 双系统：慢的想、快的走，中间传什么"><span>具身导航 · VLN</span>7 · 双系统</a><a href="https://wikieden.github.io/agent-harness-from-scratch/lessons/06-memory-retrieval.html" title="从零造 Agent Harness · 记忆与知识：存在哪、怎么存、怎么找回来"><span>从零造 Agent Harness</span>6 · 记忆与知识</a><a href="https://wikieden.github.io/self-improving-robots/lessons/01-self-improvement-loop.html" title="RSI 与 WAM/VLA · 全景：RL 怎样让 VLA / WAM 自己变强"><span>RSI 与 WAM/VLA</span>1 · 全景</a></div>
+<h2 id="repos">Repositories</h2>
+<table class="rt"><tr><th>repo</th><th>Role</th><th></th><th></th></tr><tr><td><a href="https://github.com/wikieden/SpatialRobot">SpatialRobot</a></td><td>Workspace: ties the repos into one uv workspace with shared deps and tests</td><td>Makefile</td><td>★ 1</td></tr><tr><td><a href="https://github.com/wikieden/tempomem">tempomem</a></td><td>Remember · Memory (the core)</td><td>Python</td><td>★ 3</td></tr><tr><td><a href="https://github.com/wikieden/worldsense">worldsense</a></td><td>See · Perception</td><td>Python</td><td></td></tr><tr><td><a href="https://github.com/wikieden/mindloop">mindloop</a></td><td>Think · Cognition</td><td>Python</td><td></td></tr><tr><td><a href="https://github.com/wikieden/bodylink">bodylink</a></td><td>Act · Execution</td><td>Python</td><td></td></tr><tr><td><a href="https://github.com/wikieden/voicelink">voicelink</a></td><td>Listen &amp; speak · Voice</td><td>Python</td><td></td></tr><tr><td><a href="https://github.com/wikieden/skillforge">skillforge</a></td><td>Learn · Self-learning</td><td>Python</td><td></td></tr></table>
+<p class="note">The whole project is pre-alpha and interfaces will change; questions and issues are welcome.</p>
+</main>
+<div class="wk-foot"><span class="wk-q">役に立ちましたか？</span><span class="wk-gh"><a href="https://github.com/wikieden/wikieden.github.io" title="在 GitHub 上给 wikieden.github.io 点星"><img src="https://img.shields.io/github/stars/wikieden/wikieden.github.io?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← ホームへ</a></div>
+<footer class="ft"><div class="fc"><div class="fb">wikieden</div><p>Physical AI 研究開発責任者 · 元 CTO / 起業家. ベテランのソフトウェアエンジニア。OS から仮想世界へ、そしていま AI に身体を。</p></div>
+<div class="fc"><div class="fh">ナビゲーション</div><a href="../../../ja/index.html#about">自己紹介</a><a href="../../../ja/index.html#books">講義</a><a href="../../../ja/index.html#sites">その他のサイト</a><a href="../../../ja/projects/index.html">オープンソース</a><a href="../../../blog/index.html">記事</a></div>
+<div class="fc"><div class="fh">リンク</div><a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️</a><a href="https://wikieden.github.io/ai-books/glossary.html">用語集</a><a href="https://github.com/wikieden">GitHub</a></div>
+<div class="fc"><div class="fh">連絡・協業</div><a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a><span>講義の誤り指摘や提案 · 講座 / 企業研修 · コンテンツ協業と転載許諾 · シリーズへのスポンサー</span></div>
+<div class="fcp">© 2026 wikieden</div></footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>
