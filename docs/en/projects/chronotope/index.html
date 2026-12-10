@@ -37,43 +37,49 @@
 :root[data-fs="m"]{--fs:16px}
 :root[data-fs="l"]{--fs:18px}
 :root[data-fs="xl"]{--fs:20px}
-body.lab{--bg:#07090d;--fg:#e8ecf3;--mute:#8b93a7;--line:#1b2130;--card:#0d1118;--acc:#5eead4;--acc2:#a78bfa;--code:#121826;--quote:#0c1a1a}
-:root[data-theme="light"] body.lab{--bg:#f3f5f9;--fg:#0b1220;--mute:#5b6478;--line:#dde2ec;--card:#ffffff;--acc:#0d9488;--acc2:#7c3aed;--code:#eaeef5;--quote:#e9f6f4}:root[data-theme="sepia"] body.lab{--bg:#f3f5f9;--fg:#0b1220;--mute:#5b6478;--line:#dde2ec;--card:#ffffff;--acc:#0d9488;--acc2:#7c3aed;--code:#eaeef5;--quote:#e9f6f4}:root[data-theme="green"] body.lab{--bg:#f3f5f9;--fg:#0b1220;--mute:#5b6478;--line:#dde2ec;--card:#ffffff;--acc:#0d9488;--acc2:#7c3aed;--code:#eaeef5;--quote:#e9f6f4}
+body.lab{--bg:#050805;--fg:#d9f99d;--mute:#6b8f71;--line:#1d3322;--card:#081008;--acc:#4ade80;--acc2:#fbbf24;--code:#0c180d;--quote:#0a140b;--glow:rgba(74,222,128,.55)}
+:root[data-theme="light"] body.lab{--bg:#f1f5ee;--fg:#0f1f12;--mute:#52654f;--line:#cfdcc9;--card:#fbfdf9;--acc:#15803d;--acc2:#b45309;--code:#e4ece0;--quote:#e8f1e4;--glow:transparent}:root[data-theme="sepia"] body.lab{--bg:#f1f5ee;--fg:#0f1f12;--mute:#52654f;--line:#cfdcc9;--card:#fbfdf9;--acc:#15803d;--acc2:#b45309;--code:#e4ece0;--quote:#e8f1e4;--glow:transparent}:root[data-theme="green"] body.lab{--bg:#f1f5ee;--fg:#0f1f12;--mute:#52654f;--line:#cfdcc9;--card:#fbfdf9;--acc:#15803d;--acc2:#b45309;--code:#e4ece0;--quote:#e8f1e4;--glow:transparent}
 
-body.lab{background:var(--bg);color:var(--fg)}
-/* 页面里的 C 区块不换色：沿用页面当前主题的颜色（浅色就是纸色），只借 C 的版式——圆角面板、网格底纹、拼贴卡片、等宽标签 */
+body.lab{background:radial-gradient(70% 60% at 50% 30%,color-mix(in srgb,var(--acc) 6%,transparent),transparent 75%),
+ radial-gradient(circle,color-mix(in srgb,var(--acc) 16%,transparent) 1px,transparent 1.4px) 0 0/18px 18px,var(--bg);background-attachment:fixed;color:var(--fg)}
+/* 扫描线 + 暗角：只在深色整页 */
+body.lab::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+ background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);box-shadow:inset 0 0 160px rgba(0,0,0,.75)}
+:root[data-theme="light"] body.lab::after,:root[data-theme="sepia"] body.lab::after,:root[data-theme="green"] body.lab::after{display:none}
+body.lab h1{font-family:var(--mono);color:var(--acc);text-shadow:0 0 14px var(--glow);letter-spacing:-.01em}
+body.lab h1::before{content:"$ ";color:var(--mute);text-shadow:none}
+body.lab header.top .brand{font-family:var(--mono)}
+/* 页面里的 C 区块不换色：沿用页面当前主题的颜色，只借示波器的版式——直角虚线面板、点阵底纹、等宽标签 */
 section.lab{position:relative;isolation:isolate;overflow:hidden;width:min(1240px,calc(100vw - 32px));left:50%;transform:translateX(-50%);
- margin:72px 0 64px;padding:56px 0 52px;border-radius:28px;border:1px solid var(--line);color:var(--fg);
+ margin:72px 0 64px;padding:56px 0 52px;border-radius:6px;border:1px dashed var(--line);color:var(--fg);
  background:color-mix(in srgb,var(--card) 55%,var(--bg))}
-/* 网格底纹和光晕单独一层，在面板边缘淡出 */
 section.lab::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
- background:radial-gradient(45% 60% at 88% 0%,color-mix(in srgb,var(--acc2) 7%,transparent),transparent),
- radial-gradient(40% 60% at 0% 100%,color-mix(in srgb,var(--acc) 6%,transparent),transparent),
- linear-gradient(color-mix(in srgb,var(--line) 45%,transparent) 1px,transparent 1px) 0 0/40px 40px,
- linear-gradient(90deg,color-mix(in srgb,var(--line) 45%,transparent) 1px,transparent 1px) 0 0/40px 40px;
- -webkit-mask-image:radial-gradient(120% 90% at 50% 40%,#000 55%,transparent 100%);mask-image:radial-gradient(120% 90% at 50% 40%,#000 55%,transparent 100%)}
-@media (max-width:720px){section.lab{border-radius:20px;padding:40px 0 36px;margin:48px 0 40px}}
+ background:radial-gradient(circle,color-mix(in srgb,var(--acc) 22%,transparent) 1px,transparent 1.4px) 0 0/18px 18px;
+ -webkit-mask-image:radial-gradient(120% 90% at 50% 40%,#000 50%,transparent 100%);mask-image:radial-gradient(120% 90% at 50% 40%,#000 50%,transparent 100%)}
+@media (max-width:720px){section.lab{padding:40px 0 36px;margin:48px 0 40px}}
 section.lab>.lin{max-width:1080px;margin:0 auto;padding:0 28px}
 .lab a{color:var(--acc)}
 .lab h2,.lab h3{color:var(--fg);border:0}
-body.lab h2,body.lab h3{font-family:var(--sans)}
-body.lab h2::before{content:"// ";color:var(--acc);font-family:var(--mono);font-weight:400}
-.lab .kick{font-family:var(--mono);letter-spacing:.14em}
+body.lab h2,body.lab h3,section.lab h2{font-family:var(--mono)}
+.lab h2::before{content:"> ";color:var(--acc);font-family:var(--mono);font-weight:400}
+.lab .kick{font-family:var(--mono);letter-spacing:.16em}
+.lab .kick::before{content:"[ "}.lab .kick::after{content:" ]"}
 .lab .lead,.lab p{color:var(--mute)}
 .lab .bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(132px,auto);gap:14px}
-.lab .tile{position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;
- padding:16px 18px;color:var(--fg);text-decoration:none;transition:box-shadow .25s,border-color .25s}
-.lab .tile:hover{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 32px color-mix(in srgb,var(--acc) 22%,transparent)}
+.lab .tile{position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--card);border:1px dashed var(--line);border-radius:4px;
+ padding:16px 18px;color:var(--fg);text-decoration:none;transition:box-shadow .2s,border-color .2s}
+.lab .tile:hover{border-style:solid;border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 22px var(--glow,transparent)}
 .lab .tile.w2{grid-column:span 2} .lab .tile.h2{grid-row:span 2}
-.lab .tile .t{font-weight:650;font-size:1.05em;line-height:1.4;color:var(--fg)} .lab .tile p{margin:6px 0 0;font-size:.92em;line-height:1.6}
+.lab .tile .t{font-weight:650;font-size:1.05em;line-height:1.4;color:var(--fg)} .lab .tile .t::before{content:"> ";color:var(--acc);font-family:var(--mono)}
+.lab .tile p{margin:6px 0 0;font-size:.92em;line-height:1.6}
 .lab .tile .m{font:12px/1.5 var(--mono);color:var(--mute);margin-bottom:4px}
 .lab .tile .go{margin-top:auto;padding-top:10px;font:12px var(--mono);color:var(--acc)}
-.lab .tile img{width:100%;border-radius:10px;border:1px solid var(--line);margin-top:10px;background:#fff}
+.lab .tile img{width:100%;border-radius:2px;border:1px solid var(--line);margin-top:10px;background:#fff}
 .lab .tile svg.mini{position:absolute;right:-8px;bottom:-8px;width:58%;opacity:.85;pointer-events:none}
-.lab .chip{display:inline-block;font:12px/1.6 var(--mono);padding:0 9px;border:1px solid var(--line);border-radius:999px;color:var(--mute);margin:0 4px 4px 0}
+.lab .chip{display:inline-block;font:12px/1.6 var(--mono);padding:0 9px;border:1px solid var(--line);border-radius:3px;color:var(--mute);margin:0 4px 4px 0}
 .lab .chip.on{border-color:var(--acc);color:var(--acc)}
-.lab .btn{border-radius:999px;border-color:var(--acc);color:var(--acc)} .lab .btn.p{background:var(--acc);color:var(--bg)!important}
-.lab .cd{font:700 2.6em/1 var(--mono);color:var(--acc)}
+.lab .btn{border-radius:3px;border-color:var(--acc);color:var(--acc);font-family:var(--mono)} .lab .btn.p{background:var(--acc);color:var(--bg)!important;box-shadow:0 0 14px var(--glow,transparent)}
+.lab .cd{font:700 2.6em/1 var(--mono);color:var(--acc2);text-shadow:0 0 10px color-mix(in srgb,var(--acc2) 50%,transparent)}
 @media (max-width:900px){.lab .bento{grid-template-columns:1fr 1fr}.lab .tile.w2{grid-column:span 2}}
 @media (max-width:560px){.lab .bento{grid-template-columns:1fr}.lab .tile.w2{grid-column:auto}.lab .tile.h2{grid-row:auto}}
 
@@ -302,7 +308,7 @@ print(brain.ask("where is the mug?"))                    # retrieve → reason �
 <h2 id="chapters">Where the ideas are explained</h2>
 <div class="chs"><a href="https://wikieden.github.io/embodied-navigation-vln/lessons/10-spatial-memory.html" title="具身导航 · VLN · 长期空间记忆：LingBot-Map 建图，LingBot-Navi 记住场景"><span>具身导航 · VLN</span>10 · 长期空间记忆</a><a href="https://wikieden.github.io/embodied-navigation-vln/lessons/12-my-stack.html" title="具身导航 · VLN · 我做的具身大脑与 TempoMem，以及可以直接用的后训练模型"><span>具身导航 · VLN</span>12 · 我做的具身大脑与 TempoMem，以及可以直接用的后训练模型</a><a href="https://wikieden.github.io/embodied-navigation-vln/lessons/07-dual-system.html" title="具身导航 · VLN · 双系统：慢的想、快的走，中间传什么"><span>具身导航 · VLN</span>7 · 双系统</a><a href="https://wikieden.github.io/agent-harness-from-scratch/lessons/06-memory-retrieval.html" title="从零造 Agent Harness · 记忆与知识：存在哪、怎么存、怎么找回来"><span>从零造 Agent Harness</span>6 · 记忆与知识</a><a href="https://wikieden.github.io/self-improving-robots/lessons/10-skill-library.html" title="从工具到自我进化 · 技能库自己长大：先玩、诊断修复、增删合并"><span>从工具到自我进化</span>10 · 技能库自己长大</a></div>
 <h2 id="repos">Repositories</h2>
-<table class="rt"><tr><th>repo</th><th>Role</th><th></th><th></th></tr><tr><td><a href="https://github.com/wikieden/SpatialRobot">SpatialRobot</a></td><td>Workspace: ties the repos into one uv workspace with shared deps and tests</td><td>Makefile</td><td>★ 1</td></tr><tr><td><a href="https://github.com/wikieden/tempomem">tempomem</a></td><td>Remember · Memory (the core)</td><td>Python</td><td>★ 3</td></tr><tr><td><a href="https://github.com/wikieden/worldsense">worldsense</a></td><td>See · Perception</td><td>Python</td><td></td></tr><tr><td><a href="https://github.com/wikieden/mindloop">mindloop</a></td><td>Think · Cognition</td><td>Python</td><td></td></tr><tr><td><a href="https://github.com/wikieden/bodylink">bodylink</a></td><td>Act · Execution</td><td>Python</td><td></td></tr><tr><td><a href="https://github.com/wikieden/voicelink">voicelink</a></td><td>Listen &amp; speak · Voice</td><td>Python</td><td></td></tr><tr><td><a href="https://github.com/wikieden/skillforge">skillforge</a></td><td>Learn · Self-learning</td><td></td><td></td></tr></table>
+<table class="rt"><tr><th>repo</th><th>Role</th><th></th><th></th></tr><tr><td><a href="https://github.com/wikieden/SpatialRobot">SpatialRobot</a></td><td>Workspace: ties the repos into one uv workspace with shared deps and tests</td><td>Makefile</td><td>★ 1</td></tr><tr><td><a href="https://github.com/wikieden/tempomem">tempomem</a></td><td>Remember · Memory (the core)</td><td>Python</td><td>★ 3</td></tr><tr><td><a href="https://github.com/wikieden/worldsense">worldsense</a></td><td>See · Perception</td><td>Python</td><td></td></tr><tr><td><a href="https://github.com/wikieden/mindloop">mindloop</a></td><td>Think · Cognition</td><td>Python</td><td></td></tr><tr><td><a href="https://github.com/wikieden/bodylink">bodylink</a></td><td>Act · Execution</td><td>Python</td><td></td></tr><tr><td><a href="https://github.com/wikieden/voicelink">voicelink</a></td><td>Listen &amp; speak · Voice</td><td>Python</td><td></td></tr><tr><td><a href="https://github.com/wikieden/skillforge">skillforge</a></td><td>Learn · Self-learning</td><td>Python</td><td></td></tr></table>
 <p class="note">The whole project is pre-alpha and interfaces will change; questions and issues are welcome.</p>
 </main>
 <div class="wk-foot"><span class="wk-q">Found it useful?</span><span class="wk-gh"><a href="https://github.com/wikieden/wikieden.github.io" title="在 GitHub 上给 wikieden.github.io 点星"><img src="https://img.shields.io/github/stars/wikieden/wikieden.github.io?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← Home</a></div>
