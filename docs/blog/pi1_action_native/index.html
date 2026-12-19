@@ -1,23 +1,23 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>π1 深度拆解：Action-Native 预训练、MoT 三专家与内嵌 Value Expert · wikieden</title>
-<meta name="description" content="Physical Intelligence 新一代机器人基础模型 π1 技术解读：放弃现成 VLM、视频潜变量零推理开销协同训练、分布式 Value Expert + Advantage Conditioning 融入预训练，以及 10× 物理任务时域跃升背后的消融证据。">
+<title>π1 深度拆解：Action-Native 预训练、深层机理、数据闭环与开源验证方案 · wikieden</title>
+<meta name="description" content="Physical Intelligence 新一代机器人基础模型 π1 深度技术剖析：视觉表征信息瓶颈、非对称注意力掩码与共享时间原点 mRoPE、分布式分位数 Value Expert + Advantage Conditioning 数学推导、异构数据自进化飞轮、四大突破点论证，以及可复现的四阶段开源验证方案。">
 <link rel="canonical" href="https://wikieden.github.io/blog/pi1_action_native/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="wikieden">
-<meta property="og:title" content="π1 深度拆解：Action-Native 预训练、MoT 三专家与内嵌 Value Expert · wikieden">
-<meta property="og:description" content="Physical Intelligence 新一代机器人基础模型 π1 技术解读：放弃现成 VLM、视频潜变量零推理开销协同训练、分布式 Value Expert + Advantage Conditioning 融入预训练，以及 10× 物理任务时域跃升背后的消融证据。">
+<meta property="og:title" content="π1 深度拆解：Action-Native 预训练、深层机理、数据闭环与开源验证方案 · wikieden">
+<meta property="og:description" content="Physical Intelligence 新一代机器人基础模型 π1 深度技术剖析：视觉表征信息瓶颈、非对称注意力掩码与共享时间原点 mRoPE、分布式分位数 Value Expert + Advantage Conditioning 数学推导、异构数据自进化飞轮、四大突破点论证，以及可复现的四阶段开源验证方案。">
 <meta property="og:url" content="https://wikieden.github.io/blog/pi1_action_native/">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://wikieden.github.io/og/zh.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="π1 深度拆解：Action-Native 预训练、MoT 三专家与内嵌 Value Expert · wikieden">
+<meta property="og:image:alt" content="π1 深度拆解：Action-Native 预训练、深层机理、数据闭环与开源验证方案 · wikieden">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://wikieden.github.io/og/zh.png">
-<meta name="twitter:title" content="π1 深度拆解：Action-Native 预训练、MoT 三专家与内嵌 Value Expert · wikieden">
-<meta name="twitter:description" content="Physical Intelligence 新一代机器人基础模型 π1 技术解读：放弃现成 VLM、视频潜变量零推理开销协同训练、分布式 Value Expert + Advantage Conditioning 融入预训练，以及 10× 物理任务时域跃升背后的消融证据。">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"π1 深度拆解：Action-Native 预训练、MoT 三专家与内嵌 Value Expert","url":"https://wikieden.github.io/blog/pi1_action_native/","datePublished":"2026-12-17","description":"Physical Intelligence 新一代机器人基础模型 π1 技术解读：放弃现成 VLM、视频潜变量零推理开销协同训练、分布式 Value Expert + Advantage Conditioning 融入预训练，以及 10× 物理任务时域跃升背后的消融证据。","inLanguage":"zh-CN","image":"https://wikieden.github.io/og/zh.png","mainEntityOfPage":"https://wikieden.github.io/blog/pi1_action_native/","author":{"@type":"Person","@id":"https://wikieden.github.io/#person","name":"wikieden","url":"https://wikieden.github.io/","sameAs":["https://github.com/wikieden","https://wikieden.github.io/ai-books/"],"jobTitle":"Physical AI 研发负责人 · 前 CTO / 创业者","description":"资深软件人，从操作系统做到虚拟世界，现在让 AI 长出身体。"},"publisher":{"@id":"https://wikieden.github.io/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"wikieden","item":"https://wikieden.github.io/"},{"@type":"ListItem","position":2,"name":"文章","item":"https://wikieden.github.io/blog/index.html"},{"@type":"ListItem","position":3,"name":"π1 深度拆解：Action-Native 预训练、MoT 三专家与内嵌 Value Expert"}]}]}</script>
+<meta name="twitter:title" content="π1 深度拆解：Action-Native 预训练、深层机理、数据闭环与开源验证方案 · wikieden">
+<meta name="twitter:description" content="Physical Intelligence 新一代机器人基础模型 π1 深度技术剖析：视觉表征信息瓶颈、非对称注意力掩码与共享时间原点 mRoPE、分布式分位数 Value Expert + Advantage Conditioning 数学推导、异构数据自进化飞轮、四大突破点论证，以及可复现的四阶段开源验证方案。">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"π1 深度拆解：Action-Native 预训练、深层机理、数据闭环与开源验证方案","url":"https://wikieden.github.io/blog/pi1_action_native/","datePublished":"2026-12-17","description":"Physical Intelligence 新一代机器人基础模型 π1 深度技术剖析：视觉表征信息瓶颈、非对称注意力掩码与共享时间原点 mRoPE、分布式分位数 Value Expert + Advantage Conditioning 数学推导、异构数据自进化飞轮、四大突破点论证，以及可复现的四阶段开源验证方案。","inLanguage":"zh-CN","image":"https://wikieden.github.io/og/zh.png","mainEntityOfPage":"https://wikieden.github.io/blog/pi1_action_native/","author":{"@type":"Person","@id":"https://wikieden.github.io/#person","name":"wikieden","url":"https://wikieden.github.io/","sameAs":["https://github.com/wikieden","https://wikieden.github.io/ai-books/"],"jobTitle":"Physical AI 研发负责人 · 前 CTO / 创业者","description":"资深软件人，从操作系统做到虚拟世界，现在让 AI 长出身体。"},"publisher":{"@id":"https://wikieden.github.io/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"wikieden","item":"https://wikieden.github.io/"},{"@type":"ListItem","position":2,"name":"文章","item":"https://wikieden.github.io/blog/index.html"},{"@type":"ListItem","position":3,"name":"π1 深度拆解：Action-Native 预训练、深层机理、数据闭环与开源验证方案"}]}]}</script>
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script><style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
 @media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}}
@@ -207,166 +207,356 @@ section.lab .plist{gap:12px}
 .wk-foot .wk-gh{margin-left:0}
 @media (max-width:640px){.wk-nav .wk-crumbs{flex-basis:100%;order:3}.wk-gh{margin-left:0}}
 </style><script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script></head><body>
-<nav class="wk-nav" aria-label="全站导航"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="回到个人主页">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/">知识</a><a href="https://wikieden.github.io/ai-books/routes/">路线</a><a href="https://wikieden.github.io/ai-books/graph/">图谱</a><a href="https://wikieden.github.io/ai-books/radar/">研究</a><a href="https://wikieden.github.io/projects/">工程</a><a href="https://wikieden.github.io/#about">关于</a></span><span class="wk-crumbs"><a href="../../blog/index.html">文章</a><span class="sep">/</span><span>π1 深度拆解：Action-Native 预训练、MoT 三专家与内嵌 Value Expert</span></span><span class="wk-gh"><a href="https://github.com/wikieden/wikieden.github.io" title="在 GitHub 上给 wikieden.github.io 点星"><img src="https://img.shields.io/github/stars/wikieden/wikieden.github.io?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
+<nav class="wk-nav" aria-label="全站导航"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="回到个人主页">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/">知识</a><a href="https://wikieden.github.io/ai-books/routes/">路线</a><a href="https://wikieden.github.io/ai-books/graph/">图谱</a><a href="https://wikieden.github.io/ai-books/radar/">研究</a><a href="https://wikieden.github.io/projects/">工程</a><a href="https://wikieden.github.io/#about">关于</a></span><span class="wk-crumbs"><a href="../../blog/index.html">文章</a><span class="sep">/</span><span>π1 深度拆解：Action-Native 预训练、深层机理、数据闭环与开源验证方案</span></span><span class="wk-gh"><a href="https://github.com/wikieden/wikieden.github.io" title="在 GitHub 上给 wikieden.github.io 点星"><img src="https://img.shields.io/github/stars/wikieden/wikieden.github.io?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
 <header class="top"><div class="in"><a class="brand" href="../../index.html">wikieden</a>
 <a href="../../index.html#tools">工具</a><a href="../../index.html#routes">路线</a><a href="../../index.html#books">讲义书</a><a href="../../index.html#sites">站点</a><a href="../../projects/index.html">项目</a><a href="../../index.html#about">关于我</a><a href="../../blog/index.html">文章</a>
 <a href="../../index.html#contact">联系</a><a href="https://github.com/wikieden">GitHub</a><span class="langs"><a href="../../index.html" hreflang="zh" lang="zh" title="中文" class="on" aria-current="true">中</a><a href="../../en/index.html" hreflang="en" lang="en" title="English">EN</a><a href="../../ja/index.html" hreflang="ja" lang="ja" title="日本語">日</a><a href="../../de/index.html" hreflang="de" lang="de" title="Deutsch">DE</a></span><span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span></div></header>
 <main>
-<article><p class="lead">2026-12-17 · <a href="../index.html">全部文章</a></p><h1>π1 深度拆解：Action-Native 预训练、MoT 三专家与内嵌 Value Expert</h1><blockquote>
-<p><strong>一句话结论</strong>：2026 年 12 月 16 日，Physical Intelligence 发布新一代机器人基础模型 <strong>π1</strong>（论文标题：<em>π1: Action-native pre-training for long-horizon reasoning and dexterous control</em>）。它彻底告别了 π0 系列「拿现成视觉语言模型嫁接动作头」的旧范式，改用<strong>纯文本 8B 语言底座 + 从零协同训练的视觉编码器 + Mixture of Transformers 三专家架构</strong>，在预训练阶段就把<strong>连续动作、未来视频潜变量与在线强化学习（Value Expert）</strong>融为一体，将未见场景下的物理任务时域从 π0.7 的 ~39 秒拉升至 <strong>6 分 53 秒</strong>（约 10× 跃升）。</p>
-<p><strong>本文缩写</strong>：VLM = Vision-Language Model（视觉 / 语言 / 模型）；VLA = Vision-Language-Action（视觉 / 语言 / 动作）；LLM = Large Language Model（大 / 语言 / 模型）；MoT = Mixture of Transformers（混合 / Transformer）；KV = Key-Value（键 / 值）；VAE = Variational Autoencoder（变分 / 自编码器）；RL = Reinforcement Learning（强化 / 学习）；BC = Behavior Cloning（行为 / 克隆）；TD = Temporal Difference（时序 / 差分）；PPO = Proximal Policy Optimization（近端 / 策略 / 优化）；SAC = Soft Actor-Critic（软 / 演员-评论家）；RECAP = Reinforcement Learning with Experience and Corrections via Advantage-conditioned Policies（基于优势条件化策略的经验与纠错强化学习）；API = Application Programming Interface（应用程序 / 编程 / 接口）。</p>
+<article><p class="lead">2026-12-17 · <a href="../index.html">全部文章</a></p><h1>π1 深度拆解：Action-Native 预训练、深层机理、数据闭环与开源验证方案</h1><blockquote>
+<p><strong>核心论点</strong>：2026 年 12 月 16 日，Physical Intelligence 发布 <strong>π1</strong>（<em>π1: Action-native pre-training for long-horizon reasoning and dexterous control</em>）。如果只把 π1 看成「参数更大的 π0」，就会错过它真正的分水岭意义——π1 实际上推翻了过去两年具身大模型领域最核心的四条隐含假设：<strong>（1）互联网 VLM 的视觉表征对物理控制够用；（2）世界模型视频生成与高频实时控制不可兼得；（3）强化学习只能作为后训练补丁外挂在模仿学习之后；（4）高频动作分块本身能撑起长程自主。</strong>本文从<strong>深层数学与架构机理 → 异构数据闭环 → 四大突破点严密论证 → 可复现的开源验证方案</strong>四个层次把 π1 拆透。</p>
+<p><strong>本文缩写</strong>：VLM = Vision-Language Model（视觉 / 语言 / 模型）；VLA = Vision-Language-Action（视觉 / 语言 / 动作）；LLM = Large Language Model（大 / 语言 / 模型）；ViT = Vision Transformer（视觉 / Transformer）；MoT = Mixture of Transformers（混合 / Transformer）；KV = Key-Value（键 / 值）；mRoPE = multi-view Rotary Position Embedding（多视角 / 旋转 / 位置 / 编码）；VAE = Variational Autoencoder（变分 / 自编码器）；CFM = Conditional Flow Matching（条件 / 流 / 匹配）；CFG = Classifier-Free Guidance（无分类器 / 引导）；RL = Reinforcement Learning（强化 / 学习）；BC = Behavior Cloning（行为 / 克隆）；TD = Temporal Difference（时序 / 差分）；AWR = Advantage-Weighted Regression（优势 / 加权 / 回归）；IQL = Implicit Q-Learning（隐式 / Q / 学习）；PPO = Proximal Policy Optimization（近端 / 策略 / 优化）；SAC = Soft Actor-Critic（软 / 演员-评论家）；DAgger = Dataset Aggregation（数据集 / 聚合）；RECAP = Reinforcement Learning with Experience and Corrections via Advantage-conditioned Policies（基于优势条件化策略的经验与纠错强化学习）；WAM = World Action Model（世界 / 动作 / 模型）；API = Application Programming Interface（应用程序 / 编程 / 接口）。</p>
 </blockquote>
 <hr />
-<h2 id="vlm-vlaaction-native">一、范式分水岭：从「VLM 改 VLA」到「Action-Native 预训练」</h2>
-<p>过去两年，主流 <strong>VLA</strong>（Vision-Language-Action：视觉 / 语言 / 动作）模型——包括 Physical Intelligence 自己的 π0、π0.5、π0.7 系列——走的都是同一条捷径：</p>
-<ol>
-<li>先拿一个在互联网图文数据上预训练好的 <strong>VLM</strong>（Vision-Language Model：视觉 / 语言 / 模型）；</li>
-<li>在上面嫁接动作分块头或流匹配动作专家，用机器人遥操作数据微调。</li>
-</ol>
-<p>这条路线冷启动快，但有一个越来越明显的瓶颈：<strong>互联网图文预训练学的是「看图说话」的语义表征，而不是「伸手去抓」的物理表征</strong>。像素级的接触几何、抓握稳定性、遮挡下的手眼空间关系、长程多步操作里的物体状态变化，在普通 VLM 的视觉编码器里往往被压缩或丢弃了。</p>
-<p><strong>π1 的核心押注是「Action-Native（动作原生）多模态预训练」</strong>：</p>
-<ul>
-<li><strong>放弃现成 VLM</strong>：只保留一个<strong>纯文本 8B Qwen3 LLM</strong>（Large Language Model：大 / 语言 / 模型）作为语言与推理底座；</li>
-<li><strong>视觉编码器从零协同训练</strong>：不再冻结或继承互联网图文 ViT，而是从预训练第一天起，就把<strong>图像、视频、文本、连续机器人动作</strong>作为一等模态联合训练；</li>
-<li><strong>核心论点</strong>：动作本身就是一种基础世界知识——把视觉感知和物理动作从头绑在一起学，能逼出远强于「先看图、后补动作」的空间 grounding 与长程规划能力。</li>
-</ul>
-<hr />
-<h2 id="mixture-of-transformers">二、架构拆解：Mixture of Transformers 三专家 + 异步双层推理</h2>
-<p>π1 采用 <strong>MoT</strong>（Mixture of Transformers：混合 / Transformer）设计，把「多模态理解」「连续生成」「价值评估」拆成三套独立权重但共享注意力上下文的模块：</p>
+<h2 id="_1">一、模型深层原理：五个被低估的关键机制</h2>
+<p>表面上看，π1 是一个「8B 理解主干 + Flow-Matching 生成专家 + Value Expert」的 <strong>MoT</strong>（Mixture of Transformers：混合 / Transformer）三专家架构；但真正决定它把物理任务时域拉升约 10 倍的，是藏在架构与损失函数里的五个底层机制。</p>
 <p><img alt="π1 Mixture of Transformers 三专家架构与异步双层推理" src="fig1_mot_architecture.png" /></p>
-<h3 id="1-8b-understanding-backbone">1. 8B 理解主干（Understanding Backbone）</h3>
+<h3 id="1-vlm">1. 视觉表征的信息瓶颈：为什么「现成 VLM + 微调」一定会撞墙？</h3>
+<p>主流 <strong>VLA</strong>（Vision-Language-Action：视觉 / 语言 / 动作）模型（包括 π0 / π0.5 / π0.7）沿用现成预训练 <strong>VLM</strong>（Vision-Language Model：视觉 / 语言 / 模型）的视觉编码器（如 SigLIP / Qwen-VL ViT）。这些编码器是在互联网图文对比学习（CLIP 风格）或图像描述任务上练出来的，其<strong>表征几何（Representation Geometry）</strong>天然针对「语义不变性」优化：</p>
 <ul>
-<li>由纯文本 Qwen3 8B 底座 + 从零协同训练的自定义视觉编码器组成；</li>
-<li>负责多视角图像编码、场景空间理解、多级文本推理与子任务规划；</li>
-<li>前向推理产生共享的 <strong>KV</strong>（Key-Value：键 / 值）cache，供右侧两个专家模块直接 attend。</li>
+<li><strong>语义不变性 vs 物理敏感性</strong>：在图文任务里，杯子往左偏 2 厘米、手柄旋转 15 度、夹爪离杯沿差 3 毫米，对应的文本描述都是「一只白色马克杯」——对比学习目标会主动<strong>压扁并丢弃</strong>这些细粒度几何与接触特征；但在灵巧操作里，恰恰是这 3 毫米决定了抓取成功还是打翻。</li>
+<li><strong>表征坍缩难以靠后训练逆转</strong>：即使微调时解冻视觉编码器，预训练阶段已经形成的深层特征通道分配、注意力头分工与高频细节过滤很难被几十万条遥操作轨迹彻底重塑。</li>
 </ul>
-<h3 id="2-flow-matching-generation-expert">2. Flow-Matching 生成专家（Generation Expert）</h3>
-<ul>
-<li>拥有独立权重，通过前缀注意力读取主干的 KV cache，使用<strong>流匹配（Flow Matching）</strong>对连续信号做去噪生成（流匹配基础可回看<a href="https://wikieden.github.io/diffusion-from-scratch/">《从零读懂扩散模型》</a>与<a href="https://wikieden.github.io/vla-from-scratch/">《VLA 从零到 π0》</a>）；</li>
-<li>同时预测两类连续模态：
-  1. <strong>低层连续机器人动作块</strong>：关节角、夹爪指令、移动底盘速度等；
-  2. <strong>未来视频帧潜变量</strong>：在 <strong>VAE</strong>（Variational Autoencoder：变分 / 自编码器）潜空间预测未来画面。</li>
-<li><strong>为什么预测视频但推理不拖慢</strong>：视频预测协同训练（类似世界模型信号）给主干和生成专家提供了极密集的物理接触与环境动力学监督；但由于<strong>动作生成不依赖未来视频 token 作为输入</strong>，真机部署时完全不需要解码视频，实现<strong>零额外推理开销</strong>。</li>
-</ul>
-<h3 id="3-multi-level-reasoning">3. 异步双层推理（Multi-Level Reasoning）</h3>
-<p>为了撑住长达数十分钟的多步骤任务，π1 把推理拆成不同频率运行的两个层级：</p>
-<ul>
-<li><strong>慢层 · Task-Level Reasoning（任务级推理）</strong>：跟踪全局任务进度、更新子任务计划、维护环境中关键物体与状态的文本记忆，输出高层子目标（subgoal）；</li>
-<li><strong>快层 · Motion-Level Reasoning（运动级推理）</strong>：把高层意图落地到当前物理布局，驱动生成专家高频输出精细的连续动作块。</li>
-</ul>
-<hr />
-<h2 id="value-expert-advantage-conditioning-rl">三、深度拆解：Value Expert 与 Advantage Conditioning 怎么把 RL 融进预训练？</h2>
-<p>这是 π1 在训练范式上最值得细读的设计之一。我们可以沿着<strong>「为什么必须做 → 架构怎么做 → 训练/推理闭环 → 与前代 RECAP 的区别」</strong>四步拆开看。</p>
-<h3 id="1-bc-rl-flow-matching">1. 痛点：纯 BC 有上限，传统 RL 又上不了 Flow Matching</h3>
-<ul>
-<li><strong>纯 BC（Behavior Cloning：行为 / 克隆）的局限</strong>：大规模真实遥操作数据里混杂着大量慢动作、犹豫、抓空再重抓的<strong>次优轨迹</strong>。纯 BC 把所有数据一视同仁地拟合，最终学出来的是「平均水平」；更关键的是，机器人自主探索产生的<strong>失败 rollout</strong> 不能直接拿去 BC，喂进去反而学坏。</li>
-<li><strong>传统在线策略梯度 RL 的死穴</strong>：<strong>PPO</strong>（Proximal Policy Optimization：近端 / 策略 / 优化）或 <strong>SAC</strong>（Soft Actor-Critic：软 / 演员-评论家）都依赖动作的对数概率 <span class="arithmatex">\(\log \pi(a \mid s)\)</span>（详见<a href="https://wikieden.github.io/rl-from-scratch/">《从零学强化学习》</a>）。但 π0 / π1 的动作头是 Flow Matching 连续生成模型，没有好算的闭式 <span class="arithmatex">\(\log \pi(a \mid s)\)</span>，直接做策略梯度极易训练崩溃。</li>
-</ul>
-<h3 id="2-value-expert">2. Value Expert 的内部机制</h3>
-<p>Value Expert 是 MoT 里的第三个独立专家，专门负责在预训练与后训练中充当「在线裁判」：</p>
+<p>π1 的做法非常激进：保留纯文本 <strong>Qwen3 8B LLM</strong>（Large Language Model：大 / 语言 / 模型）作为语言与推理底座，<strong>扔掉互联网预训练 VLM 视觉编码器</strong>，改为配一个<strong>从零初始化的自定义视觉编码器</strong>，在预训练第一天就把图像、视频、文本与连续动作放进同一轮联合优化。这样，视觉编码器从浅层 patch 嵌入开始就同时受到三股梯度塑造：<strong>语言语义梯度</strong>（理解物体与指令）、<strong>未来视频流匹配梯度</strong>（理解三维几何与接触物理）、<strong>连续动作流匹配梯度</strong>（理解手眼空间与可达性）。</p>
+<h3 id="2-asymmetric-attention-mask-mrope">2. 非对称注意力掩码（Asymmetric Attention Mask）与共享时间原点 mRoPE</h3>
+<p>如果把观测 <span class="arithmatex">\(o\)</span>、双层推理文本 <span class="arithmatex">\(r\)</span>、连续动作块 <span class="arithmatex">\(a\)</span>、未来视频潜变量 <span class="arithmatex">\(v_{\text{future}}\)</span> 和价值专家 token 放进同一个 Transformer 前向，怎么既让视频预测学到「动作导致画面变化」，又不在推理时被视频生成拖慢？</p>
+<p><img alt="非对称注意力掩码矩阵与共享时间原点 mRoPE" src="fig3_asymmetric_mask_and_mrope.png" /></p>
+<p>π1 用了两个极其克制但致命有效的结构设计：</p>
 <ol>
-<li><strong>读主干 KV cache，但做梯度隔离（stop-gradient）</strong>：复用 8B 理解主干的视觉-语言表征，不需要另起炉灶训一个独立大模型；同时用 stop-gradient 挡住嘈杂的 <strong>RL</strong>（Reinforcement Learning：强化 / 学习）价值梯度，避免破坏主干的感知与语言能力。</li>
-<li><strong>分布式价值函数与 Q 函数</strong>：使用<strong>分布式时序差分（Distributional TD，Temporal Difference：时序 / 差分）损失</strong>，同时学习状态价值 <span class="arithmatex">\(V(s)\)</span> 与动作价值 <span class="arithmatex">\(Q(s, a)\)</span>。</li>
-<li><strong>为什么要学「分布」而不是「标量均值」</strong>：物理操作的结果天然多峰——同一个动作可能「一次抓稳（1.0）」「滑落重抓（0.5）」或「彻底打翻（0.0）」。只回归一个标量期望会把多峰信息糊掉且方差极大；学完整的回报分布（分位数 quantile）不仅更抗噪，还能直接用分位点 <span class="arithmatex">\(q \in [0, 1]\)</span> 刻画当前动作在同类尝试中排在什么水准。</li>
+<li>
+<p><strong>非对称块级注意力掩码（左图）</strong>：
+   - 在生成专家内部，<strong>未来视频潜变量 <span class="arithmatex">\(v_{\text{future}}\)</span> 允许 attend 到连续动作 token <span class="arithmatex">\(a\)</span></strong>——这意味着视频分支学的是<strong>动作条件前向动力学（Action-Conditioned Forward Dynamics）</strong> <span class="arithmatex">\(p(v_{\text{future}} \mid o, r, a)\)</span>，而不是漫无目的的无条件视频续写；
+   - 反过来，<strong>动作 token <span class="arithmatex">\(a\)</span> 严格禁止 attend 到 <span class="arithmatex">\(v_{\text{future}}\)</span></strong>——动作分布 <span class="arithmatex">\(p(a \mid o, r, c_{\text{adv}})\)</span> 在计算图上与未来视频分支完全解耦。
+   - <strong>直接后果</strong>：训练时，<span class="arithmatex">\(v_{\text{future}}\)</span> 的流匹配梯度穿透共享主干的 <strong>KV</strong>（Key-Value：键 / 值）cache 与生成专家权重，逼着模型内部长出精准的接触物理与遮挡动力学表征；<strong>真机推理时直接把 <span class="arithmatex">\(v_{\text{future}}\)</span> 分支整块跳过，零视频解码开销</strong>，却完整保留了视频协同训练塑造出的物理表征。</p>
+</li>
+<li>
+<p><strong>共享时间原点 mRoPE（右图）</strong>：
+   - 传统一维位置编码按序列下标顺序递增：一旦换一台机器人（比如少了腕部相机、多了一个侧面相机，或者控制频率从 50 Hz 变成 20 Hz 导致动作块长度 <span class="arithmatex">\(H\)</span> 变化），所有后续 token 的相对位置偏移全乱。
+   - π1 使用 <strong>mRoPE</strong>（multi-view Rotary Position Embedding：多视角 / 旋转 / 位置 / 编码），把视觉空间坐标 <span class="arithmatex">\((h, w)\)</span> 与相对物理时间 <span class="arithmatex">\(\Delta t\)</span> 解耦，并<strong>统一锚定到共享时间原点 <span class="arithmatex">\(t = 0\)</span>（当前控制时刻）</strong>——历史/当前观测位于 <span class="arithmatex">\(t \le 0\)</span>，动作块与未来视频潜变量位于 <span class="arithmatex">\(t &gt; 0\)</span>。这使得增删相机视角或改变动作块时长不会破坏注意力几何，是 π1 在未见硬件（Dexmate Vega-1P、FANUC CRX-30iA）上零样本达到 &gt;90% 进度的底层结构前提。</p>
+</li>
 </ol>
-<h3 id="3-advantage-conditioning">3. Advantage Conditioning（优势条件化）闭环</h3>
-<p>核心思路是<strong>把「难优化的策略梯度」转化为「极其稳定的条件监督流匹配」</strong>：</p>
-<ul>
-<li><strong>在线算优势</strong>：由 Value Expert 给每一步训练动作算出优势 <span class="arithmatex">\(A(s, a) = Q(s, a) - V(s)\)</span>（或对应分位数条件 <span class="arithmatex">\(q\)</span>）；</li>
-<li><strong>训练时好坏数据全吃</strong>：Flow-Matching 生成专家仍然跑稳定的监督流匹配损失，只是把 advantage 标签作为条件一起输入：</li>
-<li>高优势样本教模型「拿到高分时，这种画面下该怎么动」；</li>
-<li>次优或失败样本（低优势）<strong>无需丢弃</strong>——模型照样吸收其中的物理动力学和「什么动作会导致低分」，但因为挂了低分标签，不会被带偏去模仿坏动作；</li>
-<li><strong>推理时把条件拉满</strong>：真机部署时，固定把条件设为<strong>正向高优势 / 接近最优的分位 <span class="arithmatex">\(q \to 1\)</span></strong>（<span class="arithmatex">\(q = 0\)</span> 退化为普通行为克隆，<span class="arithmatex">\(q \to 1\)</span> 抽取近最优行为），生成专家就会自动滤掉犹豫与失误，输出干脆且会主动纠错的动作。</li>
-</ul>
-<p>下面是一段贴近 π1 机制的 PyTorch 风格伪代码对照，方便看清三个专家之间的数据流与梯度边界：</p>
-<pre><code class="language-python"># π1 MoT 三专家训练与推理数据流示意（伪代码）
-def train_step(obs_imgs, prompt_tokens, actions, next_obs, reward, done, future_video_latents):
-    # 1. 理解主干前向：纯文本 Qwen3 8B + 从零训练的视觉编码器
-    kv_cache, text_logits = backbone(obs_imgs, prompt_tokens)
-    loss_text = cross_entropy(text_logits, target_reasoning_tokens)
-
-    # 2. Value Expert：读取 KV Cache，但做 stop-gradient 防止 RL 梯度污染主干
-    kv_detached = detach_kv(kv_cache)
-    v_dist, q_dist = value_expert(kv_detached, actions)
-    loss_value = distributional_td_loss(v_dist, q_dist, reward, next_obs, done)
-
-    # 3. 在线计算优势 / 分位标签（不反传回 Value Expert）
-    with torch.no_grad():
-        adv_cond = compute_advantage_condition(q_dist, v_dist)  # 例如分位点 q 或二值/连续优势
-
-    # 4. Flow-Matching 生成专家：条件化生成连续动作 + 未来视频潜变量
-    loss_action = flow_matching_loss(gen_expert, kv_cache, target=actions, cond=adv_cond)
-    loss_video  = flow_matching_loss(gen_expert, kv_cache, target=future_video_latents)
-
-    return loss_text + loss_action + loss_video + loss_value
-
-
-@torch.no_grad()
-def infer_action_chunk(obs_imgs, prompt_tokens):
-    kv_cache, subgoal_tokens = backbone.generate_reasoning(obs_imgs, prompt_tokens)
-    # 推理时：1) 不解码视频（零开销）；2) 把优势条件固定拉满（q -&gt; 1）
-    best_cond = make_high_advantage_condition(q=1.0)
-    action_chunk = gen_expert.sample_actions(kv_cache, cond=best_cond)
-    return action_chunk
-</code></pre>
-<h3 id="4-06recap">4. 和前代 π*0.6（RECAP）的本质区别</h3>
-<p>Physical Intelligence 此前在 <em><em>π<em>0.6</em></em> 提出过 <strong>RECAP</strong>（</em>RL with Experience and Corrections via Advantage-conditioned Policies*：基于优势条件化策略的经验与纠错强化学习）。π1 与之相比实现了从「外挂后训练」到「原生预训练」的跨越：</p>
+<h3 id="3-flow-matching">3. Flow Matching 联合动作与视频潜变量的数学形式</h3>
+<p>生成专家使用 <strong>CFM</strong>（Conditional Flow Matching：条件 / 流 / 匹配）统一建模两个连续模态。对任意连续目标 <span class="arithmatex">\(x_1\)</span>（可以是连续动作块 <span class="arithmatex">\(a \in \mathbb{R}^{H \times d_a}\)</span>，也可以是经 <strong>VAE</strong>，Variational Autoencoder：变分 / 自编码器 压缩后的未来视频潜变量 <span class="arithmatex">\(v_{\text{future}} \in \mathbb{R}^{T_v \times h_v \times w_v \times d_v}\)</span>），取标准高斯噪声 <span class="arithmatex">\(x_0 \sim \mathcal{N}(0, I)\)</span> 与时间步 <span class="arithmatex">\(\tau \in [0, 1]\)</span>，构造线性插值路径与条件速度场目标：</p>
+<div class="arithmatex">\[x_\tau = (1 - \tau) x_0 + \tau x_1, \qquad u_\tau(x_\tau \mid x_1) = x_1 - x_0\]</div>
+<p>生成专家 <span class="arithmatex">\(v_\theta\)</span> 读取主干 KV cache <span class="arithmatex">\(K_o, V_o\)</span> 与条件 <span class="arithmatex">\(c\)</span>，最小化速度场回归损失：</p>
+<div class="arithmatex">\[\mathcal{L}_{\text{CFM}}(\theta) = \mathbb{E}_{\tau, x_0, x_1} \left[ \left\| v_\theta(x_\tau, \tau \mid K_o, V_o, c) - (x_1 - x_0) \right\|_2^2 \right]\]</div>
+<p>总联合预训练目标把四股监督信号绑在同一个前向计算图里：</p>
+<div class="arithmatex">\[\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{text}} + \lambda_a \mathcal{L}_{\text{CFM}}^{\text{action}}(a \mid o, r, c_{\text{adv}}) + \lambda_v \mathcal{L}_{\text{CFM}}^{\text{video}}(v_{\text{future}} \mid o, r, a) + \lambda_{\text{val}} \mathcal{L}_{\text{dist-TD}}(\text{sg}(K_o, V_o))\]</div>
+<p>其中 <span class="arithmatex">\(\text{sg}(\cdot)\)</span> 表示 <strong>stop-gradient（梯度截断）</strong>。注意动作分支只吃 <span class="arithmatex">\((o, r, c_{\text{adv}})\)</span>，视频分支多吃一个 <span class="arithmatex">\(a\)</span>，而价值分支对主干 KV cache 做了梯度截断。</p>
+<h3 id="4-value-expert-td-advantage-conditioning">4. Value Expert 的数学本质：分布式分位数 TD + Advantage Conditioning</h3>
+<p>为什么 π1 不直接用传统 <strong>RL</strong>（Reinforcement Learning：强化 / 学习）或常见的 <strong>AWR</strong>（Advantage-Weighted Regression：优势 / 加权 / 回归），而要专门做一个分布式 Value Expert + Advantage Conditioning？</p>
+<h4 id="1-l_2">（1）为什么必须用「分布式价值函数」而非标量 <span class="arithmatex">\(L_2\)</span> 回归？</h4>
+<p>物理操作存在强烈的<strong>多峰随机性</strong>：同一初始状态 <span class="arithmatex">\(s\)</span> 下，数据池里的轨迹可能一部分顺利抓稳（回报 <span class="arithmatex">\(G = 1\)</span>），一部分滑落重抓（<span class="arithmatex">\(G = 0.6\)</span>），一部分打翻失败（<span class="arithmatex">\(G = 0\)</span>）。
+- 如果只学标量期望 <span class="arithmatex">\(V(s) = \mathbb{E}[G \mid s]\)</span>，梯度在多峰目标之间剧烈拉扯，且无法区分「稳拿 0.5 分的保守状态」与「一半 1 分一半 0 分的高风险状态」；
+- Value Expert 用<strong>分布式时序差分（Distributional TD，Temporal Difference：时序 / 差分）</strong>同时拟合状态回报分布 <span class="arithmatex">\(Z_V(s)\)</span> 与动作回报分布 <span class="arithmatex">\(Z_Q(s, a)\)</span>。以分位数回归（Quantile Huber Loss）为例，对 <span class="arithmatex">\(N\)</span> 个分位点 <span class="arithmatex">\(\tau_i = \frac{2i - 1}{2N}\)</span>，给定 TD 目标分布样本 <span class="arithmatex">\(y_j = r + \gamma Z'_j\)</span> 与误差 <span class="arithmatex">\(\delta_{ij} = y_j - \theta_i(s, a)\)</span>：</p>
+<div class="arithmatex">\[\rho_\tau^\kappa(\delta) = \left| \tau - \mathbb{I}(\delta &lt; 0) \right| \cdot \frac{\mathcal{L}_\kappa(\delta)}{\kappa}, \qquad \mathcal{L}_{\text{dist-TD}} = \frac{1}{N} \sum_{i=1}^{N} \sum_{j=1}^{N} \rho_{\tau_i}^\kappa(\delta_{ij})\]</div>
+<p>这样做有两个直接收益：<strong>一是分布匹配损失的梯度范数比标量 MSE 稳定得多</strong>，在大规模异构多任务预训练里不易发散；<strong>二是可以自然地按分位数 <span class="arithmatex">\(q \in [0, 1]\)</span> 刻画当前动作的相对优劣</strong>，无需针对不同任务手工调标量奖励尺度。</p>
+<h4 id="2advantage-conditioning-vs-awr-bc">（2）Advantage Conditioning vs 传统 AWR / 过滤 BC：为什么「条件化」比「加权/扔掉」更强？</h4>
+<p>从离线 RL 理论看，KL 正则化下的最优策略满足 <span class="arithmatex">\(\pi^*(a \mid s) \propto \pi_\beta(a \mid s) \exp(A(s, a) / \beta)\)</span>：
+- <strong>AWR（优势加权回归）</strong> 直接在损失前乘权重 <span class="arithmatex">\(w = \exp(A / \beta)\)</span>：坏样本的权重趋近于 0，相当于<strong>浪费了所有次优与失败轨迹里的物理交互信息</strong>，而且当极少数样本优势极大时，指数权重会导致 batch 梯度方差爆炸；
+- <strong>Advantage Conditioning（优势条件化）</strong> 走的是<strong>条件生成建模</strong>路线：把优势或分位标签 <span class="arithmatex">\(c_{\text{adv}}\)</span>（如对应分位 <span class="arithmatex">\(q\)</span> 或离散化的优劣标记）作为显式条件送进流匹配速度场 <span class="arithmatex">\(v_\theta(x_\tau, \tau \mid o, r, c_{\text{adv}})\)</span>：
+  - <strong>训练期零样本浪费</strong>：低优势样本（犹豫、抓偏、失败）依然以正常权重参与训练，帮生成专家学到「动作空间的边界」和「错误动作长什么样」；
+  - <strong>推理期可控截断</strong>：推理时固定条件 <span class="arithmatex">\(q \to 1\)</span>（论文指出 <span class="arithmatex">\(q = 0\)</span> 对应普通 <strong>BC</strong>，Behavior Cloning：行为 / 克隆；<span class="arithmatex">\(q \to 1\)</span> 则抽取近最优行为），甚至可以结合 <strong>CFG</strong>（Classifier-Free Guidance：无分类器 / 引导）式外推放大高优势方向，既避开了 Flow Matching 无法算 <span class="arithmatex">\(\log \pi(a \mid s)\)</span> 的 <strong>PPO</strong> / <strong>SAC</strong> 死穴，又彻底消除了 AWR 的梯度方差爆炸。</p>
+<h4 id="3-value-expert-kv-cache-stop-gradient">（3）为什么 Value Expert 必须对主干 KV Cache 做 Stop-Gradient？</h4>
+<p>时序差分自举（Bootstrapping）的本质是「用自己不断变化的网络输出当监督目标」——这会导致 <strong>非平稳目标漂移（Non-stationary Bootstrapping Drift）</strong>。如果不对主干 KV cache 做梯度截断，TD 误差产生的高频震荡梯度会直接灌回 8B 理解主干，破坏预训练好的多模态语义与空间表征（类似早期端到端视觉 RL 里的表示坍缩）。<strong>Stop-gradient 形成了一条严格的单向信息流</strong>：理解主干只受稳定的监督信号（文本 + 动作 CFM + 视频 CFM）塑造，Value Expert 免费搭便车读取高质量 KV 表征，再以只读方式给动作分支提供优势条件标签。</p>
+<h3 id="5">5. 异步双层推理：为什么能把复合误差从指数衰减压到近线性？</h3>
+<p>纯高频反应式策略（即使带动作分块）有一个经典理论宿命——<strong>复合误差（Compounding Error）</strong>。设单步小偏离概率为 <span class="arithmatex">\(\epsilon\)</span>，在长度为 <span class="arithmatex">\(T\)</span> 的无状态记忆执行链里，存活概率按 <span class="arithmatex">\((1 - \epsilon)^T\)</span> 指数衰减：这就是为什么 π0.5 在 ~8 秒、π0.7 在 ~39 秒附近碰墙。</p>
+<p>π1 把推理拆成<strong>异步双层架构</strong>：
+- <strong>慢层 · Task-Level Reasoning</strong>：低频运行，读取长程视觉历史与用户指令，显式维护<strong>结构化文本状态记忆（Object/State Memory）与动态计划（Running Plan）</strong>，判断当前子目标是否完成、是否出现异常偏离，并动态改写子目标；
+- <strong>快层 · Motion-Level Reasoning</strong>：高频运行，把当前子目标翻译为细粒度运动描述（手部轨迹、夹爪开合时机），驱动流匹配生成专家输出连续动作块。</p>
+<p>从控制论视角看，慢层把一个长达 7 分钟的开环长程问题<strong>切分并重置（Reset）为几十个 10–15 秒的闭环子任务</strong>——只要某个子步骤抓空或滑落，慢层的状态记忆就能检测到「目标未达成」并触发重试，从而把复合误差从随总时长指数爆炸，压低为各子任务内的局部可恢复误差。</p>
+<hr />
+<h2 id="data-flywheel">二、数据闭环（Data Flywheel）精细拆解</h2>
+<p>模型架构只是骨架，真正让 π1 在 300+ 未见杂乱场景与 20–30 分钟连续真机任务里跑稳的，是与 Value Expert 深度耦合的<strong>全链路异构数据闭环</strong>。</p>
+<p><img alt="π1 异构数据闭环与开源四阶段验证路线" src="fig4_data_flywheel_and_oss_plan.png" /></p>
+<h3 id="1">1. 四层异构数据的精确分工</h3>
+<p>π1 并不是把不同数据简单拼在一起，而是让每层数据在三专家架构里<strong>精准激活不同的损失项</strong>：</p>
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">对比维度</th>
-<th style="text-align: left;">π*0.6（RECAP）</th>
-<th style="text-align: left;">π1（Value Expert 内嵌）</th>
+<th style="text-align: left;">数据层</th>
+<th style="text-align: left;">典型形态</th>
+<th style="text-align: left;">激活的训练分支</th>
+<th style="text-align: left;">核心贡献</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>介入阶段</strong></td>
-<td style="text-align: left;">主要用于<strong>后训练（Post-training）</strong></td>
-<td style="text-align: left;"><strong>直接融入预训练管线</strong>，从头在线联合训练</td>
+<td style="text-align: left;"><strong>L1 · 互联网图文与网络视频</strong></td>
+<td style="text-align: left;">大规模网页图文、通用视频字幕与问答</td>
+<td style="text-align: left;">8B 主干文本损失 + 视频潜变量 CFM</td>
+<td style="text-align: left;">保住 Qwen3 8B 的世界常识、语义泛化与长程逻辑推理，防止被机器人数据洗脑遗忘</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>价值模型形态</strong></td>
-<td style="text-align: left;">单独训练一个外挂 VLM 价值模型，离线给数据打标</td>
-<td style="text-align: left;">MoT 内的 <strong>Value Expert</strong>，共享主干 KV cache，在线实时估 <span class="arithmatex">\(V / Q\)</span></td>
+<td style="text-align: left;"><strong>L2 · 第一视角人类视频</strong></td>
+<td style="text-align: left;">头戴 / 胸戴相机拍摄的日常家务、工具操作</td>
+<td style="text-align: left;">视觉编码器 + 未来视频潜变量 CFM + 任务级推理文本</td>
+<td style="text-align: left;">以远低于遥操作的成本，注入海量手-物接触先验、遮挡规律与多步骤任务流程</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>数据提纯时机</strong></td>
-<td style="text-align: left;">微调阶段才提纯特定任务数据</td>
-<td style="text-align: left;">预训练海量异构、质量混杂的多任务数据<strong>一开始就在提纯</strong></td>
+<td style="text-align: left;"><strong>L3 · 跨本体机器人演示轨迹</strong></td>
+<td style="text-align: left;">多构型机械臂/移动操作机器人（含大量非完美/次优遥操作）</td>
+<td style="text-align: left;">全部四项损失（文本 + 动作 CFM + 视频 CFM + Value Expert）</td>
+<td style="text-align: left;">建立跨本体连续运动学、力/接触响应与共享时间原点 mRoPE 对齐</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>真机自进化闭环</strong></td>
-<td style="text-align: left;">需多轮离线重标 + 重训</td>
-<td style="text-align: left;">预训练与真机自主 rollout、人类实时介入纠错走<strong>同一套统一机制</strong></td>
+<td style="text-align: left;"><strong>L4 · 真机自主 Rollout + 人类实时接管</strong></td>
+<td style="text-align: left;">策略自主运行记录 + 偏离时人类 <strong>DAgger</strong>（Dataset Aggregation：数据集 / 聚合）式接管纠错 + 终态成败标注</td>
+<td style="text-align: left;">Value Expert 在线重估分布 + 条件动作 CFM</td>
+<td style="text-align: left;">专门攻克分布外（OOD）恢复、长尾故障与执行吞吐提速</td>
 </tr>
 </tbody>
 </table>
+<h3 id="2-structured-execution-metadata">2. 数据元标注协议（Structured Execution Metadata）</h3>
+<p>π1 预训练轨迹里并非只有 <code>(image, action)</code> 像素-关节对，而是封装了一套结构化元数据：
+- <strong>双层推理文本</strong>：任务级计划、当前状态记忆（如「洋葱已切半，平底锅已预热」）、运动级动作意图；
+- <strong>时间与本体锚点</strong>：各路相机与动作块相对于 <span class="arithmatex">\(t = 0\)</span> 的物理时间戳，用于 mRoPE 计算；
+- <strong>执行质量与速度元标签 + 在线优势标签</strong>：一部分来自轨迹终态成败和人类接管标记（接管发生前的片段往往对应状态恶化，接管恢复段对应高价值纠错），另一部分由 <strong>Value Expert 在线实时计算的分位数 <span class="arithmatex">\(q\)</span> 与优势 <span class="arithmatex">\(A(s, a)\)</span></strong> 动态补齐。</p>
+<h3 id="3">3. 自进化闭环如何避免「劣币驱逐良币」？</h3>
+<p>传统数据飞轮最大的工程陷阱是：<strong>机器人自主 rollout 产生的失败数据远多于成功数据，如果直接混回训练集做模仿学习，模型会越练越笨（模型坍缩）；如果靠人工逐段清洗筛选，人力成本又随规模线性爆炸。</strong></p>
+<p>π1 的闭环解法非常干净：
+1. <strong>自主执行与触发接管</strong>：微调后的策略在真机跑 20–30 分钟长程任务，遇到卡死、抓空或路径漂移时，人类操作员实时接管拉回正轨，再交还自主控制；
+2. <strong>全量入池、无需手工删段</strong>：成功片段、失败片段、接管前滑落段、接管纠错段全部写入数据池；
+3. <strong>Value Expert 自动分层定价</strong>：借助分布式 TD 学习与终态回报回传，Value Expert 自动给「接管纠错段」和「干脆利落的成功段」打出高分位优势，给「滑落/卡死段」打出低分位优势；
+4. <strong>条件流匹配提纯吸收</strong>：下一轮训练把全量数据带标签一起吃进生成专家，推理时固定 <span class="arithmatex">\(q \to 1\)</span>，策略自然学会<strong>复现纠错动作、绕开滑落陷阱</strong>。</p>
+<p>这和前代 <em><em>π<em>0.6（RECAP）</em></em> 相比，最本质的工程跨越在于：</em>*不再需要「训一个独立 VLM Critic → 离线全库重打标 → 重新微调策略」的笨重多阶段流水线**，预训练与真机自进化共用同一套 Value Expert 引擎。</p>
 <hr />
-<h2 id="_1">四、数据配方、评测跃升与核心消融</h2>
-<h3 id="1">1. 多层异构数据配方</h3>
-<p>π1 的动作原生预训练整合了四类数据：</p>
-<ol>
-<li><strong>互联网规模图文与网络视频</strong>：提供广谱语义知识与高层常识推理；</li>
-<li><strong>第一视角人类视频（Egocentric Human Video）</strong>：迁移人手交互、物理规律与动作先验；</li>
-<li><strong>跨本体机器人演示轨迹</strong>：覆盖做饭、叠衣、拆杂货、意式咖啡、线束装配等长程灵巧操作；</li>
-<li><strong>结构化推理与质量元数据</strong>：任务/运动级推理文本、动态计划、状态记忆、执行速度/质量与优势标签。</li>
-</ol>
-<h3 id="2-physical-task-horizon">2. 物理任务时域（Physical Task Horizon）与核心消融</h3>
-<p>借鉴 METR 评估软件 Agent 时间跨度的思路，Physical Intelligence 在 <strong>300+ 条程序生成提示、含未见物体的杂乱场景</strong>下，测量模型的 <strong>50% 任务进度时域</strong>（折算为人类专家遥操作完成该进度所需时长）：</p>
+<h2 id="_2">三、四大核心突破点与严密论证</h2>
+<p>下表用「旧范式假设 → 失效机理 → π1 突破点 → 证据链 → 反证与边界条件」五栏结构，对 π1 的真实含金量做一次冷静审计：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">突破点</th>
+<th style="text-align: left;">旧范式假设与失效机理</th>
+<th style="text-align: left;">π1 的核心突破</th>
+<th style="text-align: left;">论文证据链</th>
+<th style="text-align: left;">边界条件与未解风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>突破 1：Action-Native 从零联合视觉预训练</strong></td>
+<td style="text-align: left;">假设现成 VLM 视觉编码器够用；但图文对比学习为语义不变性主动压扁细粒度几何与接触特征</td>
+<td style="text-align: left;">保留纯文本 Qwen3 8B + 从零训练视觉编码器，让语义、视频动力学与连续动作三股梯度共同塑造视觉浅层特征</td>
+<td style="text-align: left;"><strong>最强消融证据</strong>：在完全相同的机器人训练管线下，把主干换回同规模现成开源 VLM（Qwen-VL 路线），长程每小时成功次数从 <strong>9.8 暴跌至 3.4（−65%）</strong>，任务进度从 <strong>78.7% 跌至 58.8%</strong></td>
+<td style="text-align: left;">算力与数据门槛飙升：如果机器人+视频数据量不够大，从零训视觉编码器反而可能欠拟合、不如现成 VLM</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>突破 2：非对称视频流匹配协同训练</strong></td>
+<td style="text-align: left;">假设 <strong>WAM</strong>（World Action Model：世界 / 动作 / 模型）想用视频动力学信号，就必须在推理时承受高昂视频生成延迟</td>
+<td style="text-align: left;">同一生成专家内用非对称注意力掩码：允许 <span class="arithmatex">\(v_{\text{future}} \to a\)</span> 学动作条件物理，禁止 <span class="arithmatex">\(a \to v_{\text{future}}\)</span> 实现推理期零视频开销</td>
+<td style="text-align: left;">消融去掉视频协同训练后，短程灵巧操作的吞吐量与成功率显著下降；推理侧保持纯动作采样频率不受视频分支拖累</td>
+<td style="text-align: left;">仅用训练期隐式正则化，推理期无法做「脑内多步模拟选优（Test-time Search / Planning）」，遇到全新物理机制时上限低于显式前瞻搜索</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>突破 3：Value Expert 内嵌预训练 + Advantage Conditioning</strong></td>
+<td style="text-align: left;">假设预训练只能靠纯净模仿学习（BC），RL 只能后训练外挂；导致海量次优遥操作和失败 rollout 无法在预训练阶段提纯</td>
+<td style="text-align: left;">MoT 内嵌带 stop-gradient 的分布式 Value Expert，在线算分位数/优势条件化流匹配，推理期固定 <span class="arithmatex">\(q \to 1\)</span></td>
+<td style="text-align: left;">支撑从混合质量异构数据与 600+ 小时真机 rollout / 人类接管中持续提纯，推动未见场景 50% 进度时域较 π0.7 提升 <strong>~10×（39s → 6m53s）</strong></td>
+<td style="text-align: left;">离线/半在线 TD 仍依赖合理的奖励/进度信号定义；若终态稀疏奖励跨度长达 30 分钟，缺乏中间进度标注时 TD 方差仍会放大</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>突破 4：异步双层推理 + 共享时间原点 mRoPE</strong></td>
+<td style="text-align: left;">假设单层高频策略靠增大 chunk 或上下文就能硬扛长程；但无显式状态记忆会导致复合误差指数累积，1D RoPE 也限制跨本体迁移</td>
+<td style="text-align: left;">慢层 Task-Level 维护文本记忆与子目标重置误差，快层 Motion-Level 驱动动作块；mRoPE 锚定 <span class="arithmatex">\(t=0\)</span> 解耦视角与块长</td>
+<td style="text-align: left;">1）去掉多级文本推理，长程每小时成功次数降约 <strong>34%</strong>；2）在训练未见的 Dexmate Vega-1P、FANUC CRX-30iA 上零样本进度 <strong>&gt;90%</strong></td>
+<td style="text-align: left;">8B 主干 + 慢层推理仍偏向云端（Pi API）或大算力工控机；端侧小算力平台（如 Jetson Orin）的实时压缩与断网降级尚未在论文中解决</td>
+</tr>
+</tbody>
+</table>
 <p><img alt="π1 物理任务时域跃升与核心消融实验" src="fig2_horizon_and_ablation.png" /></p>
-<p>关键数据汇总：</p>
-<ul>
-<li><strong>时域 10× 跃升</strong>：π0.5（~8 秒）→ π0.7（~39 秒）→ <strong>π1（6 分 53 秒 / 413 秒）</strong>。同评测框架下，通用前沿模型（GPT-6.2 Astra ~32 秒、Fable 5.2 ~20 秒）虽然听得懂指令，但在多步精细物理执行上很快断掉。</li>
-<li><strong>真实长程连续任务</strong>：总计超 <strong>10,000 次评测 / 600+ 小时</strong>，微调后的 π1 能连续无剪辑执行 <strong>20–30 分钟</strong>复杂流程（做整盘烤菜、按用户习惯分类收衣物、调意式浓缩、装配线束等）。</li>
-<li><strong>跨本体零样本泛化</strong>：在训练从未见过的全新机器人硬件——移动操作机器人 <strong>Dexmate Vega-1P</strong> 与工业机械臂 <strong>FANUC CRX-30iA</strong>——上，无需针对任务重新训练即达到 <strong>&gt;90% 任务进度</strong>。</li>
-<li><strong>两项核心消融验证</strong>：
-  1. <strong>换回现成同规模 VLM（如 Qwen-VL）</strong>：保持其余机器人训练管线完全不变，长程任务每小时成功次数从 <strong>9.8 暴跌至 3.4</strong>，任务进度从 <strong>78.7% 跌至 58.8%</strong>——这是支撑「Action-Native 预训练」最有力的证据。
-  2. <strong>去掉多级文本推理与规划</strong>：短程任务影响有限，但长程每小时成功次数下降约 <strong>34%</strong>。</li>
-</ul>
 <hr />
-<h2 id="1-2026">五、横向定位：π1 放在 2026 具身基础模型版图里的位置</h2>
-<p>把 π1 与本仓库已拆解的其他三条代表路线放在一起对照，差异非常清晰：</p>
+<h2 id="reproducible-open-source-verification-protocol">四、可验证的开源复现方案（Reproducible Open-Source Verification Protocol）</h2>
+<p>π1 这次没有开源权重，只开放了 <strong>Pi API beta</strong>。但学术界和工程团队并不需要复刻 Physical Intelligence 的千卡集群和百万小时真机，完全可以用<strong>开源小一号底座 + 开源仿真基准 + 单节点 4–8×A100/H100（甚至单卡缩小版）</strong>，在 2–4 周内对 π1 的四个核心技术假设做<strong>严格受控、可证伪的验证</strong>。</p>
+<h3 id="1-1">1. 开源技术栈映射（与 π1 一一对应）</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">π1 原生组件</th>
+<th style="text-align: left;">开源验证替代方案</th>
+<th style="text-align: left;">选型理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">纯文本 8B Qwen3 底座</td>
+<td style="text-align: left;"><strong>Qwen3-1.7B / 4B</strong>（纯文本）</td>
+<td style="text-align: left;">同家族架构，单节点可全参联合预训练，显存开销降 4×</td>
+</tr>
+<tr>
+<td style="text-align: left;">对照组现成 VLM</td>
+<td style="text-align: left;"><strong>Qwen2.5-VL-3B / 7B</strong> 或 <strong>PaliGemma-3B</strong>（OpenPI 默认底座）</td>
+<td style="text-align: left;">精准复现论文里「现成 VLM vs 纯文本 + Scratch ViT」对照</td>
+</tr>
+<tr>
+<td style="text-align: left;">自定义从零视觉编码器</td>
+<td style="text-align: left;"><strong>ViT-Base/16（随机初始化）+ 共享时间原点 mRoPE 适配层</strong></td>
+<td style="text-align: left;">代码透明，易于做线性探针（Linear Probe）测空间几何精度</td>
+</tr>
+<tr>
+<td style="text-align: left;">生成专家（动作 + 视频潜变量）</td>
+<td style="text-align: left;"><strong>OpenPI / LeRobot Flow-Matching Expert</strong> + 冻结 <strong>CogVideoX-2B VAE</strong>（或 Cosmos-Tokenizer）提取未来帧潜变量</td>
+<td style="text-align: left;">无需自训视频 VAE，直接拿到低维时空潜变量跑非对称 CFM</td>
+</tr>
+<tr>
+<td style="text-align: left;">分布式 Value Expert</td>
+<td style="text-align: left;">独立 4–6 层 Transformer Decoder（读取 <code>kv_cache.detach()</code>）+ <strong>Quantile Huber Loss</strong>（<span class="arithmatex">\(N = 32\)</span> 分位点）</td>
+<td style="text-align: left;">参数量仅 ~100M，训练开销 &lt;10%，可直接验证 <span class="arithmatex">\(q \in [0, 1]\)</span> 单调性</td>
+</tr>
+<tr>
+<td style="text-align: left;">仿真基准与数据池</td>
+<td style="text-align: left;"><strong>LIBERO-Long</strong>（10 步长程）、<strong>RoboCasa</strong>（厨房多任务 + 人类演示）、<strong>ManiSkill3</strong>（灵巧接触 + 并行 RL Rollout）、<strong>CALVIN ABC→D</strong>（零样本泛化）</td>
+<td style="text-align: left;">全开源、可自动化大规模统计 50% Task-Progress Horizon 与 Successes/Hour</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2-pass-fail">2. 四阶段受控对照实验与量化判据（Pass / Fail）</h3>
+<h4 id="exp-1action-native-vlm">Exp-1：验证「Action-Native 视觉原生性」是否真的优于现成 VLM</h4>
+<ul>
+<li><strong>实验设置</strong>：在 RoboCasa + ManiSkill3（挑接触密集任务：插拔、拧盖、倒水、开抽屉）上，控制总训练步数与数据量完全一致：</li>
+<li><strong>Control-1A</strong>：冻结 Qwen2.5-VL 视觉编码器 + Flow Matching 动作头；</li>
+<li><strong>Control-1B</strong>：全参微调 Qwen2.5-VL + Flow Matching 动作头；</li>
+<li><strong>Treatment-1</strong>：纯文本 Qwen3-1.7B + 随机初始化 ViT-Base，联合图文子集 + 机器人轨迹从零训练。</li>
+<li><strong>量化判据</strong>：
+  1. 在接触密集任务上，若 <strong>Treatment-1 成功率超越 Control-1B ≥ 8–10%</strong>，且在冻结视觉表征后做「末端执行器 3D 相对坐标线性探针」误差显著更低，则验证突破 1 成立；
+  2. 同时记录<strong>数据临界点曲线</strong>（分别在 10K / 50K / 200K 轨迹规模下对比），摸清「从零训视觉编码器」反超现成 VLM 所需的最小数据门槛。</li>
+</ul>
+<h4 id="exp-2">Exp-2：验证「非对称注意力掩码视频流匹配」能否做到零推理开销提点</h4>
+<ul>
+<li><strong>实验设置</strong>：在 Treatment-1 基础上，冻结 CogVideoX-VAE 编码未来 <span class="arithmatex">\(t + \Delta t\)</span> 帧潜变量 <span class="arithmatex">\(v_{\text{future}}\)</span>：</li>
+<li><strong>Control-2A</strong>：纯动作流匹配（无视频分支）；</li>
+<li><strong>Control-2B</strong>：对称注意力掩码（动作与视频互相可见，推理时必须同步采样视频）；</li>
+<li><strong>Treatment-2</strong>：π1 非对称掩码（<span class="arithmatex">\(v_{\text{future}} \to a\)</span> 可见，<span class="arithmatex">\(a \to v_{\text{future}}\)</span> 严格屏蔽），推理时直接裁掉视频分支。</li>
+<li><strong>量化判据</strong>：
+  1. <strong>延迟验证</strong>：Treatment-2 真机/仿真单步推理延迟与 Control-2A 持平（误差 &lt;2%），远低于 Control-2B；
+  2. <strong>精度验证</strong>：在 ManiSkill3 灵巧操作与随机遮挡扰动测试中，Treatment-2 成功率与吞吐量显著高于 Control-2A（Δ ≥ 5%）。</li>
+</ul>
+<h4 id="exp-3-value-expert-advantage-conditioning">Exp-3：验证「内嵌分布式 Value Expert + Advantage Conditioning」的数据提纯能力</h4>
+<ul>
+<li><strong>实验设置</strong>：人工构造一个贴近真实工业现场的<strong>混杂质量数据池</strong>——在 RoboCasa / ManiSkill3 中混合 <strong>30% 专家成功轨迹 + 40% 加噪/慢速次优轨迹 + 30% 失败/中途打翻轨迹</strong>（并收集 1 轮策略自主 rollout + 仿真器自动纠错接管轨迹）：</li>
+<li><strong>Control-3A</strong>：纯 BC（全量数据直接 Flow Matching）；</li>
+<li><strong>Control-3B</strong>：AWR（用离线训练的标量 Critic 对 Flow Matching 损失指数加权）；</li>
+<li><strong>Control-3C</strong>：内嵌 Value Expert 但<strong>去掉 stop-gradient</strong>；</li>
+<li><strong>Treatment-3</strong>：内嵌分布式分位数 Value Expert + <strong>stop-gradient</strong> + Advantage Conditioning。</li>
+<li><strong>量化判据</strong>：
+  1. <strong>分位数单调性检验（核心指纹）</strong>：固定同一个 Treatment-3 权重，在推理时扫描条件 <span class="arithmatex">\(q \in \{0.0, 0.25, 0.5, 0.75, 0.95, 1.0\}\)</span>，任务成功率与完成速度应随 <span class="arithmatex">\(q\)</span> <strong>单调递增</strong>，且 <span class="arithmatex">\(q=0\)</span> 约等于纯 BC、<span class="arithmatex">\(q \to 1\)</span> 显著超越 Control-3A 与 Control-3B；
+  2. <strong>梯度稳定性检验</strong>：对比 Control-3C 与 Treatment-3 的主干梯度范数与语言理解评测（如 VQA 保留率），验证 stop-gradient 确实阻断了表征漂移。</li>
+</ul>
+<h4 id="exp-4">Exp-4：验证「异步双层推理 + 状态记忆」对长程物理时域墙的突破</h4>
+<ul>
+<li><strong>实验设置</strong>：在 <strong>LIBERO-Long</strong> 与 <strong>CALVIN ABC→D</strong> 上把 5–10 个子任务串联成 2–5 分钟长程复合指令，引入随机外力扰动（例如模拟夹爪滑落物体）：</li>
+<li><strong>Control-4</strong>：单层高频动作分块（无显式任务级状态记忆与子目标重写）；</li>
+<li><strong>Treatment-4</strong>：异步双层推理（慢层 0.5–1 Hz 更新文本状态记忆与当前子目标，快层 10–20 Hz 输出动作块）。</li>
+<li><strong>量化判据</strong>：按 METR 风格绘制任务时长 vs 成功率的生存曲线，计算 <strong>50% 任务进度时域</strong>——若 Treatment-4 相比 Control-4 将 50% 时域拉长 <strong>2× 以上</strong>，且在人为制造滑落扰动后的<strong>自主重试恢复率 &gt; 70%</strong>，则闭环验证通过。</li>
+</ul>
+<h3 id="3-value-expert">3. 核心可运行代码骨架（非对称掩码 + 分布式分位数 Value Expert + 条件流匹配）</h3>
+<p>下面是一段可直接接入 OpenPI / LeRobot 风格训练循环的 PyTorch 核心实现骨架，把 π1 最关键的三块机制（非对称注意力掩码、带梯度截断的分位数 Huber 损失、优势条件化流匹配）落到了可直接单测的张量级代码：</p>
+<pre><code class="language-python">import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+def build_pi1_asymmetric_mask(n_prefix: int, n_reason: int, n_action: int, n_video: int, device) -&gt; torch.Tensor:
+    &quot;&quot;&quot;构造 π1 生成阶段的块级非对称注意力掩码（True 表示允许 attend）。
+    顺序：[Prefix(o, l) | Reasoning(r) | Action(a) | FutureVideo(v)]
+    核心约束：FutureVideo 可看 Action（学动作条件动力学），Action 绝不能看 FutureVideo（推理零开销）。
+    &quot;&quot;&quot;
+    total = n_prefix + n_reason + n_action + n_video
+    mask = torch.zeros((total, total), dtype=torch.bool, device=device)
+
+    p0, p1 = 0, n_prefix
+    r0, r1 = p1, p1 + n_reason
+    a0, a1 = r1, r1 + n_action
+    v0, v1 = a1, total
+
+    # 1. Prefix 内部双向可见
+    mask[p0:p1, p0:p1] = True
+    # 2. Reasoning 看 Prefix + 自身因果
+    mask[r0:r1, p0:p1] = True
+    mask[r0:r1, r0:r1] = torch.tril(torch.ones((n_reason, n_reason), dtype=torch.bool, device=device))
+    # 3. Action 看 Prefix + Reasoning + 自身双向（严格屏蔽 FutureVideo！）
+    mask[a0:a1, p0:a1] = True
+    # 4. FutureVideo 看 Prefix + Reasoning + Action + 自身双向（动作条件世界模型）
+    mask[v0:v1, p0:v1] = True
+    return mask
+
+
+def quantile_huber_loss(pred_quantiles: torch.Tensor, target_quantiles: torch.Tensor, kappa: float = 1.0) -&gt; torch.Tensor:
+    &quot;&quot;&quot;分布式价值专家的分位数 Huber 损失。
+    pred_quantiles:   [B, N]  当前网络预测的 N 个分位点回报
+    target_quantiles: [B, N]  TD 目标分布（r + gamma * Z_next），已 detach
+    &quot;&quot;&quot;
+    B, N = pred_quantiles.shape
+    taus = (torch.arange(N, device=pred_quantiles.device, dtype=pred_quantiles.dtype) + 0.5) / N  # [N]
+    # delta[b, i, j] = target[b, j] - pred[b, i]
+    delta = target_quantiles.unsqueeze(1) - pred_quantiles.unsqueeze(2)  # [B, N, N]
+    abs_delta = delta.abs()
+    huber = torch.where(abs_delta &lt;= kappa, 0.5 * delta.pow(2), kappa * (abs_delta - 0.5 * kappa))
+    weight = (taus.view(1, N, 1) - (delta.detach() &lt; 0).float()).abs()
+    return (weight * huber / kappa).mean(dim=2).sum(dim=1).mean()
+
+
+def compute_advantage_quantile(q_quantiles: torch.Tensor, v_quantiles: torch.Tensor) -&gt; torch.Tensor:
+    &quot;&quot;&quot;由分布式 Q/V 估计在线计算归一化的优势条件 q_cond ∈ [0, 1]，用于 Advantage Conditioning。
+    直觉：衡量 Q 的期望在当前状态价值分布 V 中的相对分位位置。
+    &quot;&quot;&quot;
+    q_mean = q_quantiles.mean(dim=-1, keepdim=True)  # [B, 1]
+    # 统计 V 分布中有多少比例的分位点低于当前动作 Q 均值 -&gt; 平滑映射到 [0, 1]
+    temp = v_quantiles.std(dim=-1, keepdim=True).clamp_min(1e-3)
+    q_cond = torch.sigmoid((q_mean - v_quantiles) / temp).mean(dim=-1, keepdim=True)  # [B, 1]
+    return q_cond.detach()
+
+
+def cfm_velocity_loss(gen_expert: nn.Module, kv_cache, x1: torch.Tensor, cond: torch.Tensor | None = None, attn_mask=None) -&gt; torch.Tensor:
+    &quot;&quot;&quot;条件流匹配（CFM）单步速度场回归损失，统一适用于连续动作块与 VAE 视频潜变量。&quot;&quot;&quot;
+    B = x1.shape[0]
+    tau = torch.rand((B, 1, 1), device=x1.device, dtype=x1.dtype)
+    x0 = torch.randn_like(x1)
+    x_tau = (1.0 - tau) * x0 + tau * x1
+    target_v = x1 - x0
+    pred_v = gen_expert(x_tau, tau.squeeze(-1), kv_cache=kv_cache, cond=cond, attn_mask=attn_mask)
+    return F.mse_loss(pred_v, target_v)
+
+
+def pi1_train_step(backbone, gen_expert, value_expert, target_value_expert, batch, gamma: float = 0.99):
+    &quot;&quot;&quot;完整单步联合训练：理解主干 + stop-grad 分布式 Value Expert + 非对称 Action/Video CFM。&quot;&quot;&quot;
+    # 1. 理解主干前向（纯文本 LLM + 从零训练视觉编码器 + mRoPE）
+    kv_cache, loss_text = backbone(batch[&quot;obs_imgs&quot;], batch[&quot;prompt_tokens&quot;], batch[&quot;reasoning_targets&quot;])
+
+    # 2. Value Expert：对主干 KV Cache 做 stop-gradient，阻断 TD 漂移梯度
+    kv_detached = tuple((k.detach(), v.detach()) for k, v in kv_cache)
+    v_q = value_expert.predict_v(kv_detached)                      # [B, N]
+    q_q = value_expert.predict_q(kv_detached, batch[&quot;actions&quot;])    # [B, N]
+
+    with torch.no_grad():
+        next_kv, _ = backbone(batch[&quot;next_obs_imgs&quot;], batch[&quot;prompt_tokens&quot;], None)
+        next_v_q = target_value_expert.predict_v(next_kv)          # [B, N]
+        td_target = batch[&quot;reward&quot;].unsqueeze(-1) + gamma * (1.0 - batch[&quot;done&quot;].unsqueeze(-1)) * next_v_q
+        adv_cond = compute_advantage_quantile(q_q, v_q)            # [B, 1] ∈ [0, 1]
+
+    loss_val = quantile_huber_loss(v_q, td_target) + quantile_huber_loss(q_q, td_target)
+
+    # 3. 生成专家：非对称掩码联合训练 Action + Future Video Latents
+    attn_mask = build_pi1_asymmetric_mask(
+        batch[&quot;n_prefix&quot;], batch[&quot;n_reason&quot;], batch[&quot;n_action&quot;], batch[&quot;n_video&quot;], device=batch[&quot;actions&quot;].device
+    )
+    loss_act = cfm_velocity_loss(gen_expert.action_branch, kv_cache, batch[&quot;actions&quot;], cond=adv_cond, attn_mask=attn_mask)
+    loss_vid = cfm_velocity_loss(gen_expert.video_branch, kv_cache, batch[&quot;future_video_latents&quot;], cond=batch[&quot;actions&quot;], attn_mask=attn_mask)
+
+    return loss_text + loss_act + 0.5 * loss_vid + 0.5 * loss_val
+</code></pre>
+<hr />
+<h2 id="_3">五、横向定位与工程落地的现实边界</h2>
+<p>把 π1 放回 2026 年底的具身基础模型版图，四条主线已经高度分化：</p>
 <table>
 <thead>
 <tr>
@@ -387,9 +577,9 @@ def infer_action_chunk(obs_imgs, prompt_tokens):
 </tr>
 <tr>
 <td style="text-align: left;"><strong>π1</strong>（PI，2026-12）</td>
-<td style="text-align: left;"><strong>Action-Native 从零联合预训练</strong>（MoT 三专家）</td>
-<td style="text-align: left;">生成专家联合预测 VAE 视频潜变量（推理零开销）</td>
-<td style="text-align: left;"><strong>Value Expert 内嵌预训练</strong> + Advantage Conditioning</td>
+<td style="text-align: left;"><strong>Action-Native 从零联合预训练</strong>（MoT 三专家 + 共享原点 mRoPE）</td>
+<td style="text-align: left;">非对称掩码联合预测 VAE 视频潜变量（推理零开销）</td>
+<td style="text-align: left;"><strong>分布式 Value Expert 内嵌预训练</strong> + Advantage Conditioning</td>
 <td style="text-align: left;">本文</td>
 </tr>
 <tr>
@@ -408,21 +598,15 @@ def infer_action_chunk(obs_imgs, prompt_tokens):
 </tr>
 </tbody>
 </table>
-<p>如果对「机器人如何靠闭环持续自我进化」感兴趣，也可以结合阅读<a href="https://wikieden.github.io/self-improving-robots/">《从工具到自我进化》</a>。</p>
+<p><strong>两个值得持续跟踪的开放问题</strong>：
+1. <strong>端侧部署与带宽约束</strong>：8B 主干 + 云端 <strong>Pi API</strong>（Application Programming Interface：应用程序 / 编程 / 接口）适合演示与可控场域，但在断网、隐私敏感或毫秒级力控场景，如何把 Action-Native 主干蒸馏到 Jetson Orin / Thor 级端侧芯片而不损失长程推理能力，仍是硬仗（可结合阅读<a href="https://wikieden.github.io/robot-edge-inference/">《AI Infra 扩展 · 机器人端侧推理》</a>）；
+2. <strong>闭环数据规模护城河</strong>：Action-Native 从零训视觉编码器 + 分布式 Value Expert 只有在跨本体、第一视角人类视频和真机 rollout 达到足够体量时才显现复利效应。开源社区能不能通过上述 <strong>Exp-1 ~ Exp-4</strong> 找到小规模数据下的最优折中配方（例如「弱约束解冻 + 非对称视频流匹配 + 内嵌 Value Expert」），将是 2027 年开源 VLA 能否追平闭源商业 API 的关键分水岭。</p>
 <hr />
-<h2 id="_2">六、商业化方式与值得关注的局限</h2>
-<ul>
-<li><strong>闭源权重 + 云端 API</strong>：π1 这次<strong>没有开源权重</strong>，而是随发布推出 <strong>Pi API beta</strong>，向商业与研究伙伴开放云端推理、部署与微调（同期媒体报道 Physical Intelligence 完成新一轮约 15 亿美元融资、估值 206 亿美元）。</li>
-<li><strong>工程落地仍需面对的现实问题</strong>：
-  1. <strong>8B 主干 + 云端推理的延迟与断网约束</strong>：在工厂或家庭高频实时闭环里，异步双层推理能缓解慢层延迟，但端云协同与端侧压缩（参见<a href="https://wikieden.github.io/robot-edge-inference/">《AI Infra 扩展 · 机器人端侧推理》</a>）仍是规模化部署的硬仗；
-  2. <strong>预训练算力与数据门槛飙升</strong>：放弃现成 VLM、从零联合预训练视觉编码器 + 动作 + 视频 + Value Expert，意味着数据规模、标注元数据与算力投入比「微调开源 VLM」高出一个数量级，行业分化会进一步拉大。</li>
-</ul>
-<hr />
-<h2 id="_3">参考资料</h2>
+<h2 id="_4">参考资料</h2>
 <ul>
 <li>Physical Intelligence 官方发布博客：<a href="https://pi.website/blog/pi1">π1: Expanding the Horizon of Physical Autonomy</a>（镜像：<a href="https://physicalintelligence.company/blog/pi1">physicalintelligence.company/blog/pi1</a>）</li>
 <li>技术报告 PDF：<a href="https://pi.website/pi1.pdf">pi1.pdf</a></li>
-<li>本站关联讲义书：<a href="https://wikieden.github.io/vla-from-scratch/">《VLA 从零到 π0》</a> · <a href="https://wikieden.github.io/rl-from-scratch/">《从零学强化学习》</a> · <a href="https://wikieden.github.io/self-improving-robots/">《从工具到自我进化》</a> · <a href="https://wikieden.github.io/reading-gr00t2/">《读懂 GR00T 2》</a> · <a href="https://wikieden.github.io/reading-gemini-robotics/">《读懂 Gemini Robotics》</a></li>
+<li>本站关联讲义书：<a href="https://wikieden.github.io/vla-from-scratch/">《VLA 从零到 π0》</a> · <a href="https://wikieden.github.io/diffusion-from-scratch/">《从零读懂扩散模型》</a> · <a href="https://wikieden.github.io/rl-from-scratch/">《从零学强化学习》</a> · <a href="https://wikieden.github.io/self-improving-robots/">《从工具到自我进化》</a> · <a href="https://wikieden.github.io/reading-gr00t2/">《读懂 GR00T 2》</a> · <a href="https://wikieden.github.io/reading-gemini-robotics/">《读懂 Gemini Robotics》</a></li>
 </ul></article>
 </main>
 <div class="wk-foot"><span class="wk-q">觉得有用？</span><span class="wk-gh"><a href="https://github.com/wikieden/wikieden.github.io" title="在 GitHub 上给 wikieden.github.io 点星"><img src="https://img.shields.io/github/stars/wikieden/wikieden.github.io?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← 回个人主页</a></div>
