@@ -1,0 +1,1868 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VLA / WAM 模型训练全解：分阶段数据、预处理、RSI 与七个模型对比 · wikieden</title>
+<meta name="description" content="从训练角度捋清 VLA / WAM 从零到部署：七个训练阶段各用什么数据、精度要求和产出，离线预处理与模型内数据流，RSI 迭代外环，人类数据（UMI、Ego）的用法，π0.5、π1、GR00T N1.5–N1.7、GR00T 2、Motus2 的注意力结构与各阶段训练冻结对比，以及 Genesis AI、厘清智能的路线。">
+<link rel="canonical" href="https://wikieden.github.io/blog/vla_wam_training_guide/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="VLA / WAM 模型训练全解：分阶段数据、预处理、RSI 与七个模型对比 · wikieden">
+<meta property="og:description" content="从训练角度捋清 VLA / WAM 从零到部署：七个训练阶段各用什么数据、精度要求和产出，离线预处理与模型内数据流，RSI 迭代外环，人类数据（UMI、Ego）的用法，π0.5、π1、GR00T N1.5–N1.7、GR00T 2、Motus2 的注意力结构与各阶段训练冻结对比，以及 Genesis AI、厘清智能的路线。">
+<meta property="og:url" content="https://wikieden.github.io/blog/vla_wam_training_guide/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/og/zh.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VLA / WAM 模型训练全解：分阶段数据、预处理、RSI 与七个模型对比 · wikieden">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/og/zh.png">
+<meta name="twitter:title" content="VLA / WAM 模型训练全解：分阶段数据、预处理、RSI 与七个模型对比 · wikieden">
+<meta name="twitter:description" content="从训练角度捋清 VLA / WAM 从零到部署：七个训练阶段各用什么数据、精度要求和产出，离线预处理与模型内数据流，RSI 迭代外环，人类数据（UMI、Ego）的用法，π0.5、π1、GR00T N1.5–N1.7、GR00T 2、Motus2 的注意力结构与各阶段训练冻结对比，以及 Genesis AI、厘清智能的路线。">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"VLA / WAM 模型训练全解：分阶段数据、预处理、RSI 与七个模型对比","url":"https://wikieden.github.io/blog/vla_wam_training_guide/","datePublished":"2026-12-20","description":"从训练角度捋清 VLA / WAM 从零到部署：七个训练阶段各用什么数据、精度要求和产出，离线预处理与模型内数据流，RSI 迭代外环，人类数据（UMI、Ego）的用法，π0.5、π1、GR00T N1.5–N1.7、GR00T 2、Motus2 的注意力结构与各阶段训练冻结对比，以及 Genesis AI、厘清智能的路线。","inLanguage":"zh-CN","image":"https://wikieden.github.io/og/zh.png","mainEntityOfPage":"https://wikieden.github.io/blog/vla_wam_training_guide/","author":{"@type":"Person","@id":"https://wikieden.github.io/#person","name":"wikieden","url":"https://wikieden.github.io/","sameAs":["https://github.com/wikieden","https://wikieden.github.io/ai-books/"],"jobTitle":"Physical AI 研发负责人 · 前 CTO / 创业者","description":"资深软件人，从操作系统做到虚拟世界，现在让 AI 长出身体。"},"publisher":{"@id":"https://wikieden.github.io/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"wikieden","item":"https://wikieden.github.io/"},{"@type":"ListItem","position":2,"name":"文章","item":"https://wikieden.github.io/blog/index.html"},{"@type":"ListItem","position":3,"name":"VLA / WAM 模型训练全解：分阶段数据、预处理、RSI 与七个模型对比"}]}]}</script>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script><style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+:root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}}
+:root[data-theme="light"]{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0}
+:root[data-theme="dark"]{--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}
+:root[data-theme="sepia"]{--bg:#f4ecdc;--fg:#3b3127;--mute:#7a6a58;--line:#e0d3ba;--card:#faf4e8;--acc:#9c4a26;--acc2:#3d6a8a;--code:#ebe0c9;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#8a3f22;--acc2:#2e6b4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#f0a07a;--acc2:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+body.lab{--bg:#050805;--fg:#d9f99d;--mute:#6b8f71;--line:#1d3322;--card:#081008;--acc:#4ade80;--acc2:#fbbf24;--code:#0c180d;--quote:#0a140b;--glow:rgba(74,222,128,.55)}
+:root[data-theme="light"] body.lab{--bg:#f1f5ee;--fg:#0f1f12;--mute:#52654f;--line:#cfdcc9;--card:#fbfdf9;--acc:#15803d;--acc2:#b45309;--code:#e4ece0;--quote:#e8f1e4;--glow:transparent}:root[data-theme="sepia"] body.lab{--bg:#f1f5ee;--fg:#0f1f12;--mute:#52654f;--line:#cfdcc9;--card:#fbfdf9;--acc:#15803d;--acc2:#b45309;--code:#e4ece0;--quote:#e8f1e4;--glow:transparent}:root[data-theme="green"] body.lab{--bg:#f1f5ee;--fg:#0f1f12;--mute:#52654f;--line:#cfdcc9;--card:#fbfdf9;--acc:#15803d;--acc2:#b45309;--code:#e4ece0;--quote:#e8f1e4;--glow:transparent}
+
+body.lab{background:radial-gradient(70% 60% at 50% 30%,color-mix(in srgb,var(--acc) 6%,transparent),transparent 75%),
+ radial-gradient(circle,color-mix(in srgb,var(--acc) 16%,transparent) 1px,transparent 1.4px) 0 0/18px 18px,var(--bg);background-attachment:fixed;color:var(--fg)}
+/* 扫描线 + 暗角：只在深色整页 */
+body.lab::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+ background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);box-shadow:inset 0 0 160px rgba(0,0,0,.75)}
+:root[data-theme="light"] body.lab::after,:root[data-theme="sepia"] body.lab::after,:root[data-theme="green"] body.lab::after{display:none}
+body.lab h1{font-family:var(--mono);color:var(--acc);text-shadow:0 0 14px var(--glow);letter-spacing:-.01em}
+body.lab h1::before{content:"$ ";color:var(--mute);text-shadow:none}
+body.lab header.top .brand{font-family:var(--mono)}
+/* 页面里的 C 区块不换色：沿用页面当前主题的颜色，只借示波器的版式——直角虚线面板、点阵底纹、等宽标签 */
+section.lab{position:relative;isolation:isolate;overflow:hidden;width:min(1240px,calc(100vw - 32px));left:50%;transform:translateX(-50%);
+ margin:72px 0 64px;padding:56px 0 52px;border-radius:6px;border:1px dashed var(--line);color:var(--fg);
+ background:color-mix(in srgb,var(--card) 55%,var(--bg))}
+section.lab::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(circle,color-mix(in srgb,var(--acc) 22%,transparent) 1px,transparent 1.4px) 0 0/18px 18px;
+ -webkit-mask-image:radial-gradient(120% 90% at 50% 40%,#000 50%,transparent 100%);mask-image:radial-gradient(120% 90% at 50% 40%,#000 50%,transparent 100%)}
+@media (max-width:720px){section.lab{padding:40px 0 36px;margin:48px 0 40px}}
+section.lab>.lin{max-width:1080px;margin:0 auto;padding:0 28px}
+.lab a{color:var(--acc)}
+.lab h2,.lab h3{color:var(--fg);border:0}
+body.lab h2,body.lab h3,section.lab h2{font-family:var(--mono)}
+.lab h2::before{content:"> ";color:var(--acc);font-family:var(--mono);font-weight:400}
+.lab .kick{font-family:var(--mono);letter-spacing:.16em}
+.lab .kick::before{content:"[ "}.lab .kick::after{content:" ]"}
+.lab .lead,.lab p{color:var(--mute)}
+.lab .bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(132px,auto);gap:14px}
+.lab .tile{position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--card);border:1px dashed var(--line);border-radius:4px;
+ padding:16px 18px;color:var(--fg);text-decoration:none;transition:box-shadow .2s,border-color .2s}
+.lab .tile:hover{border-style:solid;border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 22px var(--glow,transparent)}
+.lab .tile.w2{grid-column:span 2} .lab .tile.h2{grid-row:span 2}
+.lab .tile .t{font-weight:650;font-size:1.05em;line-height:1.4;color:var(--fg)} .lab .tile .t::before{content:"> ";color:var(--acc);font-family:var(--mono)}
+.lab .tile p{margin:6px 0 0;font-size:.92em;line-height:1.6}
+.lab .tile .m{font:12px/1.5 var(--mono);color:var(--mute);margin-bottom:4px}
+.lab .tile .go{margin-top:auto;padding-top:10px;font:12px var(--mono);color:var(--acc)}
+.lab .tile img{width:100%;border-radius:2px;border:1px solid var(--line);margin-top:10px;background:#fff}
+.lab .tile svg.mini{position:absolute;right:-8px;bottom:-8px;width:58%;opacity:.85;pointer-events:none}
+.lab .chip{display:inline-block;font:12px/1.6 var(--mono);padding:0 9px;border:1px solid var(--line);border-radius:3px;color:var(--mute);margin:0 4px 4px 0}
+.lab .chip.on{border-color:var(--acc);color:var(--acc)}
+.lab .btn{border-radius:3px;border-color:var(--acc);color:var(--acc);font-family:var(--mono)} .lab .btn.p{background:var(--acc);color:var(--bg)!important;box-shadow:0 0 14px var(--glow,transparent)}
+.lab .cd{font:700 2.6em/1 var(--mono);color:var(--acc2);text-shadow:0 0 10px color-mix(in srgb,var(--acc2) 50%,transparent)}
+@media (max-width:900px){.lab .bento{grid-template-columns:1fr 1fr}.lab .tile.w2{grid-column:span 2}}
+@media (max-width:560px){.lab .bento{grid-template-columns:1fr}.lab .tile.w2{grid-column:auto}.lab .tile.h2{grid-row:auto}}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:700;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+.hero{padding:40px 0 24px}
+.hero h1{font-size:2.4em;line-height:1.2;margin:0 0 6px}
+.hero .role{font-size:1.15em;color:var(--acc);font-weight:600;margin:0 0 12px}
+.hero .tagline{font-size:1.1em;color:var(--mute);max-width:720px;margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding:0;list-style:none}
+.chips li{font-size:13px;padding:2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 16px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.btn.p{background:var(--acc);color:var(--bg)}
+h2{font-size:1.5em;margin:48px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:1.05em;color:var(--mute);margin:20px 0 8px}
+.lead{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover,.proj:hover{border-color:var(--acc)}
+.card img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#fff;border-bottom:1px solid var(--line)}
+.card .b{padding:10px 12px 12px} .card .t{font-weight:600;line-height:1.45} .card .m{color:var(--mute);font-size:13px}
+.badge{display:inline-block;margin-left:6px;padding:0 7px;border:1px solid var(--acc);border-radius:999px;font-size:12px;color:var(--acc);vertical-align:2px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.proj{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.proj .pn{font-weight:600;text-decoration:none} .proj .pm{color:var(--mute);font-size:13px;margin-left:8px}
+.proj p{margin:4px 0 0;font-size:.94em;color:var(--mute)} .proj .fork{font-size:12px;color:var(--mute);margin-top:4px}
+.abg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ab{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.career{list-style:none;margin:0 0 14px;padding:0 0 0 18px;border-left:2px solid var(--line)}
+.career li{position:relative;display:grid;grid-template-columns:112px 1fr;gap:4px 16px;padding:9px 0}
+.career li::before{content:"";position:absolute;left:-24px;top:17px;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 20%,transparent)}
+.career .yr{color:var(--acc);font-weight:600;font-size:.92em;padding-top:2px} .career .at{font-weight:600} .career p{margin:2px 0 0;color:var(--mute);font-size:.94em}
+@media(max-width:720px){.career li{grid-template-columns:1fr}}
+.career p.cont{color:var(--fg);opacity:.85;font-size:.9em}
+.threads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:6px 0 10px}
+.threads .th{border:1px solid var(--line);border-radius:6px;padding:12px 16px;background:color-mix(in srgb,var(--card) 70%,transparent)}
+.threads .tn{font-weight:650;font-family:var(--serif);font-size:1.05em} .threads .tn span{font:600 12px var(--mono);color:var(--acc);margin-right:8px}
+.threads p{margin:6px 0 0;font-size:.92em;line-height:1.65} .threads .was{color:var(--mute)}
+.threads .now b{color:var(--acc);font-weight:600;margin-right:6px}
+@media(max-width:720px){.threads{grid-template-columns:1fr}}
+.langs{display:inline-flex;align-items:center;gap:1px;margin:0 6px;border:1px solid var(--line);border-radius:4px;padding:1px}
+header.top .langs a{margin:0;padding:1px 7px;border-radius:3px;font-size:12.5px;line-height:1.6;text-decoration:none}
+header.top .langs a.on{background:var(--acc);color:var(--bg)!important}
+p.note,span.note{color:var(--mute);font-size:.9em}
+.ab .at{font-weight:600;margin-bottom:4px} .ab ul{margin:0;padding-left:1.2em;color:var(--mute);font-size:.94em} .ab p{margin:0;color:var(--mute);font-size:.94em}
+.posts{list-style:none;padding:0;margin:0} .posts li{padding:12px 0;border-bottom:1px solid var(--line)}
+.posts .d{color:var(--mute);font-size:13px;margin-right:10px;font-variant-numeric:tabular-nums} .posts a{font-weight:600;text-decoration:none}
+.posts p{margin:2px 0 0;color:var(--mute);font-size:.94em}
+article{max-width:780px;margin:0 auto} article img{max-width:100%;height:auto;border-radius:8px}
+article video{max-width:100%} article blockquote{margin:16px 0;padding:8px 16px;background:var(--quote);border-left:3px solid var(--acc);color:var(--mute)}
+article table{border-collapse:collapse;display:block;overflow-x:auto} article th,article td{border:1px solid var(--line);padding:6px 10px}
+article pre{background:var(--code);padding:12px;border-radius:8px;overflow-x:auto}
+footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+h2 .eb{display:inline-block;font-size:.55em;font-weight:700;letter-spacing:.12em;color:var(--acc);margin-right:12px;vertical-align:.35em;font-variant-numeric:tabular-nums}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.site{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:inherit;text-decoration:none}
+.site .ic{grid-row:span 2;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 45%,#000))}
+.site .st{font-weight:600;line-height:1.35} .site .su{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.site p{grid-column:2;margin:0;font-size:.92em;color:var(--mute)}
+.site:hover{border-color:var(--acc)}
+.cta{margin-top:56px;padding:8px 28px 28px;border-radius:20px;border:1px solid var(--line);
+  background:radial-gradient(80% 120% at 100% 0%,color-mix(in srgb,var(--acc) 18%,transparent),transparent 60%),var(--card)}
+.cta h2{margin-top:24px} .cta ul{columns:2;column-gap:32px;padding-left:1.2em} .cta li{margin:2px 0}
+@media (max-width:720px){.cta{padding:4px 18px 22px} .cta ul{columns:1}}
+.ld{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+footer.ft{display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr;gap:24px;border-top:1px solid var(--line);padding-top:32px;margin-top:24px}
+.ft .fb{font-weight:700;font-size:1.2em;color:var(--fg)} .ft p{margin:6px 0 0} .ft .fh{font-weight:600;color:var(--fg);margin-bottom:6px}
+.ft a{display:block;text-decoration:none;margin:3px 0} .ft .fcp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:720px){footer.ft{grid-template-columns:1fr 1fr}}
+
+body{font-family:var(--sans)}
+h1,h2,h3,header.top .brand{font-family:var(--serif)}
+h1{font-weight:700;letter-spacing:-.005em}
+h2{border-top:0;border-bottom:1px solid var(--line);padding:0 0 6px}
+.kick{font:600 12px/1.4 var(--sans);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
+.btn{border-radius:3px}
+.btn.p{background:var(--acc);color:var(--bg)!important}
+blockquote{background:none;border-left:2px solid var(--acc);border-radius:0}
+details{border-radius:4px}
+.card{border-radius:4px}
+.tag{display:inline-block;font:500 11.5px/1.5 var(--sans);padding:0 8px;border-radius:2px;border:1px solid var(--line);color:var(--mute);margin-right:4px;vertical-align:1px}
+.tag.hot{border-color:var(--acc);color:var(--acc)} .tag.focus{border-color:var(--acc2);color:var(--acc2)}
+
+h2{font-family:var(--serif)}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:0 26px;margin:8px 0 0}
+.pillars a{display:block;padding:12px 0 6px;border-top:2px solid var(--fg);color:var(--fg);text-decoration:none}
+.pillars a .n{display:block;font:600 12px var(--sans);letter-spacing:.12em;color:var(--acc)}
+.pillars a b{font-family:var(--serif);font-size:1.12em} .pillars a b::after{content:" →";color:var(--acc)}
+.pillars a span.d{display:block;color:var(--mute);font-size:14px;line-height:1.65;margin-top:4px}
+.stg{list-style:none;margin:14px 0 4px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0 22px;counter-reset:st}
+.stg li{counter-increment:st;padding:10px 0 12px;border-top:1px solid var(--line)}
+.stg li::before{content:counter(st,decimal-leading-zero) " ";font:600 12px var(--sans);letter-spacing:.1em;color:var(--acc)}
+.stg b{font-family:var(--serif)} .stg p{margin:2px 0 0;color:var(--mute);font-size:13.5px;line-height:1.6}
+.focus{display:flex;flex-wrap:wrap;gap:6px 8px;margin:10px 0 0}
+.focus a{font-size:13.5px;padding:2px 10px;border:1px solid var(--line);border-radius:2px;color:var(--fg);text-decoration:none}
+.focus a:hover{border-color:var(--acc);color:var(--acc)}
+.blist{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.brow{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:start;padding:12px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.brow img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:3px}
+.brow .t{font-family:var(--serif);font-weight:700;line-height:1.4} .brow:hover .t{color:var(--acc)} .brow .m{color:var(--mute);font-size:12.5px}
+section.lab .proj{background:var(--card);border-color:var(--line);border-radius:14px}
+section.lab h3{color:var(--mute);font:600 13px var(--mono);letter-spacing:.08em;margin:26px 0 10px}
+section.lab .plist{gap:12px}
+@media (max-width:860px){.pillars,.stg{grid-template-columns:1fr 1fr}.blist{grid-template-columns:1fr}}
+
+.wk-nav{background:var(--card);border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}
+.wk-nav .wk-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.wk-nav a{color:var(--fg);text-decoration:none}
+.wk-nav a:hover{color:var(--acc)}
+.wk-nav .wk-home{font-weight:700;letter-spacing:.02em}
+.wk-nav .wk-home::before{content:"◆ ";color:var(--acc)}
+.wk-nav .wk-links{display:flex;flex-wrap:wrap;gap:2px 12px}
+.wk-nav .wk-links a.on{color:var(--acc);font-weight:600}
+.wk-nav .wk-crumbs{color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 160px}
+.wk-nav .wk-crumbs a{color:var(--mute)} .wk-nav .wk-crumbs a:hover{color:var(--acc)}
+.wk-nav .wk-crumbs .sep{margin:0 5px;opacity:.6}
+.wk-gh{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+.wk-gh img{display:block;height:20px;border:0;border-radius:0;background:none}
+.wk-foot{max-width:860px;margin:32px auto 8px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px}
+.wk-foot .wk-q{font-weight:600;margin-right:4px}
+.wk-foot a{text-decoration:none}
+.wk-foot .wk-gh{margin-left:0}
+@media (max-width:640px){.wk-nav .wk-crumbs{flex-basis:100%;order:3}.wk-gh{margin-left:0}}
+</style><script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script></head><body>
+<nav class="wk-nav" aria-label="全站导航"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="回到个人主页">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/">知识</a><a href="https://wikieden.github.io/ai-books/routes/">路线</a><a href="https://wikieden.github.io/ai-books/graph/">图谱</a><a href="https://wikieden.github.io/ai-books/radar/">研究</a><a href="https://wikieden.github.io/projects/">工程</a><a href="https://wikieden.github.io/#about">关于</a></span><span class="wk-crumbs"><a href="../../blog/index.html">文章</a><span class="sep">/</span><span>VLA / WAM 模型训练全解：分阶段数据、预处理、RSI 与七个模型对比</span></span><span class="wk-gh"><a href="https://github.com/wikieden/wikieden.github.io" title="在 GitHub 上给 wikieden.github.io 点星"><img src="https://img.shields.io/github/stars/wikieden/wikieden.github.io?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
+<header class="top"><div class="in"><a class="brand" href="../../index.html">wikieden</a>
+<a href="../../index.html#tools">工具</a><a href="../../index.html#routes">路线</a><a href="../../index.html#books">讲义书</a><a href="../../index.html#sites">站点</a><a href="../../projects/index.html">项目</a><a href="../../index.html#about">关于我</a><a href="../../blog/index.html">文章</a>
+<a href="../../index.html#contact">联系</a><a href="https://github.com/wikieden">GitHub</a><span class="langs"><a href="../../index.html" hreflang="zh" lang="zh" title="中文" class="on" aria-current="true">中</a><a href="../../en/index.html" hreflang="en" lang="en" title="English">EN</a><a href="../../ja/index.html" hreflang="ja" lang="ja" title="日本語">日</a><a href="../../de/index.html" hreflang="de" lang="de" title="Deutsch">DE</a></span><span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span></div></header>
+<main>
+<article><p class="lead">2026-12-20 · <a href="../index.html">全部文章</a></p><h1>VLA / WAM 模型训练全解：分阶段数据、预处理、RSI 与七个模型对比</h1><blockquote>
+<p><strong>这篇讲什么</strong>：从模型训练的角度，把一个 VLA（视觉-语言-动作模型）或 WAM（世界动作模型）从零到部署的全过程捋成一张图：每个阶段用什么数据、处理成什么样、精度要求多高、训完能产出什么、怎么验收；再讲数据从原始采集到进入模型、再从模型输出到执行器的完整处理流程；然后讲套在训练外面的 RSI（递归式自我改进）迭代外环；最后对比 π0.5、π1、GR00T N1.5–N1.7、GR00T 2、Motus2 的注意力结构和各阶段训练与冻结，以及 Genesis AI、厘清智能两家公司的路线。</p>
+<p><strong>口径</strong>：各阶段的数字是业界常见量级和设计目标，不是某篇论文的实测；论文数字只引用核对过的几处（见 10.4）；第十四到十六节的资料来源和可信度写在各节开头，公司数字均为公司口径或媒体转述。</p>
+</blockquote>
+<hr />
+<h2 id="_1">一、总览</h2>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>目的</th>
+<th>主力数据</th>
+<th>规模量级</th>
+<th>精度要求</th>
+<th>产出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 视觉语言底座</td>
+<td>看懂图像和语言</td>
+<td>互联网图文、视频</td>
+<td>十亿级图文对</td>
+<td>低</td>
+<td>通用 VLM</td>
+</tr>
+<tr>
+<td>1 具身理解微调</td>
+<td>懂空间、懂物体、会拆任务</td>
+<td>具身问答、定位指点、Ego 视频标注</td>
+<td>百万级样本</td>
+<td>中（标注正确）</td>
+<td>具身 VLM，可当规划器</td>
+</tr>
+<tr>
+<td>2 动作预训练</td>
+<td>学通用动作先验</td>
+<td>Ego 加手部轨迹、无标签视频、跨本体机器人数据、仿真</td>
+<td>万小时级</td>
+<td>宽松（容忍厘米级噪声）</td>
+<td>动作基座，不能直接部署</td>
+</tr>
+<tr>
+<td>3 对齐中训练</td>
+<td>把先验接到自己的本体</td>
+<td>对齐人类采集（手套、UMI）、自有机器人多任务数据</td>
+<td>几十到几百小时</td>
+<td>高（毫米到厘米级，同步 ≤ 10 ms）</td>
+<td>本体基座，少样本可适配</td>
+</tr>
+<tr>
+<td>4 任务后训练</td>
+<td>把具体任务做成</td>
+<td>每任务的遥操作和 UMI 演示</td>
+<td>每任务几十到几百条</td>
+<td>最高（本体原生，延迟对齐）</td>
+<td>可部署任务策略</td>
+</tr>
+<tr>
+<td>5 强化与持续改进</td>
+<td>提成功率、鲁棒性和速度</td>
+<td>真机轨迹、人工接管、仿真 RL</td>
+<td>持续增长</td>
+<td>成功和失败标签可靠、价值估计可信</td>
+<td>更高成功率，失败可自恢复</td>
+</tr>
+<tr>
+<td>6 部署优化</td>
+<td>满足实时性</td>
+<td>少量校准数据</td>
+<td>少量</td>
+<td>与原模型输出对齐</td>
+<td>量化、蒸馏后的端侧模型</td>
+</tr>
+<tr>
+<td>RSI 外环</td>
+<td>让系统一轮轮可证明地变好</td>
+<td>带六段证据的 rollout，加定向纠正数据</td>
+<td>每轮按预算</td>
+<td>数据暴露隔离、配对比较、门槛事先冻结</td>
+<td>不退化、可复现、可回滚的新版本</td>
+</tr>
+</tbody>
+</table>
+<p><strong>规律</strong>：越往后数据越少，精度和一致性要求越高。前面靠规模换先验，后面靠精度换成功率。</p>
+<hr />
+<h2 id="0">二、阶段 0：视觉语言底座</h2>
+<ul>
+<li><strong>数据</strong>：互联网图文对、图文交错文档、视频字幕、OCR、通用问答。</li>
+<li><strong>处理</strong>：去重，过滤低质量和不安全内容，图像统一分辨率，文本分词。</li>
+<li><strong>精度</strong>：图文语义对得上即可，对噪声容忍度高。</li>
+<li><strong>产出</strong>：通用 VLM，能看图说话、回答问题，但不懂机器人空间关系和动作。</li>
+<li><strong>实践</strong>：一般不自己训，直接选开源 VLM（Qwen-VL、PaliGemma、Eagle 一类）作为主干。</li>
+</ul>
+<h2 id="1">三、阶段 1：具身理解微调</h2>
+<ul>
+<li><strong>数据</strong>：</li>
+<li>空间问答：左右前后、远近、能不能放得下。</li>
+<li>定位与指点：框出物体，指出抓取点和放置点。</li>
+<li>可供性：把手在哪、哪里能抓。</li>
+<li>任务分解：把"收拾桌子"拆成子任务序列。</li>
+<li>成功判断：这一步做完没有。</li>
+<li>Ego 视频切片加旁白或人工描述，以及机器人数据的语言标注。</li>
+<li><strong>处理</strong>：统一成"图像或视频加问题，输出答案、坐标或子任务列表"的格式；坐标归一化到 0 到 1 或用离散 token；多视角标明相机。</li>
+<li><strong>精度</strong>：语义正确；定位框和指点误差在几个到十几个像素；子任务边界时间戳误差 ≤ 0.5 s。</li>
+<li><strong>产出</strong>：具身 VLM，可单独当高层规划器（输出子任务、目标物体、指点位置），也是成功检测器和奖励模型的基础，同时作为 VLA 主干——空间理解越好，动作学得越快。</li>
+<li><strong>验收</strong>：具身问答和定位指点基准分数、子任务分解准确率、成功判断准确率。</li>
+</ul>
+<h2 id="2">四、阶段 2：动作预训练</h2>
+<h3 id="41">4.1 数据</h3>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>动作标签来源</th>
+<th>学什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ego 视频加 3D 手部轨迹</td>
+<td>SLAM 得头部位姿，手部追踪得手腕和手指</td>
+<td>手往哪伸、怎么接近物体、双手配合、手形和抓法</td>
+</tr>
+<tr>
+<td>无标签视频</td>
+<td>潜在动作，或逆动力学伪标签</td>
+<td>视觉变化与动作的对应、任务进展</td>
+</tr>
+<tr>
+<td>跨本体机器人数据</td>
+<td>原生关节和末端动作</td>
+<td>真实机器人动作分布和物理约束</td>
+</tr>
+<tr>
+<td>仿真数据</td>
+<td>精确真值</td>
+<td>大量变化下的基本技能、长尾初始状态</td>
+</tr>
+<tr>
+<td>视频生成数据（可选）</td>
+<td>逆动力学伪标签</td>
+<td>扩充场景和物体多样性</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42">4.2 处理要点</h3>
+<ol>
+<li><strong>动作表示统一</strong>：手臂用帧间相对末端运动 <code>ΔT^t = (T^0)⁻¹ · T^t</code> [delta T 上标 t 等于 T 上标 0 的逆乘 T 上标 t]，或当前相机坐标系下的未来轨迹；末端用夹爪开度或重定向后的手指关节；不同本体用"统一动作空间加本体掩码"，或在输入输出端加本体专属小 MLP。</li>
+<li><strong>重定向</strong>：人手关键点到机器人手关节，逐帧优化，加关节限位，上一帧热启动，时域滤波。</li>
+<li><strong>重采样和切块</strong>：统一到 10–30 Hz；动作块长度 H 取 16–50 步；满足 <code>k · Δt &gt; T_inf</code> [k 乘 delta t 大于推理耗时 T 下标 inf]。</li>
+<li><strong>归一化</strong>：每种本体、每类数据各自统计并做 z-score，人和机器人绝不混在一起统计。</li>
+<li><strong>质量过滤</strong>：剔除追踪置信度低、SLAM 丢失、跳帧、长时间遮挡的片段；剔除超出机器人可达空间或关节限位的片段；按质量打分做采样加权。</li>
+<li><strong>视觉</strong>：缩放到 224 或 256 级分辨率；可遮掉人手和机械臂；保留相机内参元数据。</li>
+<li><strong>语言</strong>：每段配任务指令；缺失时用 VLM 自动生成并抽查。</li>
+</ol>
+<h3 id="43">4.3 精度要求</h3>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>要求量级</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>手腕位置</td>
+<td>厘米级可接受，系统性偏差比随机噪声更要警惕</td>
+</tr>
+<tr>
+<td>手腕旋转</td>
+<td>≤ 5°</td>
+</tr>
+<tr>
+<td>手指关节</td>
+<td>重定向后十度以内噪声可容忍</td>
+</tr>
+<tr>
+<td>时间同步</td>
+<td>视频与位姿 ≤ 30 ms</td>
+</tr>
+<tr>
+<td>尺度</td>
+<td>SLAM 尺度要正确，单目无尺度数据剔除或校正</td>
+</tr>
+</tbody>
+</table>
+<h3 id="44">4.4 产出和验收</h3>
+<ul>
+<li><strong>产出</strong>：动作基座，看到画面和指令能输出大致合理的动作趋势，不能直接在本体上部署。</li>
+<li><strong>验收</strong>：留出集手腕和手部动作 MSE 及其随数据量的规模曲线（EgoScale 报告对数线性）；定期取检查点做少样本后训练，看真机成功率，确认离线 loss 与真机效果相关。</li>
+</ul>
+<h2 id="3">五、阶段 3：对齐中训练</h2>
+<h3 id="51">5.1 数据</h3>
+<ul>
+<li><strong>对齐人类采集</strong>：手套加追踪器，或 UMI、DexUMI；相机型号、视角、内参和机器人一致，场景按机器人工作区布置。</li>
+<li><strong>自有机器人多任务数据</strong>：遥操作 play data，覆盖大量子技能，不要求每条都是完整任务。</li>
+<li><strong>配比</strong>：人类对齐数据为主，机器人数据少量（EgoScale：约 50 小时人类加 4 小时机器人，344 个任务）。</li>
+</ul>
+<h3 id="52">5.2 处理</h3>
+<ol>
+<li>动作空间切到本体原生：末端用本体基座或躯干坐标系加法兰到 TCP 偏置，手指用本体 URDF 关节。</li>
+<li>加入本体状态（关节角、夹爪开度、末端位姿）；人类数据用占位 token 或由重定向结果反算。</li>
+<li>标定：相机内参、手眼外参、追踪器到相机外参，每批设备标定；外骨骼或手套与机器人手的对应关系校准。</li>
+<li>同步：统一时钟，记录每路采集时间戳和传输延迟。</li>
+<li>回放验证：抽样把人类数据动作在真机上开环回放，检查可达率、自碰撞、接触一致性，不通过的批次回查标定。</li>
+</ol>
+<h3 id="53">5.3 精度要求</h3>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>要求量级</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>手腕或末端位置</td>
+<td>≤ 1 cm，精细任务毫米级</td>
+</tr>
+<tr>
+<td>手腕旋转</td>
+<td>1°–2°</td>
+</tr>
+<tr>
+<td>手指关节</td>
+<td>0.5°–2°（外骨骼编码器更好）</td>
+</tr>
+<tr>
+<td>时间同步</td>
+<td>≤ 5–10 ms</td>
+</tr>
+<tr>
+<td>相机外参</td>
+<td>重投影误差 ≤ 1 像素</td>
+</tr>
+<tr>
+<td>相机一致性</td>
+<td>型号、FOV、安装位姿与机器人一致</td>
+</tr>
+</tbody>
+</table>
+<h3 id="54">5.4 训练方式、产出、验收</h3>
+<ul>
+<li><strong>训练方式</strong>：一般冻结 VLM 主干，只训视觉编码器、动作专家和本体适配层，防止冲掉阶段 1 的语言和空间能力。</li>
+<li><strong>产出</strong>：本体基座，已会抓、放、推、开抽屉、折叠等大量子技能；新任务几十条甚至一条演示即可适配。</li>
+<li><strong>验收</strong>：中训练未见任务做少样本后训练后的真机成功率；对比有无中训练的差距。</li>
+</ul>
+<h2 id="4">六、阶段 4：任务后训练</h2>
+<h3 id="61">6.1 数据</h3>
+<ul>
+<li>主力：目标任务遥操作演示，一般 20–100 条，难任务几百条。</li>
+<li>补充：UMI 数据（动作对齐，可直接混入）。</li>
+<li>覆盖部署分布：物体位置、实例、光照、背景。</li>
+</ul>
+<h3 id="62">6.2 处理</h3>
+<ol>
+<li>只保留成功轨迹，失败轨迹单独存给阶段 5 和 RSI。</li>
+<li>去掉首尾静止段；犹豫、回退、反复调整的片段剔除或单独标成纠错段。</li>
+<li>策略一致：同一任务尽量同一种做法，否则模型学成平均动作。</li>
+<li>长任务按子任务切分并配指令，便于对接高层规划器。</li>
+<li>延迟补偿：记录遥操作链路延迟，把动作和观测对齐到同一时刻，否则模型学到滞后动作。</li>
+<li>训练集和测试集按场景切分，不按帧随机切。</li>
+</ol>
+<h3 id="63">6.3 精度要求</h3>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>动作</td>
+<td>本体原生关节或末端指令，与部署控制接口完全一致</td>
+</tr>
+<tr>
+<td>控制频率</td>
+<td>与部署一致，如关节目标 100–200 Hz、动作块输出 10–30 Hz</td>
+</tr>
+<tr>
+<td>观测</td>
+<td>曝光、分辨率、裁剪方式与部署一致</td>
+</tr>
+<tr>
+<td>同步</td>
+<td>≤ 5 ms</td>
+</tr>
+<tr>
+<td>标签</td>
+<td>成功和失败明确，子任务边界准确</td>
+</tr>
+</tbody>
+</table>
+<h3 id="64">6.4 产出和验收</h3>
+<ul>
+<li><strong>产出</strong>：可部署任务策略。</li>
+<li><strong>验收</strong>：真机成功率（每条件至少几十次）、平均完成时间、人工接管率、失败类型分布；新物体、新位置、新光照、新背景的泛化测试。</li>
+</ul>
+<h2 id="5">七、阶段 5：强化与持续改进</h2>
+<ul>
+<li><strong>数据</strong>：真机完整轨迹（成功和失败）；人工接管片段（DAgger、HG-DAgger 思路）；仿真 RL 轨迹；成功检测器、价值模型和人工打分。</li>
+<li><strong>处理</strong>：
+  1. 每条轨迹标注成功或失败、失败原因和时刻。
+  2. 接管片段单独标出，前后各留上下文。
+  3. 用价值模型估计每步优势，好动作加权、坏动作降权（π*0.6 的 RECAP 属于这类思路）。
+  4. 仿真数据做域随机化，并用少量真机数据校正仿真参数。</li>
+<li><strong>精度</strong>：成功和失败标签可靠，自动判定要人工抽查；价值模型和真实成功率相关，不够时宁可用人工标签；接管时刻时间戳要准，否则会把接管前的错误动作当正样本。</li>
+<li><strong>产出</strong>：成功率提高，失败后能自恢复（重抓、调整姿态），动作更快更连贯，形成数据回流闭环。</li>
+<li><strong>验收</strong>：迭代前后成功率、接管率、完成时间，以及未见扰动下的恢复率。</li>
+</ul>
+<h2 id="6">八、阶段 6：部署优化</h2>
+<ul>
+<li><strong>处理</strong>：量化（FP8、INT8）、蒸馏到小模型、减少扩散或 flow 采样步数、KV 缓存；动作块输出与底层插值、控制解耦。</li>
+<li><strong>精度</strong>：同一测试集上动作误差和真机成功率不能明显下降；分开测主干延迟、动作头延迟和端到端延迟。</li>
+<li><strong>产出</strong>：满足实时性的端侧模型，保证 <code>k · Δt &gt; T_inf</code> [k 乘 delta t 大于 T 下标 inf]，动作块不断档。</li>
+</ul>
+<hr />
+<h2 id="rsi">九、RSI 外环</h2>
+<h3 id="91">9.1 定位</h3>
+<p>RSI（递归式自我改进）不是阶段 6 之后的又一个训练阶段，而是<strong>套在阶段 4 和阶段 5 外面的迭代外环</strong>：每一轮拿当前版本去跑，找到最早失败的环节，只改一个组件，按事先写好的门槛决定晋级与否。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>阶段 5 强化学习</th>
+<th>RSI 外环</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>优化对象</td>
+<td>策略权重</td>
+<td>整个系统：权重、规划器、提示词、技能库、控制器、数据配方</td>
+</tr>
+<tr>
+<td>信号</td>
+<td>奖励和价值</td>
+<td>证据链加失败归因</td>
+</tr>
+<tr>
+<td>谁判定变好了</td>
+<td>训练指标</td>
+<td>Harness 按冻结门槛和配对比较判定</td>
+</tr>
+<tr>
+<td>产出</td>
+<td>更好的策略</td>
+<td>可证明不退化、可复现、可回滚的新版本</td>
+</tr>
+</tbody>
+</table>
+<p>RL 可以作为 RSI 中"生成候选"那一步的手段之一。分工：Harness 管流程、证据和门禁；大模型只做归因和提案；WAM 出动作，可用想象 rollout 预筛候选，但想象结果不当验收证据。</p>
+<h3 id="92">9.2 每轮八步</h3>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>数据</th>
+<th>处理</th>
+<th>精度要求</th>
+<th>产出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 冻结父版本与评测契约</td>
+<td>数据分为开发集、验证集、封存验收集</td>
+<td>父版本整包冻结，冷加载后固定输入回放</td>
+<td>门槛先写下：主指标、最小增益、必保任务允许损失、介入预算、停止规则</td>
+<td>数据分配表、门槛契约</td>
+</tr>
+<tr>
+<td>1 采集 rollout 与证据</td>
+<td>当前版本的仿真和真机轨迹</td>
+<td>每条记六段：观测、子目标、提议动作、接受命令、实测状态、评分；动作块记实际执行偏移</td>
+<td>证据完整率 100%；各阶段有可测事件；独立 episode 与重试分开计数</td>
+<td>证据库</td>
+</tr>
+<tr>
+<td>2 失败归因</td>
+<td>证据库</td>
+<td>规则侧按阶段记账；大模型沿链找最早分歧并附可证伪实验</td>
+<td>结论引用证据 ID；证据不足标"不足以做因果归因"</td>
+<td>最早失败环节和对照实验</td>
+</tr>
+<tr>
+<td>3 决定改什么</td>
+<td>归因结果</td>
+<td>单组件提案；两个组件都改做 2×2 对照</td>
+<td>每个候选只改一个组件</td>
+<td>改进提案</td>
+</tr>
+<tr>
+<td>4 纠正数据设计与采集</td>
+<td>高频或高代价失败为主，加临近成功样本和已解决案例</td>
+<td>先定采样单位，去重分组，先留验证组再标注；标签按来源分开用</td>
+<td>同阶段 4：本体原生动作、同步 ≤ 5 ms；接管时间戳准确；与同预算均匀采样对照</td>
+<td>纠正数据集</td>
+</tr>
+<tr>
+<td>5 生成候选</td>
+<td>纠正数据</td>
+<td>微调或改提示词、技能；至少一种保留机制（底座重启、权重插值、冻结主干训 LoRA、示教数据协同训练）</td>
+<td>产物重载一致；数据配方哈希与代码提交绑定；loss 不当成功率</td>
+<td>候选版本</td>
+</tr>
+<tr>
+<td>6 逐级验证</td>
+<td>验证集</td>
+<td>WAM 预筛 → 仿真（RoboTwin 等）→ 录制回放 → 受控真机双盲配对 A/B</td>
+<td>WAM 只做相对排序，启用前先标定相关性；四格配对齐全；报告必保任务损失</td>
+<td>配对增益与必保损失</td>
+</tr>
+<tr>
+<td>7 晋级与冻结</td>
+<td>封存验收集</td>
+<td>按门槛判定，必保任务退化则沿用父版本；整包冻结</td>
+<td>验收结果一旦用于调参即降级为开发数据；与一次性采集基线同预算对比</td>
+<td>可复现新版本、每轮曲线</td>
+</tr>
+</tbody>
+</table>
+<p>阶段账本：阶段严格嵌套时 <code>P_全程 = ∏ pᵢ</code> [P 下标全程等于各阶段条件通过率 p 下标 i 的连乘]。上游改好后更多难例进入下游，下游条件通过率可能下降而全程成功率上升，不能直接归罪下游。</p>
+<h3 id="93">9.3 归因结果回到哪个训练阶段</h3>
+<table>
+<thead>
+<tr>
+<th>归因结果</th>
+<th>改什么</th>
+<th>回到</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>执行或评分缺陷（控制器、时序、评分器）</td>
+<td>直接修代码</td>
+<td>不训练</td>
+</tr>
+<tr>
+<td>子目标错、任务拆错</td>
+<td>提示词、规划器、技能库</td>
+<td>阶段 1</td>
+</tr>
+<tr>
+<td>单个任务动作能力不够</td>
+<td>补纠正数据</td>
+<td>阶段 4</td>
+</tr>
+<tr>
+<td>失败后不会恢复</td>
+<td>补接管和恢复数据，或做 RL</td>
+<td>阶段 5</td>
+</tr>
+<tr>
+<td>多任务共性技能缺失</td>
+<td>补多任务对齐数据</td>
+<td>阶段 3</td>
+</tr>
+<tr>
+<td>推理延迟导致动作断档</td>
+<td>推理与动作块配置</td>
+<td>阶段 6</td>
+</tr>
+</tbody>
+</table>
+<p>阶段 2 预训练一般不在每轮 RSI 里动，代价太大，只在大版本更新时重做。</p>
+<p>纠正数据的标签按来源使用：</p>
+<table>
+<thead>
+<tr>
+<th>证据</th>
+<th>用法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>同一观测上的专家查询</td>
+<td>模仿目标</td>
+</tr>
+<tr>
+<td>操作员接管片段</td>
+<td>连续专家动作窗口做恢复模仿，保留介入起点和交还点</td>
+</tr>
+<tr>
+<td>只有结果、没有目标动作的失败片段</td>
+<td>只训结果估计器，不能直接行为克隆</td>
+</tr>
+<tr>
+<td>WAM 想象转移</td>
+<td>标为合成数据，接触相关部分与真实数据核对</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="umiego-ego">十、人类数据：UMI、Ego 加手部轨迹、无标签 Ego</h2>
+<h3 id="101">10.1 本质区别</h3>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>UMI（含 DexUMI）</th>
+<th>Ego 加手部轨迹</th>
+<th>无标签 Ego</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>末端</td>
+<td>同款夹爪或匹配机器人手的外骨骼</td>
+<td>人手</td>
+<td>人手</td>
+</tr>
+<tr>
+<td>相机</td>
+<td>腕部鱼眼，与机器人同款同位</td>
+<td>头戴</td>
+<td>头戴</td>
+</tr>
+<tr>
+<td>动作来源</td>
+<td>腕部 SLAM 得 6D 位姿，标记点或编码器得夹爪或手指</td>
+<td>SLAM 得头部位姿，手部追踪得手腕和手指</td>
+<td>无</td>
+</tr>
+<tr>
+<td>能否直接执行</td>
+<td>基本能，只差标定和延迟</td>
+<td>不能，要重定向，有噪声和尺度差</td>
+<td>不能</td>
+</tr>
+<tr>
+<td>抓握和接触</td>
+<td>夹爪开度真实，接触发生在同款末端上</td>
+<td>只有手形，无夹爪状态和力</td>
+<td>无</td>
+</tr>
+<tr>
+<td>规模</td>
+<td>百小时级</td>
+<td>可到万小时级</td>
+<td>最大</td>
+</tr>
+</tbody>
+</table>
+<h3 id="102">10.2 学什么、放哪个阶段</h3>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>UMI</th>
+<th>Ego 加手部轨迹</th>
+<th>无标签 Ego</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 具身理解</td>
+<td>少用</td>
+<td>任务分段、可供性</td>
+<td>任务分段、旁白、成功判断</td>
+</tr>
+<tr>
+<td>2 动作预训练</td>
+<td>量大时可混入</td>
+<td><strong>主力</strong>：手腕和手部动作先验（EgoScale 阶段 I）</td>
+<td>潜在动作、视频预测、表征预训练</td>
+</tr>
+<tr>
+<td>3 对齐中训练</td>
+<td><strong>主力之一</strong></td>
+<td>只用视角对齐的高质量数据（EgoScale 阶段 II）</td>
+<td>不用</td>
+</tr>
+<tr>
+<td>4 任务后训练</td>
+<td>可直接当任务数据</td>
+<td>一般不用；one-shot 时少量对齐演示可补位</td>
+<td>不用</td>
+</tr>
+<tr>
+<td>联合训练</td>
+<td>与机器人数据同格式直接混</td>
+<td>EgoMimic：共享主干，位姿头共用，关节头只由机器人数据监督</td>
+<td>不用</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>UMI 学可执行的底层动作</strong>：视觉到相对末端位姿加夹爪开度的动作块；抓取时机、接触前减速；DexUMI 到手指关节级。原版 UMI 直接训练 Diffusion Policy，在夹爪任务上验证过不用机器人数据即可部署到不同机械臂；换本体、灵巧手或全身任务仍需对齐和少量机器人数据。</li>
+<li><strong>Ego 加手部轨迹学动作先验和任务结构</strong>：手腕运动先验、手部动作先验（EgoScale 证明随数据量对数线性提升）、高层轨迹计划（MimicPlay：人类数据训高层潜在计划，底层由机器人数据学）、任务分段和可供性；学不准精确末端位置、夹爪时机、力和接触。</li>
+</ul>
+<h3 id="103-ego">10.3 无标签 Ego 视频的用法</h3>
+<table>
+<thead>
+<tr>
+<th>路线</th>
+<th>做法</th>
+<th>能实现什么</th>
+<th>代表工作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>视觉表征预训练</td>
+<td>对比学习、掩码重建、时序对齐</td>
+<td>编码器更懂手物交互，少样本模仿更稳</td>
+<td>R3M、VC-1、MVP</td>
+</tr>
+<tr>
+<td>潜在动作</td>
+<td>相邻帧推断潜在动作，预训练后用少量机器人数据映射到真实动作</td>
+<td>无标签做动作层预训练，跨本体</td>
+<td>LAPA、UniVLA；GR00T N1</td>
+</tr>
+<tr>
+<td>视频预测与世界模型</td>
+<td>给指令预测未来画面</td>
+<td>任务进展和物理先验，视频计划，WAM 世界模型部分</td>
+<td>GR-1、GR-2</td>
+</tr>
+<tr>
+<td>逆动力学伪标签</td>
+<td>少量机器人数据训逆动力学模型，给视频打伪动作</td>
+<td>无标签变近似有标签</td>
+<td>VPT 思路；DreamGen</td>
+</tr>
+<tr>
+<td>物体点轨迹</td>
+<td>只追踪物体上的点</td>
+<td>学物体该怎么动，对本体差异不敏感</td>
+<td>ATM、Track2Act、Im2Flow2Act</td>
+</tr>
+<tr>
+<td>任务结构、奖励、可供性</td>
+<td>子任务切分、价值函数、抓取点</td>
+<td>高层规划器、成功检测器、RL 奖励</td>
+<td>VIP、LIV、VRB</td>
+</tr>
+</tbody>
+</table>
+<p>局限：无动作精度监督；迁移效率低于带手部标签数据；无法把动作换到当前帧相机坐标系，视角差异只能交给模型学。</p>
+<h3 id="104">10.4 核对过的论文数字</h3>
+<ul>
+<li><strong>EgoMimic</strong>（arXiv 2410.24221）：2 小时机器人加 1 小时人类数据得 128 分，ACT 用 3 小时机器人数据 74 分；一小时人类数据约 1400 条演示，机器人约 135 条；消融去掉分开归一化从 128 降到 79。</li>
+<li><strong>EgoScale</strong>（arXiv 2602.16710）：预训练 20,854 小时；中训练约 50 小时人类加 4 小时机器人；真机平均完成度 1k 小时 0.30 到 20k 小时 0.71；one-shot 叠衣 0.88、拧瓶盖 0.55；相比无预训练平均成功率提升 54%。</li>
+</ul>
+<hr />
+<h2 id="_2">十一、数据预处理全流程（离线管线）</h2>
+<p>从采集设备落盘到可以被训练读取，分七步。</p>
+<h3 id="111">11.1 流程图</h3>
+<pre><code>原始采集（相机视频、关节和末端日志、手套或追踪器、手部追踪、语音）
+   │
+   ▼
+① 录入与切片：按 episode 切分，生成 episode 元数据（本体、任务、场景、采集人、设备序列号、标定版本）
+   │
+   ▼
+② 时间同步：统一时钟，按时间戳对齐多路信号，插值到统一频率，记录各路延迟
+   │
+   ▼
+③ 标定与坐标变换：内参去畸变（或保留畸变参数），外参变换，统一到约定坐标系
+   │
+   ▼
+④ 动作构造：绝对量转相对量，重定向，夹爪或手指映射，动作维度填充与掩码
+   │
+   ▼
+⑤ 质量过滤与标注：剔除坏片段，成功和失败、子任务、语言指令、质量分
+   │
+   ▼
+⑥ 统计与归一化：按本体和数据源统计均值、方差、分位数，写入统计文件
+   │
+   ▼
+⑦ 打包与索引：写成统一格式（LeRobot 类：视频分片加 Parquet），建索引和数据配方
+</code></pre>
+<h3 id="112">11.2 每步要点</h3>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>做什么</th>
+<th>产出</th>
+<th>常见坑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 录入与切片</td>
+<td>按任务开始和结束切 episode；记录元数据</td>
+<td>episode 列表和元数据表</td>
+<td>元数据缺失，后期无法按设备或标定版本追溯</td>
+</tr>
+<tr>
+<td>② 时间同步</td>
+<td>硬件时间戳或 PTP；低频信号插值，高频信号降采样到统一频率（如 30 Hz）；记录每路延迟</td>
+<td>对齐后的多路时间序列</td>
+<td>用接收时间代替采集时间，导致动作滞后</td>
+</tr>
+<tr>
+<td>③ 标定与坐标变换</td>
+<td>相机内参、手眼外参、追踪器外参；统一到基座、躯干或当前相机坐标系；光学系与机械系区分</td>
+<td>统一坐标系下的位姿</td>
+<td>camera_link 与 optical frame 混用，轴向错</td>
+</tr>
+<tr>
+<td>④ 动作构造</td>
+<td>相对动作 <code>ΔT^t = (T^0)⁻¹ · T^t</code> [delta T 上标 t 等于 T 上标 0 的逆乘 T 上标 t]；旋转统一成 6D 旋转表示或轴角；人手重定向到机器人手关节；不同本体按统一动作空间填充并给掩码</td>
+<td>动作序列和动作掩码</td>
+<td>四元数正负号跳变；欧拉角万向锁；重定向超关节限位</td>
+</tr>
+<tr>
+<td>⑤ 质量过滤与标注</td>
+<td>剔除跳帧、SLAM 丢失、追踪低置信、静止过长、超限片段；标注成功和失败、子任务边界、语言指令；打质量分</td>
+<td>干净数据和标签</td>
+<td>失败轨迹混进行为克隆数据</td>
+</tr>
+<tr>
+<td>⑥ 统计与归一化</td>
+<td>每个本体、每个数据源分别统计均值和方差（或 1% 和 99% 分位数）；写成统计文件，训练和部署共用</td>
+<td>归一化统计文件</td>
+<td>人和机器人混合统计；部署时用了不同的统计文件</td>
+</tr>
+<tr>
+<td>⑦ 打包与索引</td>
+<td>视频按分片编码，低维数据写 Parquet；建按任务、本体、质量的索引；数据配方（各数据源采样权重）单独版本化</td>
+<td>可训练数据集和配方哈希</td>
+<td>视频重编码引入画质差异，与部署相机不一致</td>
+</tr>
+</tbody>
+</table>
+<h3 id="113">11.3 归一化写法</h3>
+<ul>
+<li>z-score：<code>x̂ = (x − μ) / σ</code> [x 帽等于 x 减 mu 再除以 sigma]</li>
+<li>分位数归一化到 −1 到 1：<code>x̂ = 2 · (x − q₀₁) / (q₉₉ − q₀₁) − 1</code> [x 帽等于 2 乘 x 减 q 零一，除以 q 九九减 q 零一，再减 1]，再截断到 −1 到 1，对离群值更稳。</li>
+<li>夹爪开度一般归一化到 0 到 1，不做 z-score。</li>
+<li>统计文件和模型权重绑定发布，部署时反归一化必须用同一份。</li>
+</ul>
+<hr />
+<h2 id="_3">十二、数据在模型里的处理流程</h2>
+<h3 id="121-loss">12.1 训练时：从样本到 loss</h3>
+<pre><code>数据配方采样（按数据源权重抽 episode 和时间点 t）
+   │
+   ▼
+取窗口：观测 o_t（多视角图像、本体状态）、语言 l、未来动作块 a_{t:t+H}
+   │
+   ├─ 图像：解码 → 缩放或裁剪到 224 级 → 数据增强（随机裁剪、颜色抖动）→ 像素归一化
+   │        → 视觉编码器（ViT 切 patch）→ 每视角几十到几百个视觉 token → 可选 token 压缩
+   │
+   ├─ 语言：分词 → 文本 token
+   │
+   ├─ 本体状态：归一化 → 本体专属 MLP → 状态 token（人类数据用可学习占位 token）
+   │
+   ▼
+VLM 主干：视觉 token、文本 token 拼接，Transformer 前向 → 视觉语言特征 c
+   │
+   ▼
+动作头（三种常见形式之一）
+   ├─ 离散 token：动作每维分箱（如 256 箱）当文本 token 自回归预测，交叉熵 loss
+   ├─ 压缩 token：动作块做 DCT 变换加 BPE 压缩（FAST 类）后自回归预测
+   └─ 连续生成：flow matching 或扩散的 DiT 动作专家，以 c 为条件
+   │
+   ▼
+loss 计算：只在有效动作维度和有效时间步上算（动作掩码、填充掩码），各数据源按权重汇总
+</code></pre>
+<p>连续生成（flow matching）的训练目标：</p>
+<ul>
+<li>采样噪声 ε 和时间 τ，构造中间动作 <code>a_τ = τ · a + (1 − τ) · ε</code> [a 下标 tau 等于 tau 乘 a，加 1 减 tau 乘 epsilon]。</li>
+<li>网络预测速度场，目标为 <code>v = a − ε</code> [v 等于 a 减 epsilon]。</li>
+<li>loss：<code>L = ‖v_θ(a_τ, τ, c) − (a − ε)‖²</code> [L 等于 v 下标 theta 与 a 减 epsilon 之差的范数平方]。</li>
+</ul>
+<p>多本体和多数据源的处理：</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>动作维度不同</td>
+<td>填充到统一最大维度，加动作掩码，只对有效维度算 loss</td>
+</tr>
+<tr>
+<td>相机数量不同</td>
+<td>缺失视角用空 token 加掩码，或随机丢视角做增强</td>
+</tr>
+<tr>
+<td>本体状态缺失（人类数据）</td>
+<td>可学习占位 token</td>
+</tr>
+<tr>
+<td>不同本体运动学差异</td>
+<td>输入输出端本体专属 MLP，主干共享</td>
+</tr>
+<tr>
+<td>数据源规模差异大</td>
+<td>数据配方按权重采样，而不是按小时数自然比例</td>
+</tr>
+<tr>
+<td>人类与机器人动作监督不同</td>
+<td>共享头只监督共有部分（如末端位姿），关节头只由机器人数据监督</td>
+</tr>
+</tbody>
+</table>
+<h3 id="122">12.2 推理时：从相机到执行器</h3>
+<pre><code>相机帧和本体状态（带时间戳）
+   │
+   ▼
+与训练一致的预处理：同样的缩放、裁剪、像素归一化；本体状态用同一份统计归一化
+   │
+   ▼
+VLM 主干前向（可缓存语言和静态部分）
+   │
+   ▼
+动作头生成动作块：flow 或扩散从噪声出发积分若干步（常见 4–10 步）；离散 token 自回归解码
+   │
+   ▼
+反归一化（同一份统计文件）→ 相对动作转绝对目标（叠加当前末端或关节状态）
+   │
+   ▼
+动作块调度：按推理耗时跳过已过期的前几步；新旧动作块重叠部分做时间加权融合
+   │
+   ▼
+安全层：关节限位、速度和加速度限幅、工作空间约束、碰撞检查、力矩上限
+   │
+   ▼
+插值到控制频率（关节空间插值，如 100–200 Hz）→ 底层控制器（阻抗或位置控制，1 kHz 级）→ 执行器
+</code></pre>
+<p>推理侧的一致性清单：</p>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>必须与训练一致</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>图像预处理</td>
+<td>分辨率、裁剪区域、颜色空间、相机顺序</td>
+</tr>
+<tr>
+<td>归一化统计</td>
+<td>同一份文件，随模型版本发布</td>
+</tr>
+<tr>
+<td>动作定义</td>
+<td>相对还是绝对、坐标系、旋转表示、夹爪方向</td>
+</tr>
+<tr>
+<td>时间</td>
+<td>动作块步长与控制频率、延迟补偿方式</td>
+</tr>
+<tr>
+<td>模型产物</td>
+<td>权重、配置、统计文件、代码提交一起打包并做哈希校验</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="wam">十三、精度要求规律和 WAM 差别</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>阶段 2 动作预训练</th>
+<th>阶段 3 对齐中训练</th>
+<th>阶段 4 任务后训练</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>位置精度</td>
+<td>厘米级</td>
+<td>1 cm 到毫米级</td>
+<td>本体原生</td>
+</tr>
+<tr>
+<td>时间同步</td>
+<td>≤ 30 ms</td>
+<td>≤ 5–10 ms</td>
+<td>≤ 5 ms，加延迟补偿</td>
+</tr>
+<tr>
+<td>相机一致性</td>
+<td>不要求</td>
+<td>型号、视角、内参一致</td>
+<td>与部署完全一致</td>
+</tr>
+<tr>
+<td>动作空间</td>
+<td>统一相对动作</td>
+<td>本体坐标系</td>
+<td>部署控制接口</td>
+</tr>
+<tr>
+<td>数据量</td>
+<td>万小时</td>
+<td>几十到几百小时</td>
+<td>每任务几十到几百条</td>
+</tr>
+<tr>
+<td>主要风险</td>
+<td>噪声、尺度错误</td>
+<td>标定错误</td>
+<td>策略不一致、延迟错位</td>
+</tr>
+</tbody>
+</table>
+<p><strong>WAM 路线</strong>：阶段 2 同时预测未来画面或潜在状态和动作，无标签视频价值更大（视频预测不需要动作标签），要求视频帧率稳定、时间连续、无剪辑；模型除动作外能做想象，用于规划、评估动作后果、给 RL 当模拟器，以及 RSI 中的候选预筛；代价是训练和推理更重，部署时考虑只保留动作头。</p>
+<hr />
+<h2 id="_4">十四、典型模型对比：注意力结构、训练与冻结、数据配方</h2>
+<blockquote>
+<p>资料口径：π0.5 读 arXiv 原文；π1 读官方技术报告（2026 年 12 月，正文第 1–19 页，无附录）；GR00T N1.6、N1.7 读 NVIDIA 官方页面和 Isaac-GR00T README；GR00T 2 读 NVIDIA 项目页和一篇日文解读，白皮书 PDF 未读到；Motus2 读 arXiv v2 正文，标"（摘要）"的来自抓取工具对后半部分的摘要，引用前需对 PDF；初代 Motus 读 arXiv 原文。原文没写的一律标"未公开"。</p>
+</blockquote>
+<h3 id="141">14.1 核心观点</h3>
+<p>注意力怎么连、每个阶段冻结什么，是各模型数据配方不同的直接原因。它决定三件事：</p>
+<ol>
+<li>每类数据的梯度流到哪些参数；</li>
+<li>缺某种模态（没有动作、没有本体状态）的数据还能不能用；</li>
+<li>动作训练会不会冲掉 VLM 原有的语言和空间能力。</li>
+</ol>
+<p>不是唯一原因：训练目标（离散还是连续）、模型规模、团队手里的数据也会影响配方。</p>
+<h3 id="142">14.2 结构对比</h3>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>π0.5</th>
+<th>π1</th>
+<th>GR00T N1.5</th>
+<th>GR00T N1.6</th>
+<th>GR00T N1.7</th>
+<th>GR00T 2</th>
+<th>Motus2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>类型</td>
+<td>VLA</td>
+<td>动作原生 VLA，训练时加视频预测</td>
+<td>双系统 VLA</td>
+<td>双系统 VLA</td>
+<td>双系统 VLA</td>
+<td>WAM</td>
+<td>共享权重的 WAM，提供策略、模拟器、评估器三种接口</td>
+</tr>
+<tr>
+<td>主干初始化</td>
+<td>网页预训练 VLM（PaliGemma 系）</td>
+<td>Qwen3 8B 纯语言模型；ViT-g/16 从头训练</td>
+<td>Eagle VLM</td>
+<td>NVIDIA 内部 2B VLM</td>
+<td>Cosmos-Reason2-2B（Qwen3-VL 架构）</td>
+<td>预训练视频扩散模型（未具名）</td>
+<td>视频扩散基础模型（摘要：Wan 2.2-TI2V-5B）</td>
+</tr>
+<tr>
+<td>动作模块</td>
+<td>后训练加入动作专家（随机初始化）</td>
+<td>生成专家（从头训，flow matching 同时学动作块和未来视频潜变量）加价值专家</td>
+<td>DiT 16 层，VLM 后接 4 层适配器</td>
+<td>DiT 32 层，去掉适配器</td>
+<td>README：DiT 从 32 减到 16 层（NVIDIA 说明页仍写 32，以 README 为准）</td>
+<td>一个 DiT 同时对未来视频潜变量和动作去噪，加每个本体的小模块</td>
+<td>单网络联合注意力，加轻量触觉专家</td>
+</tr>
+<tr>
+<td>交互方式</td>
+<td>共享注意力；图像、提示词、连续动作 token 双向；不同动作表示互不可见</td>
+<td>Mixture of Transformers：专家权重独立，读主干 KV cache；生成专家内非对称掩码，视频看动作、动作看不到视频</td>
+<td>DiT 交叉注意力读 VLM 特征</td>
+<td>同左</td>
+<td>同左，<code>select_layer</code> 从 16 改为 12</td>
+<td>共享 Transformer；视频跨时间、跨视角交互；动作 token 能看正在生成的未来视频</td>
+<td>预训练：块内视频和动作互相可见；中训练起改为动作优先掩码（动作看不到本块未来视频和价值；视频能看当前动作；价值查询两者都能看但对其他 token 隐藏）；语言走交叉注意力</td>
+</tr>
+<tr>
+<td>动作表示</td>
+<td>预训练 FAST 离散 token，后训练加 flow 连续动作</td>
+<td>主干学离散动作 token，生成专家学连续动作块；以连续优势分位数为条件</td>
+<td>绝对关节或末端</td>
+<td>多数本体改为相对当前状态的动作块</td>
+<td>机器人与人类共用相对末端动作空间；动作块 16 增到 40；状态和动作维度 29 扩到 132</td>
+<td>动作块；G1 上输出全身运动 token 交给独立全身控制器</td>
+<td>预训练用人手姿态重定向到每只手 20 个手指关节（摘要）；后训练用机器人原生关节</td>
+</tr>
+<tr>
+<td>训练目标</td>
+<td>交叉熵加 flow matching</td>
+<td>flow matching（动作沿用 π0 的 β 分布调度，视频偏高噪声调度），加分布式 TD 价值学习，加视频 self-flow 辅助损失</td>
+<td>flow matching</td>
+<td>flow matching</td>
+<td>flow matching</td>
+<td>flow matching</td>
+<td>rectified flow；视频、动作、价值三项损失用开关组合出三种模式</td>
+</tr>
+<tr>
+<td>推理生成视频</td>
+<td>否</td>
+<td>否</td>
+<td>否</td>
+<td>否</td>
+<td>否</td>
+<td>是（潜变量，不渲染 RGB）</td>
+<td>普通控制否；规划和策略优化时生成</td>
+</tr>
+</tbody>
+</table>
+<p>初代 Motus 作对照：多专家结构，视频生成专家（Wan 2.2 5B）、理解专家（Qwen3-VL-2B）和动作专家，三者自注意力拼接做联合注意力；用光流压缩出的潜在动作。Motus2 去掉了多专家结构和潜在动作，改成单网络加人手姿态显式动作。</p>
+<h3 id="143">14.3 各阶段训练什么、冻结什么</h3>
+<h4 id="05">π0.5</h4>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>训练</th>
+<th>冻结</th>
+<th>数据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>预训练（28 万步）</td>
+<td>VLM 主干；所有任务用离散 token，动作走 FAST</td>
+<td>原文未写；此时没有动作专家，flow 损失权重为 0</td>
+<td>家庭移动操作（约 400 h、约 100 个家庭）、多环境非移动、实验室跨本体（含 OXE）、子任务和框标注、网页数据</td>
+</tr>
+<tr>
+<td>后训练（8 万步）</td>
+<td>动作专家（随机初始化，flow matching）加 VLM 主干（继续 next-token prediction 保文本能力）</td>
+<td>原文未写</td>
+<td>只保留成功且长度达标的移动和多环境数据，加网页、子任务标注和口头指令；去掉跨本体数据</td>
+</tr>
+</tbody>
+</table>
+<h4 id="1_1">π1</h4>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>训练</th>
+<th>冻结或隔离</th>
+<th>数据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初始化</td>
+<td>主干用 Qwen3 8B 权重；ViT、生成专家、价值专家从头开始</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>动作原生预训练（单次联合训练）</td>
+<td>ViT（图文对比、描述，加 ℓ1 动作损失和动作对比、框和关键点、深度法向分割）；主干（语言、视觉语言任务、离散动作 token、任务层和动作层推理文本）；生成专家；价值专家</td>
+<td><strong>视频 VAE 冻结</strong>；<strong>按知识隔离，生成专家和价值专家读主干 KV cache，梯度不回流主干</strong></td>
+<td>互联网数据、第一人称人类视频（含动作层推理轨迹）、机器人数据；带质量和速度元数据，优势在训练中实时计算</td>
+</tr>
+<tr>
+<td>后训练</td>
+<td>按任务族微调（留出任务、环境、物体测泛化），或任务专属数据微调</td>
+<td>未公开</td>
+<td>任务族数据或任务专属数据</td>
+</tr>
+<tr>
+<td>推理</td>
+<td>主干出任务层（约每 1–2 s）和动作层（约每 250 ms）推理文本，生成专家只出动作；优势设高分位；推理强度 token 切换快慢；DFlash 投机解码；各层异步</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h4 id="gr00t-n15n16n17">GR00T N1.5、N1.6、N1.7</h4>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>N1.5</th>
+<th>N1.6</th>
+<th>N1.7</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>预训练训练</td>
+<td>DiT、适配器、本体 MLP</td>
+<td>DiT、本体 MLP、VLM 顶部 4 层</td>
+<td>未公开（推断为 DiT 和本体 MLP）</td>
+</tr>
+<tr>
+<td>预训练冻结</td>
+<td>VLM 整体（官方页面）</td>
+<td>官方只说解冻顶部 4 层，其余冻结是推断</td>
+<td>未公开</td>
+</tr>
+<tr>
+<td>预训练数据</td>
+<td>机器人、仿真、人类视频（N1 论文用潜在动作和逆动力学伪标签）</td>
+<td>N1.5 数据加数千小时遥操作（YAM、AgiBot Genie1、仿真 Galaxea R1 Pro、Unitree G1 移动操作）</td>
+<td>2 万小时 EgoScale 人类视频（带手部动作）、机器人遥操作和合成数据，共 13 个数据集</td>
+</tr>
+<tr>
+<td>微调训练</td>
+<td>开源脚本默认训投影层和 DiT（凭记忆，以仓库为准）</td>
+<td>1–3 万步，加强状态正则和增强，与预训练数据混训</td>
+<td>投影层、DiT、VLLN（README 基准配置）</td>
+</tr>
+<tr>
+<td>微调冻结</td>
+<td>开源脚本默认冻结语言模型和视觉塔（凭记忆）</td>
+<td>未公开</td>
+<td>语言和视觉主干；<code>tune_top_llm_layers</code> 默认从 4 改为 0</td>
+</tr>
+</tbody>
+</table>
+<h4 id="gr00t-2">GR00T 2</h4>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>训练</th>
+<th>冻结</th>
+<th>数据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 单视角视频预训练</td>
+<td>视频生成</td>
+<td>未公开</td>
+<td>人类和机器人观测视频</td>
+</tr>
+<tr>
+<td>2 多视角视频加动作</td>
+<td>加入本体模块，视频和动作联合；无动作标签的人类视频只监督视频损失</td>
+<td>未公开</td>
+<td>多相机加有效动作标签</td>
+</tr>
+<tr>
+<td>3 提高机器人数据权重</td>
+<td>同上</td>
+<td>未公开</td>
+<td>预训练总量：约 40.3 万小时第一人称人类视频、约 1 万小时 UMI（2,897 个任务）、约 2.35 万小时遥操作</td>
+</tr>
+<tr>
+<td>任务后训练</td>
+<td>每任务小数据集约 6 个 epoch</td>
+<td>未公开</td>
+<td>任务演示</td>
+</tr>
+<tr>
+<td>少样本适配</td>
+<td>LoRA</td>
+<td><strong>基座冻结</strong></td>
+<td>每任务 1 或 5 条演示，单卡 RTX 5090 约 30 分钟</td>
+</tr>
+<tr>
+<td>真机 RL</td>
+<td>GRPO 式自模仿，接触密集任务从 40%–76% 提到 88%–96%</td>
+<td>未公开</td>
+<td>真机 rollout</td>
+</tr>
+</tbody>
+</table>
+<h4 id="motus2">Motus2</h4>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>训练</th>
+<th>冻结或不参与</th>
+<th>数据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 单目视频预训练（低分辨率 50 万步，高分辨率 34 万步）</td>
+<td>只训视频通路</td>
+<td>无动作和价值 token</td>
+<td>单目第一人称视频（Egocentric-100K 等，原始约 11 万小时）</td>
+</tr>
+<tr>
+<td>2 立体视频加动作（45 万步）</td>
+<td>左右视角视频和动作联合</td>
+<td>不训价值</td>
+<td>立体第一人称数据（原始约 1.7 万小时），动作为人手姿态</td>
+</tr>
+<tr>
+<td>3 中训练</td>
+<td>切到动作优先掩码，三种模式混训，全部组件</td>
+<td>—</td>
+<td>超过 100 小时机器人轨迹，加几十小时数据手套人机对齐数据；<strong>只有成功轨迹监督动作，失败和次优轨迹进模拟和评估模式</strong></td>
+</tr>
+<tr>
+<td>4 目标机器人 SFT</td>
+<td>保持动作优先掩码</td>
+<td>未公开</td>
+<td>目标机器人数据</td>
+</tr>
+<tr>
+<td>5 自我进化（基于模型的 RL）</td>
+<td>只更新动作相关参数（DiffusionNFT 加 EMA 参考）；策略出候选、模拟器预测后果、评估器打分、best-of-N 规划</td>
+<td><strong>共享视频主干、评估器、模拟器冻结</strong></td>
+<td>模型内想象 rollout</td>
+</tr>
+<tr>
+<td>触觉专家</td>
+<td>触觉专家和力编解码器</td>
+<td>主干（梯度截断）</td>
+<td>触觉数据</td>
+</tr>
+</tbody>
+</table>
+<h4 id="motus">初代 Motus</h4>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>训练</th>
+<th>冻结</th>
+<th>数据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 视觉动态</td>
+<td>只训视频生成专家</td>
+<td>理解和动作专家不参与</td>
+<td>第一人称人类视频、合成数据、多机器人轨迹</td>
+</tr>
+<tr>
+<td>2 动作表征</td>
+<td>三个专家，用潜在动作（90% 无标签数据做重建，10% 有标签数据锚定）</td>
+<td>VLM 冻结</td>
+<td>加任务无关数据</td>
+</tr>
+<tr>
+<td>3 目标机器人 SFT</td>
+<td>三个专家，用真实动作</td>
+<td>未公开</td>
+<td>目标机器人轨迹</td>
+</tr>
+</tbody>
+</table>
+<h3 id="144">14.4 结构怎么推出数据配方</h3>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>结构特点</th>
+<th>配方后果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>π0.5</td>
+<td>共享注意力，主干全程在训</td>
+<td>全程混网页数据和子任务标注；子任务标注是必需数据（同一模型先出子任务文本再出动作）；后训练只留成功数据</td>
+</tr>
+<tr>
+<td>π1</td>
+<td>专家梯度不进主干，主干只从离散动作 token 和推理文本学动作；生成专家学视频；价值专家给优势</td>
+<td>数据要带离散动作标签和两级推理文本；第一人称视频转成动作层推理轨迹；次优和自主 rollout 也能进预训练，配质量和速度元数据；ViT 数据要带动作、框、关键点、深度、法向、分割标注</td>
+</tr>
+<tr>
+<td>GR00T N1.5</td>
+<td>VLM 全冻</td>
+<td>不用为语言能力混数据，集中做本体数据金字塔</td>
+</tr>
+<tr>
+<td>GR00T N1.6</td>
+<td>解冻 VLM 顶部 4 层</td>
+<td>微调要混预训练数据、加正则防遗忘</td>
+</tr>
+<tr>
+<td>GR00T N1.7</td>
+<td>微调默认 VLM 全冻；人类与机器人共用相对末端动作空间</td>
+<td>人类视频带手部动作直接进预训练，不再依赖潜在动作</td>
+</tr>
+<tr>
+<td>GR00T 2</td>
+<td>视频和动作共享一个 DiT，动作损失只在有标签处算</td>
+<td>40 万小时级无动作人类视频直接进预训练；UMI 和遥操作负责动作；少样本冻结基座只训 LoRA</td>
+</tr>
+<tr>
+<td>Motus2</td>
+<td>一个网络、三种接口、损失开关</td>
+<td>失败和次优数据有去处（模拟和评估模式）；RL 阶段冻结主干，只训动作参数</td>
+</tr>
+</tbody>
+</table>
+<h3 id="145">14.5 无标签视频：用在哪个阶段、训哪个模块、学到什么能力</h3>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>阶段</th>
+<th>训哪个模块</th>
+<th>学到什么能力</th>
+<th>不能提供什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>π0.5</td>
+<td>不用</td>
+<td>—</td>
+<td>—</td>
+<td>没有视频目标</td>
+</tr>
+<tr>
+<td>π1</td>
+<td>动作原生预训练</td>
+<td>主干（第一人称视频转动作层推理文本）；生成专家（未来视频预测）</td>
+<td>动作层推理（用语言描述每只手怎么动、为什么）；接触、物体动态、任务进展的稠密表征（去掉视频联合训练会掉点）</td>
+<td>报告没逐条写人类视频走哪个损失；推理不生成视频</td>
+</tr>
+<tr>
+<td>GR00T N1（论文做法）</td>
+<td>预训练</td>
+<td>DiT：人类视频转潜在动作和逆动力学伪标签，当作一种本体</td>
+<td>跨本体动作先验</td>
+<td>伪标签有噪声</td>
+</tr>
+<tr>
+<td>GR00T N1.6</td>
+<td>未公开</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>GR00T N1.7</td>
+<td>预训练（用的是带手部动作的人类视频，不是纯无标签）</td>
+<td>DiT、人类本体 MLP</td>
+<td>共用相对末端空间下的手腕和手部动作先验</td>
+<td>纯无标签用法未公开</td>
+</tr>
+<tr>
+<td>GR00T 2</td>
+<td>预训练第 1 阶段起</td>
+<td>共享 DiT 的视频预测部分</td>
+<td>世界动态预测；动作 token 能看正在生成的未来视频，表征直接服务动作</td>
+<td>动作靠 UMI、遥操作和带手部追踪的样本</td>
+</tr>
+<tr>
+<td>Motus2</td>
+<td>第 1 阶段；中训练起失败和次优机器人视频进模拟模式</td>
+<td>视频通路；动作条件模拟器</td>
+<td>视觉动态和物理先验；模拟器（预测动作后果，用于规划和 RL）；加进度标签训评估器</td>
+<td>第 1 阶段学不到动作</td>
+</tr>
+<tr>
+<td>初代 Motus</td>
+<td>第 1、2 阶段</td>
+<td>视频专家；潜在动作编码器和动作专家</td>
+<td>视觉动态；潜在动作表征</td>
+<td>需 10% 有标签数据锚定</td>
+</tr>
+</tbody>
+</table>
+<p>按能力归纳：</p>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>无标签视频怎么训</th>
+<th>代表</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>世界动态和物理先验</td>
+<td>未来视频预测</td>
+<td>GR00T 2、Motus2、初代 Motus、π1 生成专家</td>
+</tr>
+<tr>
+<td>动作表征和跨本体先验</td>
+<td>潜在动作或逆动力学伪标签</td>
+<td>GR00T N1、初代 Motus</td>
+</tr>
+<tr>
+<td>模拟器</td>
+<td>动作条件视频预测，失败数据也能用</td>
+<td>Motus2</td>
+</tr>
+<tr>
+<td>评估器和价值</td>
+<td>视频加进度或成败标签</td>
+<td>Motus2、π1 价值专家</td>
+</tr>
+<tr>
+<td>动作层和任务层推理</td>
+<td>视频转推理文本</td>
+<td>π1</td>
+</tr>
+<tr>
+<td>精细动作和接触力</td>
+<td>训不出来，见第十五节</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>结论：无标签视频训"世界怎么变"和"怎么理解任务"，不训"手具体怎么动"；越新的模型越倾向把视频和动作放进同一网络（GR00T 2、Motus2），让视频预测的表征直接服务动作。</p>
+<hr />
+<h2 id="dexumi-ego">十五、精细动作和接触力：有 DexUMI 加 Ego 类设备时</h2>
+<h3 id="151">15.1 设备能提供什么</h3>
+<table>
+<thead>
+<tr>
+<th>信号</th>
+<th>Ego 头戴（带手部追踪）</th>
+<th>DexUMI 外骨骼</th>
+<th>手套加追踪器</th>
+<th>遥操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>手腕位姿</td>
+<td>厘米级，有噪声</td>
+<td>≤ 1 cm</td>
+<td>毫米到厘米级</td>
+<td>本体原生</td>
+</tr>
+<tr>
+<td>手指动作</td>
+<td>估计关键点，重定向误差大</td>
+<td>编码器读数即机器人手关节角，0.5° 级，无需重定向</td>
+<td>人手关节，需重定向</td>
+<td>本体原生</td>
+</tr>
+<tr>
+<td>接触位置和时机</td>
+<td>只能从画面看</td>
+<td>指尖触觉（与机器人手同类型）</td>
+<td>一般没有</td>
+<td>机器人手触觉</td>
+</tr>
+<tr>
+<td>接触力大小</td>
+<td>无</td>
+<td>触觉阵列有压力分布，但力来自人手肌肉</td>
+<td>无</td>
+<td>电流、力矩、触觉</td>
+</tr>
+<tr>
+<td>手臂和手腕的力</td>
+<td>无</td>
+<td>原版没有，需另加腕部六轴力传感器</td>
+<td>无</td>
+<td>腕部力传感器</td>
+</tr>
+<tr>
+<td>机器人动力学和延迟</td>
+<td>无</td>
+<td>无</td>
+<td>无</td>
+<td>有</td>
+</tr>
+</tbody>
+</table>
+<h3 id="152">15.2 精细动作：能训</h3>
+<p>DexUMI 的动作标签是机器人手可直接执行的关节角，指尖可达空间一致，接触发生在同款几何上，可作为中训练和后训练主力；Ego 带手部追踪的数据放预训练做先验。分工：Ego 负责"见过很多种做法"，DexUMI 负责"在这台手上做得准"。</p>
+<h3 id="153">15.3 接触力：分三层</h3>
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>能否训</th>
+<th>怎么训</th>
+<th>能力</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 接触感知</td>
+<td>能</td>
+<td>触觉作为输入</td>
+<td>滑了加紧、碰到减速</td>
+</tr>
+<tr>
+<td>2 接触预测</td>
+<td>能</td>
+<td>触觉作为预测目标或辅助损失（如 Motus2 触觉专家预测动作后的力窗口）</td>
+<td>带接触意识的表征</td>
+</tr>
+<tr>
+<td>3 力控执行</td>
+<td>不能直接训</td>
+<td>需机器人侧数据和控制设计</td>
+<td>稳定施加目标力</td>
+</tr>
+</tbody>
+</table>
+<p>第 3 层训不出来的原因：动作标签是位置不是力矩；人手和机器人手刚度不同；原版 DexUMI 没有手臂级的力；可穿戴触觉跨本体难（Motus2 把这点列为主要局限）。</p>
+<h3 id="154">15.4 补法</h3>
+<table>
+<thead>
+<tr>
+<th>补法</th>
+<th>解决什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>采集端加腕部六轴力传感器（手柄与外骨骼之间）</td>
+<td>手臂级力标签（擦桌、开门、插入）</td>
+</tr>
+<tr>
+<td>动作加力相关维度：位置目标加刚度，或位置目标加期望抓握力（用触觉幅值标定）</td>
+<td>模型输出"去哪里"之外还输出"用多大力"</td>
+</tr>
+<tr>
+<td>机器人侧少量标定数据：触觉读数与电流、刚度、位置偏差的映射</td>
+<td>把人类数据的力翻译成机器人指令</td>
+</tr>
+<tr>
+<td>底层阻抗或力控（1 kHz 级）</td>
+<td>力闭环不交给模型</td>
+</tr>
+<tr>
+<td>每任务几十条带原生电流和触觉的遥操作</td>
+<td>补机器人动力学、延迟和控制器特性</td>
+</tr>
+<tr>
+<td>RL 或 RSI 微调</td>
+<td>力度稳定、可重复</td>
+</tr>
+</tbody>
+</table>
+<p>阶段分工：预训练用 Ego 学手腕和抓法先验；中训练用 DexUMI 学手指精细动作和接触感知、接触预测；后训练用 DexUMI 任务数据加少量遥操作标定抓握力和刚度；RL 和 RSI 调稳力度。遥操作不会消失，但从主力降为补充。</p>
+<hr />
+<h2 id="genesis-ai">十六、行业公司对照：Genesis AI 与厘清智能</h2>
+<blockquote>
+<p>资料口径：Genesis AI 只完整读到 TechCrunch 2026 年 5 月报道，其余深度报道未能打开，官网只有 Eno 候补登记页；厘清智能读四篇中文报道（机器人前瞻、品玩、新华财经、一篇转载），无官方页面。数字均为公司口径或媒体转述。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Genesis AI</th>
+<th>厘清智能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>成立和团队</td>
+<td>2025 年 7 月结束隐身；CEO 周衔，总裁 Théophile Gervet（前 Mistral AI）；约 60 人，巴黎、加州、伦敦</td>
+<td>2026 年 4 月成立；创始人李一鸣（清华人工智能学院，2025 年纽约大学博士）；团队平均 23 岁</td>
+</tr>
+<tr>
+<td>融资</td>
+<td>种子轮 1.05 亿美元（Eclipse、Khosla 领投）；2026 年 11 月报道 5 亿美元、估值 35 亿美元（正文未读到）</td>
+<td>半年内种子轮、天使轮、天使+轮各"数亿元"；顺为、红杉中国、高瓴、峰瑞、智元、灵心巧手等，蚂蚁领投天使+轮</td>
+</tr>
+<tr>
+<td>定位</td>
+<td>机器人基础模型加自研手和整机，全栈</td>
+<td>Physical AI Infra：数据管线加物理引擎，不押单一形态</td>
+</tr>
+<tr>
+<td>模型</td>
+<td>GENE-26.5；架构、规模、训练阶段未公开</td>
+<td>产品模型未具名，计划 2026 年底发布跨 B 端场景世界模型；研究成果 PrismWAM、RoboDoctor</td>
+</tr>
+<tr>
+<td>采集硬件</td>
+<td>带传感器的数据手套，手套、人手、机器人手 1:1:1 映射，采手指、手腕和压力（搜索摘要）；第一人称视频、互联网视频</td>
+<td>T1 数采手套（11 颗 IMU，记录接触力和手部姿态）；第一视角设备（图像、深度、手部姿态、空间运动）；力触觉数采设备</td>
+</tr>
+<tr>
+<td>本体差异思路</td>
+<td>让机器人手和人手同尺寸同形状（与 Wuji 合作设计），人类数据直接可用</td>
+<td>Real-to-Sim-Real：少量真机对齐，自研可微分物理引擎 PWM 中大量仿真 RL，再部署回真机</td>
+</tr>
+<tr>
+<td>仿真用途</td>
+<td>主要加速评估（认为迭代瓶颈在评估）</td>
+<td>训练：后训练 RL、构建仿真环境</td>
+</tr>
+<tr>
+<td>硬件形态</td>
+<td>人形手；全身机器人 Eno 计划 2026 年底定向部署，分商用和家用</td>
+<td>轮式机械臂为主，配不同机械臂和灵巧手</td>
+</tr>
+<tr>
+<td>场景</td>
+<td>演示打蛋、切番茄、做奶昔、弹钢琴、拼魔方；商用方向提到实验室</td>
+<td>先 ToB（工厂、酒店、物业、商场、厨房），后 ToC；目标 2028 年规模化</td>
+</tr>
+<tr>
+<td>公开指标</td>
+<td>公司口径：手套比常规硬件便宜约 100 倍、采集效率比遥操作高约 5 倍（搜索摘要）</td>
+<td>数十万小时 RGB-D 数据，深度毫米级；PrismWAM 在 RoboTwin 2.0 C2R 平均成功率 83.67%（官方榜单第一，约 2,300 小时深度数据预训练）；RoboDoctor 在 RoboDojo 54 个仿真任务 57.10 分</td>
+</tr>
+</tbody>
+</table>
+<p>解决本体差异的三种硬件思路：</p>
+<table>
+<thead>
+<tr>
+<th>思路</th>
+<th>代表</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>让采集设备像机器人</td>
+<td>DexUMI</td>
+<td>一种手对应一种外骨骼</td>
+</tr>
+<tr>
+<td>让机器人像人</td>
+<td>Genesis AI</td>
+<td>灵巧手设计制造难；力和刚度能否像人手待验证</td>
+</tr>
+<tr>
+<td>算法和仿真在中间对齐</td>
+<td>厘清智能、EgoScale</td>
+<td>仿真到真机差距；物理引擎接触精度</td>
+</tr>
+</tbody>
+</table>
+<p>三条路都绕不开同一个问题：接触力最终怎么转成机器人执行指令。</p>
+<p>与 RSI 外环的关系：厘清的 PrismWAM 和 RoboDoctor 分别用 RoboTwin 2.0 和 RoboDojo 评测；RoboDoctor 在策略之上加诊断、规划和经验管理层，与第九节 RSI 外环的思路接近；Genesis 认为迭代瓶颈在评估，与 RSI 逐级验证的出发点一致。</p>
+<hr />
+<h2 id="_5">十七、一句话总结</h2>
+<ul>
+<li><strong>训练分五层</strong>：VLM 底座和具身理解学会看懂空间、拆任务；万小时级 Ego 和跨本体数据做动作预训练，容忍厘米级噪声；视角对齐的人类数据加少量机器人数据做中训练，要求毫米到厘米级、同步十毫秒以内；每任务几十到几百条遥操作做后训练，与部署接口完全一致；最后用真机接管和仿真 RL 持续提升，外面套 RSI 外环保证每轮可证明地变好。越往后数据越少，精度要求越高。</li>
+<li><strong>数据处理</strong>：离线七步（切片、同步、标定、动作构造、过滤标注、归一化、打包）；模型内是"图像变视觉 token、语言变文本 token、状态经 MLP 变 token，主干融合，动作头生成动作块"；推理侧要和训练完全一致，并加安全层。</li>
+<li><strong>模型差异</strong>：注意力连法和冻结边界决定数据配方。π0.5 共享注意力，要全程混语言数据；π1 专家梯度不进主干，主干靠离散动作和推理文本学动作，次优数据靠优势条件也能用；GR00T 从 N1.5 全冻、N1.6 解冻顶部 4 层到 N1.7 微调默认全冻；GR00T 2 和 Motus2 视频和动作共享一个网络，无标签视频直接进预训练。</li>
+<li><strong>精细动作和接触力</strong>：DexUMI 类设备能训手指精细动作和接触感知、接触预测；力控执行还要加腕部力传感器、刚度或抓握力动作维度、少量遥操作和 RL。</li>
+<li><strong>几处需要留意的口径</strong>：π1 数字为公司自报，后训练冻结什么报告没写；GR00T N1.7 的 DiT 层数官方两处说法冲突，以 README 为准；Motus2 实验数字未逐字核对；Genesis AI 的 GENE 架构未公开。</li>
+</ul></article>
+</main>
+<div class="wk-foot"><span class="wk-q">觉得有用？</span><span class="wk-gh"><a href="https://github.com/wikieden/wikieden.github.io" title="在 GitHub 上给 wikieden.github.io 点星"><img src="https://img.shields.io/github/stars/wikieden/wikieden.github.io?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← 回个人主页</a></div>
+<footer class="ft"><div class="fc"><div class="fb">wikieden</div><p>Physical AI 研发负责人 · 前 CTO / 创业者。资深软件人，从操作系统做到虚拟世界，现在让 AI 长出身体。</p></div>
+<div class="fc"><div class="fh">导航</div><a href="../../index.html#about">关于我</a><a href="../../index.html#books">讲义书</a><a href="../../index.html#sites">更多站点</a><a href="../../projects/index.html">开源项目</a><a href="../../blog/index.html">文章</a></div>
+<div class="fc"><div class="fh">链接</div><a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️</a><a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇表</a><a href="https://github.com/wikieden">GitHub</a></div>
+<div class="fc"><div class="fh">联系与合作</div><a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a><span>讲义勘误与建议 · 课程 / 企业内训 · 内容合作与转载授权 · 赞助本系列持续更新</span></div>
+<div class="fcp">© 2026 wikieden</div></footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>
