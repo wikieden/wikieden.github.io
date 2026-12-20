@@ -1,0 +1,1872 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VLA / WAM Model Training Guide: Data by Stage, Preprocessin…</title>
+<meta name="description" content="A training-side walkthrough of VLA and WAM models from scratch to deployment: what data each of the seven training stages uses, how it is processed…">
+<link rel="canonical" href="https://wikieden.github.io/en/blog/vla_wam_training_guide/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="VLA / WAM Model Training Guide: Data by Stage, Preprocessing, RSI and Seven Models Compared · wikieden">
+<meta property="og:description" content="A training-side walkthrough of VLA and WAM models from scratch to deployment: what data each of the seven training stages uses, how it is processed…">
+<meta property="og:url" content="https://wikieden.github.io/en/blog/vla_wam_training_guide/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<link rel="alternate" hreflang="zh" href="https://wikieden.github.io/blog/vla_wam_training_guide/">
+<link rel="alternate" hreflang="en" href="https://wikieden.github.io/en/blog/vla_wam_training_guide/">
+<link rel="alternate" hreflang="x-default" href="https://wikieden.github.io/blog/vla_wam_training_guide/">
+<meta property="og:image" content="https://wikieden.github.io/og/zh.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VLA / WAM Model Training Guide: Data by Stage, Preprocessing, RSI and Seven Models Compared · wikieden">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/og/zh.png">
+<meta name="twitter:title" content="VLA / WAM Model Training Guide: Data by Stage, Preprocessing, RSI and Seven Models Compared · wikieden">
+<meta name="twitter:description" content="A training-side walkthrough of VLA and WAM models from scratch to deployment: what data each of the seven training stages uses, how it is processed…">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"VLA / WAM Model Training Guide: Data by Stage, Preprocessing, RSI and Seven Models Compared","url":"https://wikieden.github.io/en/blog/vla_wam_training_guide/","datePublished":"2026-12-20","description":"A training-side walkthrough of VLA and WAM models from scratch to deployment: what data each of the seven training stages uses, how it is processed, the precision it needs and what each stage produces; offline preprocessing and in-model data flow; the RSI improvement loop; how UMI and egocentric human data are used; attention structure and per-stage trained and frozen parts of π0.5, π1, GR00T N1.5–N1.7, GR00T 2 and Motus2; and the approaches of Genesis AI and Liqing.","inLanguage":"en","image":"https://wikieden.github.io/og/zh.png","mainEntityOfPage":"https://wikieden.github.io/en/blog/vla_wam_training_guide/","author":{"@type":"Person","@id":"https://wikieden.github.io/#person","name":"wikieden","url":"https://wikieden.github.io/","sameAs":["https://github.com/wikieden","https://wikieden.github.io/ai-books/"],"jobTitle":"Head of Physical AI R&D · former CTO / founder","description":"A seasoned software engineer — from operating systems to virtual worlds, and now giving AI a body."},"publisher":{"@id":"https://wikieden.github.io/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"wikieden","item":"https://wikieden.github.io/"},{"@type":"ListItem","position":2,"name":"Posts","item":"https://wikieden.github.io/blog/index.html"},{"@type":"ListItem","position":3,"name":"VLA / WAM Model Training Guide: Data by Stage, Preprocessing, RSI and Seven Models Compared"}]}]}</script>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script><style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+:root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}}
+:root[data-theme="light"]{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0}
+:root[data-theme="dark"]{--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}
+:root[data-theme="sepia"]{--bg:#f4ecdc;--fg:#3b3127;--mute:#7a6a58;--line:#e0d3ba;--card:#faf4e8;--acc:#9c4a26;--acc2:#3d6a8a;--code:#ebe0c9;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#8a3f22;--acc2:#2e6b4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#f0a07a;--acc2:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+body.lab{--bg:#050805;--fg:#d9f99d;--mute:#6b8f71;--line:#1d3322;--card:#081008;--acc:#4ade80;--acc2:#fbbf24;--code:#0c180d;--quote:#0a140b;--glow:rgba(74,222,128,.55)}
+:root[data-theme="light"] body.lab{--bg:#f1f5ee;--fg:#0f1f12;--mute:#52654f;--line:#cfdcc9;--card:#fbfdf9;--acc:#15803d;--acc2:#b45309;--code:#e4ece0;--quote:#e8f1e4;--glow:transparent}:root[data-theme="sepia"] body.lab{--bg:#f1f5ee;--fg:#0f1f12;--mute:#52654f;--line:#cfdcc9;--card:#fbfdf9;--acc:#15803d;--acc2:#b45309;--code:#e4ece0;--quote:#e8f1e4;--glow:transparent}:root[data-theme="green"] body.lab{--bg:#f1f5ee;--fg:#0f1f12;--mute:#52654f;--line:#cfdcc9;--card:#fbfdf9;--acc:#15803d;--acc2:#b45309;--code:#e4ece0;--quote:#e8f1e4;--glow:transparent}
+
+body.lab{background:radial-gradient(70% 60% at 50% 30%,color-mix(in srgb,var(--acc) 6%,transparent),transparent 75%),
+ radial-gradient(circle,color-mix(in srgb,var(--acc) 16%,transparent) 1px,transparent 1.4px) 0 0/18px 18px,var(--bg);background-attachment:fixed;color:var(--fg)}
+/* 扫描线 + 暗角：只在深色整页 */
+body.lab::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+ background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);box-shadow:inset 0 0 160px rgba(0,0,0,.75)}
+:root[data-theme="light"] body.lab::after,:root[data-theme="sepia"] body.lab::after,:root[data-theme="green"] body.lab::after{display:none}
+body.lab h1{font-family:var(--mono);color:var(--acc);text-shadow:0 0 14px var(--glow);letter-spacing:-.01em}
+body.lab h1::before{content:"$ ";color:var(--mute);text-shadow:none}
+body.lab header.top .brand{font-family:var(--mono)}
+/* 页面里的 C 区块不换色：沿用页面当前主题的颜色，只借示波器的版式——直角虚线面板、点阵底纹、等宽标签 */
+section.lab{position:relative;isolation:isolate;overflow:hidden;width:min(1240px,calc(100vw - 32px));left:50%;transform:translateX(-50%);
+ margin:72px 0 64px;padding:56px 0 52px;border-radius:6px;border:1px dashed var(--line);color:var(--fg);
+ background:color-mix(in srgb,var(--card) 55%,var(--bg))}
+section.lab::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(circle,color-mix(in srgb,var(--acc) 22%,transparent) 1px,transparent 1.4px) 0 0/18px 18px;
+ -webkit-mask-image:radial-gradient(120% 90% at 50% 40%,#000 50%,transparent 100%);mask-image:radial-gradient(120% 90% at 50% 40%,#000 50%,transparent 100%)}
+@media (max-width:720px){section.lab{padding:40px 0 36px;margin:48px 0 40px}}
+section.lab>.lin{max-width:1080px;margin:0 auto;padding:0 28px}
+.lab a{color:var(--acc)}
+.lab h2,.lab h3{color:var(--fg);border:0}
+body.lab h2,body.lab h3,section.lab h2{font-family:var(--mono)}
+.lab h2::before{content:"> ";color:var(--acc);font-family:var(--mono);font-weight:400}
+.lab .kick{font-family:var(--mono);letter-spacing:.16em}
+.lab .kick::before{content:"[ "}.lab .kick::after{content:" ]"}
+.lab .lead,.lab p{color:var(--mute)}
+.lab .bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(132px,auto);gap:14px}
+.lab .tile{position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--card);border:1px dashed var(--line);border-radius:4px;
+ padding:16px 18px;color:var(--fg);text-decoration:none;transition:box-shadow .2s,border-color .2s}
+.lab .tile:hover{border-style:solid;border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 22px var(--glow,transparent)}
+.lab .tile.w2{grid-column:span 2} .lab .tile.h2{grid-row:span 2}
+.lab .tile .t{font-weight:650;font-size:1.05em;line-height:1.4;color:var(--fg)} .lab .tile .t::before{content:"> ";color:var(--acc);font-family:var(--mono)}
+.lab .tile p{margin:6px 0 0;font-size:.92em;line-height:1.6}
+.lab .tile .m{font:12px/1.5 var(--mono);color:var(--mute);margin-bottom:4px}
+.lab .tile .go{margin-top:auto;padding-top:10px;font:12px var(--mono);color:var(--acc)}
+.lab .tile img{width:100%;border-radius:2px;border:1px solid var(--line);margin-top:10px;background:#fff}
+.lab .tile svg.mini{position:absolute;right:-8px;bottom:-8px;width:58%;opacity:.85;pointer-events:none}
+.lab .chip{display:inline-block;font:12px/1.6 var(--mono);padding:0 9px;border:1px solid var(--line);border-radius:3px;color:var(--mute);margin:0 4px 4px 0}
+.lab .chip.on{border-color:var(--acc);color:var(--acc)}
+.lab .btn{border-radius:3px;border-color:var(--acc);color:var(--acc);font-family:var(--mono)} .lab .btn.p{background:var(--acc);color:var(--bg)!important;box-shadow:0 0 14px var(--glow,transparent)}
+.lab .cd{font:700 2.6em/1 var(--mono);color:var(--acc2);text-shadow:0 0 10px color-mix(in srgb,var(--acc2) 50%,transparent)}
+@media (max-width:900px){.lab .bento{grid-template-columns:1fr 1fr}.lab .tile.w2{grid-column:span 2}}
+@media (max-width:560px){.lab .bento{grid-template-columns:1fr}.lab .tile.w2{grid-column:auto}.lab .tile.h2{grid-row:auto}}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:700;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+.hero{padding:40px 0 24px}
+.hero h1{font-size:2.4em;line-height:1.2;margin:0 0 6px}
+.hero .role{font-size:1.15em;color:var(--acc);font-weight:600;margin:0 0 12px}
+.hero .tagline{font-size:1.1em;color:var(--mute);max-width:720px;margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding:0;list-style:none}
+.chips li{font-size:13px;padding:2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 16px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.btn.p{background:var(--acc);color:var(--bg)}
+h2{font-size:1.5em;margin:48px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:1.05em;color:var(--mute);margin:20px 0 8px}
+.lead{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover,.proj:hover{border-color:var(--acc)}
+.card img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#fff;border-bottom:1px solid var(--line)}
+.card .b{padding:10px 12px 12px} .card .t{font-weight:600;line-height:1.45} .card .m{color:var(--mute);font-size:13px}
+.badge{display:inline-block;margin-left:6px;padding:0 7px;border:1px solid var(--acc);border-radius:999px;font-size:12px;color:var(--acc);vertical-align:2px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.proj{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.proj .pn{font-weight:600;text-decoration:none} .proj .pm{color:var(--mute);font-size:13px;margin-left:8px}
+.proj p{margin:4px 0 0;font-size:.94em;color:var(--mute)} .proj .fork{font-size:12px;color:var(--mute);margin-top:4px}
+.abg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ab{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.career{list-style:none;margin:0 0 14px;padding:0 0 0 18px;border-left:2px solid var(--line)}
+.career li{position:relative;display:grid;grid-template-columns:112px 1fr;gap:4px 16px;padding:9px 0}
+.career li::before{content:"";position:absolute;left:-24px;top:17px;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 20%,transparent)}
+.career .yr{color:var(--acc);font-weight:600;font-size:.92em;padding-top:2px} .career .at{font-weight:600} .career p{margin:2px 0 0;color:var(--mute);font-size:.94em}
+@media(max-width:720px){.career li{grid-template-columns:1fr}}
+.career p.cont{color:var(--fg);opacity:.85;font-size:.9em}
+.threads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:6px 0 10px}
+.threads .th{border:1px solid var(--line);border-radius:6px;padding:12px 16px;background:color-mix(in srgb,var(--card) 70%,transparent)}
+.threads .tn{font-weight:650;font-family:var(--serif);font-size:1.05em} .threads .tn span{font:600 12px var(--mono);color:var(--acc);margin-right:8px}
+.threads p{margin:6px 0 0;font-size:.92em;line-height:1.65} .threads .was{color:var(--mute)}
+.threads .now b{color:var(--acc);font-weight:600;margin-right:6px}
+@media(max-width:720px){.threads{grid-template-columns:1fr}}
+.langs{display:inline-flex;align-items:center;gap:1px;margin:0 6px;border:1px solid var(--line);border-radius:4px;padding:1px}
+header.top .langs a{margin:0;padding:1px 7px;border-radius:3px;font-size:12.5px;line-height:1.6;text-decoration:none}
+header.top .langs a.on{background:var(--acc);color:var(--bg)!important}
+p.note,span.note{color:var(--mute);font-size:.9em}
+.ab .at{font-weight:600;margin-bottom:4px} .ab ul{margin:0;padding-left:1.2em;color:var(--mute);font-size:.94em} .ab p{margin:0;color:var(--mute);font-size:.94em}
+.posts{list-style:none;padding:0;margin:0} .posts li{padding:12px 0;border-bottom:1px solid var(--line)}
+.posts .d{color:var(--mute);font-size:13px;margin-right:10px;font-variant-numeric:tabular-nums} .posts a{font-weight:600;text-decoration:none}
+.posts p{margin:2px 0 0;color:var(--mute);font-size:.94em}
+article{max-width:780px;margin:0 auto} article img{max-width:100%;height:auto;border-radius:8px}
+article video{max-width:100%} article blockquote{margin:16px 0;padding:8px 16px;background:var(--quote);border-left:3px solid var(--acc);color:var(--mute)}
+article table{border-collapse:collapse;display:block;overflow-x:auto} article th,article td{border:1px solid var(--line);padding:6px 10px}
+article pre{background:var(--code);padding:12px;border-radius:8px;overflow-x:auto}
+footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+h2 .eb{display:inline-block;font-size:.55em;font-weight:700;letter-spacing:.12em;color:var(--acc);margin-right:12px;vertical-align:.35em;font-variant-numeric:tabular-nums}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.site{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:inherit;text-decoration:none}
+.site .ic{grid-row:span 2;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 45%,#000))}
+.site .st{font-weight:600;line-height:1.35} .site .su{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.site p{grid-column:2;margin:0;font-size:.92em;color:var(--mute)}
+.site:hover{border-color:var(--acc)}
+.cta{margin-top:56px;padding:8px 28px 28px;border-radius:20px;border:1px solid var(--line);
+  background:radial-gradient(80% 120% at 100% 0%,color-mix(in srgb,var(--acc) 18%,transparent),transparent 60%),var(--card)}
+.cta h2{margin-top:24px} .cta ul{columns:2;column-gap:32px;padding-left:1.2em} .cta li{margin:2px 0}
+@media (max-width:720px){.cta{padding:4px 18px 22px} .cta ul{columns:1}}
+.ld{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+footer.ft{display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr;gap:24px;border-top:1px solid var(--line);padding-top:32px;margin-top:24px}
+.ft .fb{font-weight:700;font-size:1.2em;color:var(--fg)} .ft p{margin:6px 0 0} .ft .fh{font-weight:600;color:var(--fg);margin-bottom:6px}
+.ft a{display:block;text-decoration:none;margin:3px 0} .ft .fcp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:720px){footer.ft{grid-template-columns:1fr 1fr}}
+
+body{font-family:var(--sans)}
+h1,h2,h3,header.top .brand{font-family:var(--serif)}
+h1{font-weight:700;letter-spacing:-.005em}
+h2{border-top:0;border-bottom:1px solid var(--line);padding:0 0 6px}
+.kick{font:600 12px/1.4 var(--sans);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
+.btn{border-radius:3px}
+.btn.p{background:var(--acc);color:var(--bg)!important}
+blockquote{background:none;border-left:2px solid var(--acc);border-radius:0}
+details{border-radius:4px}
+.card{border-radius:4px}
+.tag{display:inline-block;font:500 11.5px/1.5 var(--sans);padding:0 8px;border-radius:2px;border:1px solid var(--line);color:var(--mute);margin-right:4px;vertical-align:1px}
+.tag.hot{border-color:var(--acc);color:var(--acc)} .tag.focus{border-color:var(--acc2);color:var(--acc2)}
+
+h2{font-family:var(--serif)}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:0 26px;margin:8px 0 0}
+.pillars a{display:block;padding:12px 0 6px;border-top:2px solid var(--fg);color:var(--fg);text-decoration:none}
+.pillars a .n{display:block;font:600 12px var(--sans);letter-spacing:.12em;color:var(--acc)}
+.pillars a b{font-family:var(--serif);font-size:1.12em} .pillars a b::after{content:" →";color:var(--acc)}
+.pillars a span.d{display:block;color:var(--mute);font-size:14px;line-height:1.65;margin-top:4px}
+.stg{list-style:none;margin:14px 0 4px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0 22px;counter-reset:st}
+.stg li{counter-increment:st;padding:10px 0 12px;border-top:1px solid var(--line)}
+.stg li::before{content:counter(st,decimal-leading-zero) " ";font:600 12px var(--sans);letter-spacing:.1em;color:var(--acc)}
+.stg b{font-family:var(--serif)} .stg p{margin:2px 0 0;color:var(--mute);font-size:13.5px;line-height:1.6}
+.focus{display:flex;flex-wrap:wrap;gap:6px 8px;margin:10px 0 0}
+.focus a{font-size:13.5px;padding:2px 10px;border:1px solid var(--line);border-radius:2px;color:var(--fg);text-decoration:none}
+.focus a:hover{border-color:var(--acc);color:var(--acc)}
+.blist{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.brow{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:start;padding:12px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.brow img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:3px}
+.brow .t{font-family:var(--serif);font-weight:700;line-height:1.4} .brow:hover .t{color:var(--acc)} .brow .m{color:var(--mute);font-size:12.5px}
+section.lab .proj{background:var(--card);border-color:var(--line);border-radius:14px}
+section.lab h3{color:var(--mute);font:600 13px var(--mono);letter-spacing:.08em;margin:26px 0 10px}
+section.lab .plist{gap:12px}
+@media (max-width:860px){.pillars,.stg{grid-template-columns:1fr 1fr}.blist{grid-template-columns:1fr}}
+
+.wk-nav{background:var(--card);border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}
+.wk-nav .wk-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.wk-nav a{color:var(--fg);text-decoration:none}
+.wk-nav a:hover{color:var(--acc)}
+.wk-nav .wk-home{font-weight:700;letter-spacing:.02em}
+.wk-nav .wk-home::before{content:"◆ ";color:var(--acc)}
+.wk-nav .wk-links{display:flex;flex-wrap:wrap;gap:2px 12px}
+.wk-nav .wk-links a.on{color:var(--acc);font-weight:600}
+.wk-nav .wk-crumbs{color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 160px}
+.wk-nav .wk-crumbs a{color:var(--mute)} .wk-nav .wk-crumbs a:hover{color:var(--acc)}
+.wk-nav .wk-crumbs .sep{margin:0 5px;opacity:.6}
+.wk-gh{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+.wk-gh img{display:block;height:20px;border:0;border-radius:0;background:none}
+.wk-foot{max-width:860px;margin:32px auto 8px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px}
+.wk-foot .wk-q{font-weight:600;margin-right:4px}
+.wk-foot a{text-decoration:none}
+.wk-foot .wk-gh{margin-left:0}
+@media (max-width:640px){.wk-nav .wk-crumbs{flex-basis:100%;order:3}.wk-gh{margin-left:0}}
+</style><script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script></head><body>
+<nav class="wk-nav" aria-label="Site navigation"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="Back to home">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/">Books</a><a href="https://wikieden.github.io/ai-books/routes/">Routes</a><a href="https://wikieden.github.io/ai-books/graph/">Graph</a><a href="https://wikieden.github.io/ai-books/radar/">Research</a><a href="https://wikieden.github.io/projects/">Engineering</a><a href="https://wikieden.github.io/#about">About</a></span><span class="wk-crumbs"><a href="../../../blog/index.html">Posts</a><span class="sep">/</span><span>VLA / WAM Model Training Guide: Data by Stage, Preprocessing, RSI and Seven Models Compared</span></span><span class="wk-gh"><a href="https://github.com/wikieden/wikieden.github.io" title="在 GitHub 上给 wikieden.github.io 点星"><img src="https://img.shields.io/github/stars/wikieden/wikieden.github.io?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
+<header class="top"><div class="in"><a class="brand" href="../../../en/index.html">wikieden</a>
+<a href="../../../en/index.html#tools">Tools</a><a href="../../../en/index.html#routes">Routes</a><a href="../../../en/index.html#books">Books</a><a href="../../../en/index.html#sites">Sites</a><a href="../../../en/projects/index.html">Projects</a><a href="../../../en/index.html#about">About</a><a href="../../../blog/index.html">Posts</a>
+<a href="../../../en/index.html#contact">Contact</a><a href="https://github.com/wikieden">GitHub</a><span class="langs"><a href="../../../index.html" hreflang="zh" lang="zh" title="中文">中</a><a href="../../../en/index.html" hreflang="en" lang="en" title="English" class="on" aria-current="true">EN</a><a href="../../../ja/index.html" hreflang="ja" lang="ja" title="日本語">日</a><a href="../../../de/index.html" hreflang="de" lang="de" title="Deutsch">DE</a></span><span class="prefs" title="Font size and theme"><button type="button" data-fs-step="-1" aria-label="Smaller text">A−</button><button type="button" data-fs-step="1" aria-label="Larger text">A+</button><select id="ab-theme" aria-label="Theme"><option value="">System</option><option value="light">Light</option><option value="dark">Dark</option><option value="sepia">Sepia</option><option value="green">Green</option><option value="navy">Navy</option></select></span></div></header>
+<main>
+<article><p class="lead">2026-12-20 · <a href="../../index.html#posts">All posts</a> · <a href="../../../blog/vla_wam_training_guide/index.html" hreflang="zh" lang="zh">中文版</a></p><h1>VLA / WAM Model Training Guide: Data by Stage, Preprocessing, RSI and Seven Models Compared</h1><blockquote>
+<p><strong>What this covers</strong>: a training-side map of how a VLA (vision-language-action model) or WAM (world action model) goes from scratch to deployment. For each stage: what data it uses, how that data is processed, how precise it must be, what the stage produces and how to accept it. Then the full data path from raw capture into the model and from model output to the actuators; the RSI (recursive self-improvement) loop that wraps training; and a comparison of the attention structure and per-stage trained and frozen parts of π0.5, π1, GR00T N1.5–N1.7, GR00T 2 and Motus2, plus the approaches of two companies, Genesis AI and Liqing (厘清智能).</p>
+<p><strong>Caveats</strong>: numbers given per stage are common industry magnitudes and design targets, not measurements from a specific paper. Paper numbers are quoted only where checked (see 10.4). Sections 14–16 state their sources and reliability at the top; company figures are company-reported or press-reported.</p>
+</blockquote>
+<hr />
+<h2 id="1-overview">1. Overview</h2>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Goal</th>
+<th>Main data</th>
+<th>Scale</th>
+<th>Precision</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 Vision-language base</td>
+<td>Understand images and language</td>
+<td>Web image-text, video</td>
+<td>Billions of image-text pairs</td>
+<td>Low</td>
+<td>General VLM</td>
+</tr>
+<tr>
+<td>1 Embodied understanding</td>
+<td>Space, objects, task decomposition</td>
+<td>Embodied QA, grounding and pointing, labeled egocentric video</td>
+<td>Millions of samples</td>
+<td>Medium (labels correct)</td>
+<td>Embodied VLM, usable as planner</td>
+</tr>
+<tr>
+<td>2 Action pre-training</td>
+<td>General action prior</td>
+<td>Egocentric video with hand tracks, unlabeled video, cross-embodiment robot data, simulation</td>
+<td>Tens of thousands of hours</td>
+<td>Loose (tolerates cm-level noise)</td>
+<td>Action base model, not deployable yet</td>
+</tr>
+<tr>
+<td>3 Aligned mid-training</td>
+<td>Ground the prior on your own robot</td>
+<td>Aligned human capture (gloves, UMI), own multi-task robot data</td>
+<td>Tens to hundreds of hours</td>
+<td>High (mm to cm, sync ≤ 10 ms)</td>
+<td>Embodiment base model, adapts with few demos</td>
+</tr>
+<tr>
+<td>4 Task post-training</td>
+<td>Make specific tasks work</td>
+<td>Teleop and UMI demos per task</td>
+<td>Tens to hundreds of episodes per task</td>
+<td>Highest (robot-native, latency aligned)</td>
+<td>Deployable task policy</td>
+</tr>
+<tr>
+<td>5 RL and continual improvement</td>
+<td>Success rate, robustness, speed</td>
+<td>Real-robot rollouts, human takeovers, sim RL</td>
+<td>Keeps growing</td>
+<td>Reliable success and failure labels, trustworthy value estimates</td>
+<td>Higher success, self-recovery after failure</td>
+</tr>
+<tr>
+<td>6 Deployment optimization</td>
+<td>Real-time inference</td>
+<td>A little calibration data</td>
+<td>Small</td>
+<td>Outputs match the original model</td>
+<td>Quantized or distilled on-device model</td>
+</tr>
+<tr>
+<td>RSI loop</td>
+<td>Provable improvement round after round</td>
+<td>Rollouts with six-part evidence, plus targeted correction data</td>
+<td>Per-round budget</td>
+<td>Data exposure isolation, paired comparison, gates frozen in advance</td>
+<td>A new version that does not regress, is reproducible and can be rolled back</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Rule of thumb</strong>: the later the stage, the less data and the higher the precision and consistency it needs. Early stages trade scale for priors; later stages trade precision for success rate.</p>
+<hr />
+<h2 id="2-stage-0-vision-language-base">2. Stage 0: vision-language base</h2>
+<ul>
+<li><strong>Data</strong>: web image-text pairs, interleaved documents, video captions, OCR, general QA.</li>
+<li><strong>Processing</strong>: deduplication, filtering low-quality and unsafe content, resolution normalization, tokenization.</li>
+<li><strong>Precision</strong>: image and text must roughly match; high noise tolerance.</li>
+<li><strong>Output</strong>: a general VLM that can describe images and answer questions but does not understand robot spatial relations or actions.</li>
+<li><strong>Practice</strong>: teams usually do not train this themselves and pick an open VLM (Qwen-VL, PaliGemma, Eagle and similar) as the backbone.</li>
+</ul>
+<h2 id="3-stage-1-embodied-understanding-fine-tuning">3. Stage 1: embodied understanding fine-tuning</h2>
+<ul>
+<li><strong>Data</strong>:</li>
+<li>Spatial QA: left and right, front and back, near and far, whether something fits.</li>
+<li>Grounding and pointing: boxes around objects, grasp and place points.</li>
+<li>Affordances: where the handle is, where an object can be grasped.</li>
+<li>Task decomposition: turning "clear the table" into a sequence of subtasks.</li>
+<li>Success judgment: is this step done.</li>
+<li>Egocentric video clips with narration or human descriptions, and language labels on robot data.</li>
+<li><strong>Processing</strong>: unify into "image or video plus question, answer as text, coordinates or subtask list"; normalize coordinates to 0–1 or use discrete tokens; tag the camera in multi-view data.</li>
+<li><strong>Precision</strong>: correct semantics; box and point error within a few to a dozen pixels; subtask boundary timestamps within 0.5 s.</li>
+<li><strong>Output</strong>: an embodied VLM that can serve as a high-level planner (subtasks, target objects, points) and as the basis of success detectors and reward models. It is also the VLA backbone: the better its spatial understanding, the faster actions are learned.</li>
+<li><strong>Acceptance</strong>: embodied QA and grounding benchmark scores, subtask decomposition accuracy, success-judgment accuracy.</li>
+</ul>
+<h2 id="4-stage-2-action-pre-training">4. Stage 2: action pre-training</h2>
+<h3 id="41-data">4.1 Data</h3>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Source of action labels</th>
+<th>What it teaches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Egocentric video with 3D hand tracks</td>
+<td>SLAM for head pose, hand tracking for wrist and fingers</td>
+<td>Where hands reach, how they approach objects, bimanual coordination, hand shape and grasp type</td>
+</tr>
+<tr>
+<td>Unlabeled video</td>
+<td>Latent actions, or inverse-dynamics pseudo-labels</td>
+<td>Correspondence between visual change and action, task progress</td>
+</tr>
+<tr>
+<td>Cross-embodiment robot data</td>
+<td>Native joint and end-effector actions</td>
+<td>Real robot action distributions and physical constraints</td>
+</tr>
+<tr>
+<td>Simulation</td>
+<td>Exact ground truth</td>
+<td>Basic skills under wide variation, long-tail initial states</td>
+</tr>
+<tr>
+<td>Generated video (optional)</td>
+<td>Inverse-dynamics pseudo-labels</td>
+<td>More scene and object diversity</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42-processing">4.2 Processing</h3>
+<ol>
+<li><strong>Unified action representation</strong>: arm actions as frame-to-frame relative end-effector motion <code>ΔT^t = (T^0)⁻¹ · T^t</code> [delta T superscript t equals the inverse of T superscript 0 times T superscript t], or future trajectories in the current camera frame; end effector as gripper opening or retargeted finger joints. Different embodiments use a unified action space with an embodiment mask, or small embodiment-specific MLPs at input and output.</li>
+<li><strong>Retargeting</strong>: human hand keypoints to robot hand joints by per-frame optimization with joint limits, warm-started from the previous frame, followed by temporal filtering.</li>
+<li><strong>Resampling and chunking</strong>: resample to 10–30 Hz; action chunk length H of 16–50 steps; require <code>k · Δt &gt; T_inf</code> [k times delta t greater than inference time T sub inf], or the action stream breaks at deployment.</li>
+<li><strong>Normalization</strong>: compute statistics and z-score separately per embodiment and per data source. Never pool human and robot statistics.</li>
+<li><strong>Quality filtering</strong>: drop clips with low tracking confidence, lost SLAM, dropped frames or long occlusion; drop clips outside the robot's reachable workspace or joint limits; weight sampling by a quality score.</li>
+<li><strong>Vision</strong>: resize to around 224 or 256; optionally mask human hands and robot arms; keep camera intrinsics as metadata.</li>
+<li><strong>Language</strong>: one task instruction per clip; generate missing ones with a VLM and spot-check them.</li>
+</ol>
+<h3 id="43-precision">4.3 Precision</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wrist position</td>
+<td>cm-level is acceptable; watch for systematic bias more than random noise</td>
+</tr>
+<tr>
+<td>Wrist rotation</td>
+<td>≤ 5°</td>
+</tr>
+<tr>
+<td>Finger joints</td>
+<td>Noise within about ten degrees after retargeting is tolerable</td>
+</tr>
+<tr>
+<td>Time sync</td>
+<td>Video to pose ≤ 30 ms</td>
+</tr>
+<tr>
+<td>Scale</td>
+<td>SLAM scale must be correct; drop or correct monocular data without scale</td>
+</tr>
+</tbody>
+</table>
+<h3 id="44-output-and-acceptance">4.4 Output and acceptance</h3>
+<ul>
+<li><strong>Output</strong>: an action base model that produces plausible action trends from images and instructions, but cannot be deployed directly on the robot.</li>
+<li><strong>Acceptance</strong>: held-out MSE of wrist and hand actions and its scaling curve with data volume (EgoScale reports a log-linear trend); periodically few-shot post-train a checkpoint and test on the real robot to confirm that offline loss tracks real performance.</li>
+</ul>
+<h2 id="5-stage-3-aligned-mid-training">5. Stage 3: aligned mid-training</h2>
+<h3 id="51-data">5.1 Data</h3>
+<ul>
+<li><strong>Aligned human capture</strong>: glove plus tracker, or UMI and DexUMI. Camera model, viewpoint and intrinsics match the robot; scenes are laid out like the robot's workspace.</li>
+<li><strong>Own multi-task robot data</strong>: teleoperated play data covering many sub-skills; not every episode has to be a complete task.</li>
+<li><strong>Mix</strong>: mostly aligned human data with a little robot data (EgoScale: about 50 h of human data plus 4 h of robot data across 344 tasks).</li>
+</ul>
+<h3 id="52-processing">5.2 Processing</h3>
+<ol>
+<li>Switch to the robot-native action space: end effector in the robot base or torso frame plus the flange-to-TCP offset; fingers in the robot hand's URDF joints.</li>
+<li>Add proprioception (joint angles, gripper opening, end-effector pose). Human data uses a placeholder token or a state back-computed from retargeting.</li>
+<li>Calibration: camera intrinsics, hand-eye extrinsics and tracker-to-camera extrinsics per batch of devices; calibrate the correspondence between exoskeleton or glove and robot hand.</li>
+<li>Sync: one clock; record per-stream capture timestamps and transport latency.</li>
+<li>Replay check: replay a sample of human-data actions open-loop on the real robot; check reachability, self-collision and contact consistency; re-check calibration for failing batches.</li>
+</ol>
+<h3 id="53-precision">5.3 Precision</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wrist or end-effector position</td>
+<td>≤ 1 cm, mm-level for fine tasks</td>
+</tr>
+<tr>
+<td>Wrist rotation</td>
+<td>1°–2°</td>
+</tr>
+<tr>
+<td>Finger joints</td>
+<td>0.5°–2° (exoskeleton encoders do better)</td>
+</tr>
+<tr>
+<td>Time sync</td>
+<td>≤ 5–10 ms</td>
+</tr>
+<tr>
+<td>Camera extrinsics</td>
+<td>Reprojection error ≤ 1 pixel</td>
+</tr>
+<tr>
+<td>Camera consistency</td>
+<td>Same model, FOV and mounting pose as the robot</td>
+</tr>
+</tbody>
+</table>
+<h3 id="54-training-output-acceptance">5.4 Training, output, acceptance</h3>
+<ul>
+<li><strong>Training</strong>: usually freeze the VLM backbone and train only the vision encoder, the action expert and the embodiment adapters, so stage 1 language and spatial skills are not washed out.</li>
+<li><strong>Output</strong>: an embodiment base model that already has many sub-skills (pick, place, push, open drawers, fold); new tasks adapt with tens of demos or even one.</li>
+<li><strong>Acceptance</strong>: real-robot success after few-shot post-training on tasks unseen in mid-training; the gap with and without mid-training.</li>
+</ul>
+<h2 id="6-stage-4-task-post-training">6. Stage 4: task post-training</h2>
+<h3 id="61-data">6.1 Data</h3>
+<ul>
+<li>Main: teleoperated demos of the target task, usually 20–100, a few hundred for hard tasks.</li>
+<li>Supplement: UMI data (actions are aligned, so it can be mixed in directly).</li>
+<li>Cover the deployment distribution: object positions, instances, lighting, backgrounds.</li>
+</ul>
+<h3 id="62-processing">6.2 Processing</h3>
+<ol>
+<li>Keep only successful episodes; store failures separately for stage 5 and RSI.</li>
+<li>Trim idle segments at the start and end; drop hesitation, backtracking and repeated adjustment, or label them as correction segments.</li>
+<li>Strategy consistency: use one way of doing a task where possible, or the model learns the average of several.</li>
+<li>Split long tasks into subtasks with instructions to connect to the high-level planner.</li>
+<li>Latency compensation: record teleop link latency and align action and observation to the same instant, or the model learns lagged actions.</li>
+<li>Split train and test by scene, not by random frames.</li>
+</ol>
+<h3 id="63-precision">6.3 Precision</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Actions</td>
+<td>Robot-native joint or end-effector commands, identical to the deployed control interface</td>
+</tr>
+<tr>
+<td>Control rate</td>
+<td>Same as deployment, e.g. joint targets at 100–200 Hz and action chunks at 10–30 Hz</td>
+</tr>
+<tr>
+<td>Observations</td>
+<td>Same exposure, resolution and cropping as deployment</td>
+</tr>
+<tr>
+<td>Sync</td>
+<td>≤ 5 ms</td>
+</tr>
+<tr>
+<td>Labels</td>
+<td>Clear success and failure, accurate subtask boundaries</td>
+</tr>
+</tbody>
+</table>
+<h3 id="64-output-and-acceptance">6.4 Output and acceptance</h3>
+<ul>
+<li><strong>Output</strong>: a deployable task policy.</li>
+<li><strong>Acceptance</strong>: real-robot success rate (at least tens of trials per condition), mean completion time, human takeover rate, failure-type distribution; generalization tests on new objects, positions, lighting and backgrounds.</li>
+</ul>
+<h2 id="7-stage-5-rl-and-continual-improvement">7. Stage 5: RL and continual improvement</h2>
+<ul>
+<li><strong>Data</strong>: full real-robot episodes (successes and failures); human takeover segments (the DAgger and HG-DAgger idea); sim RL trajectories; success detectors, value models and human scores.</li>
+<li><strong>Processing</strong>:
+  1. Label each episode with success or failure, failure cause and time.
+  2. Mark takeover segments with context before and after.
+  3. Estimate per-step advantage with a value model; up-weight good actions and down-weight bad ones (RECAP in π*0.6 is in this family).
+  4. Domain-randomize sim data and correct sim parameters with a little real data.</li>
+<li><strong>Precision</strong>: reliable success and failure labels with human spot checks of automatic judgments; a value model that correlates with real success, otherwise prefer human labels; accurate takeover timestamps, or the wrong actions just before a takeover become positives.</li>
+<li><strong>Output</strong>: higher success, self-recovery (regrasp, re-pose), faster and smoother motion, a data flywheel.</li>
+<li><strong>Acceptance</strong>: success, takeover rate and completion time before and after each iteration, and recovery rate under unseen disturbances.</li>
+</ul>
+<h2 id="8-stage-6-deployment-optimization">8. Stage 6: deployment optimization</h2>
+<ul>
+<li><strong>Processing</strong>: quantization (FP8, INT8), distillation to a smaller model, fewer diffusion or flow sampling steps, KV caching; decouple action-chunk output from low-level interpolation and control.</li>
+<li><strong>Precision</strong>: action error and real-robot success on the same test set must not drop noticeably; measure backbone latency, action-head latency and end-to-end latency separately.</li>
+<li><strong>Output</strong>: an on-device model that runs in real time and keeps <code>k · Δt &gt; T_inf</code> [k times delta t greater than T sub inf] so chunks never run dry.</li>
+</ul>
+<hr />
+<h2 id="9-the-rsi-loop">9. The RSI loop</h2>
+<h3 id="91-where-it-sits">9.1 Where it sits</h3>
+<p>RSI (recursive self-improvement) is not another training stage after stage 6. It is an <strong>outer iteration loop around stages 4 and 5</strong>: each round runs the current version, finds the earliest failing link, changes one component, and promotes the candidate only if it passes gates written down in advance.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Stage 5 RL</th>
+<th>RSI loop</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What is optimized</td>
+<td>Policy weights</td>
+<td>The whole system: weights, planner, prompts, skill library, controller, data recipe</td>
+</tr>
+<tr>
+<td>Signal</td>
+<td>Reward and value</td>
+<td>Evidence chain plus failure attribution</td>
+</tr>
+<tr>
+<td>Who decides it got better</td>
+<td>Training metrics</td>
+<td>A harness, using frozen gates and paired comparison</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>A better policy</td>
+<td>A new version that provably does not regress, is reproducible and can be rolled back</td>
+</tr>
+</tbody>
+</table>
+<p>RL can be one way to generate candidates inside RSI. Roles: the harness owns the process, the evidence and the gates; a large model only attributes failures and proposes changes; the WAM produces actions and can pre-screen candidates with imagined rollouts, but imagined results are never acceptance evidence.</p>
+<h3 id="92-eight-steps-per-round">9.2 Eight steps per round</h3>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Data</th>
+<th>Processing</th>
+<th>Precision</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 Freeze parent and evaluation contract</td>
+<td>Split data into development, validation and sealed acceptance sets</td>
+<td>Freeze the whole parent; replay fixed inputs after a cold load</td>
+<td>Write the gates first: main metric, minimum gain, allowed loss on must-keep tasks, intervention budget, stop rule</td>
+<td>Data allocation table, gate contract</td>
+</tr>
+<tr>
+<td>1 Collect rollouts and evidence</td>
+<td>Sim and real rollouts of the current version</td>
+<td>Log six parts per episode: observation, subgoal, proposed action, accepted command, measured state, score; log the executed offset in each chunk</td>
+<td>100% evidence completeness; measurable events per stage; independent episodes and retries counted separately</td>
+<td>Evidence store</td>
+</tr>
+<tr>
+<td>2 Failure attribution</td>
+<td>Evidence store</td>
+<td>Rules keep a per-stage ledger; the model walks the chain to the earliest divergence and attaches a falsifiable experiment</td>
+<td>Conclusions cite evidence IDs; mark "insufficient for causal attribution" when evidence is thin</td>
+<td>Earliest failing link and a control experiment</td>
+</tr>
+<tr>
+<td>3 Decide what to change</td>
+<td>Attribution result</td>
+<td>One component per candidate; 2×2 controls when two components change</td>
+<td>One component per candidate</td>
+<td>Change proposal</td>
+</tr>
+<tr>
+<td>4 Design and collect correction data</td>
+<td>Mostly frequent or costly failures, plus near-successes and already solved cases</td>
+<td>Define the sampling unit, deduplicate and group, hold out validation before labeling; use labels by source</td>
+<td>As in stage 4: robot-native actions, sync ≤ 5 ms; accurate takeover timestamps; compare with uniform sampling at the same budget</td>
+<td>Correction dataset</td>
+</tr>
+<tr>
+<td>5 Generate candidates</td>
+<td>Correction data</td>
+<td>Fine-tune or change prompts and skills; at least one retention mechanism (restart from base, weight interpolation, frozen backbone with LoRA, co-training with demos)</td>
+<td>Reloaded artifacts give identical outputs; data recipe hash bound to the code commit; loss is not success</td>
+<td>Candidate version</td>
+</tr>
+<tr>
+<td>6 Staged validation</td>
+<td>Validation set</td>
+<td>WAM pre-screen → simulation (RoboTwin and similar) → recorded replay → controlled real robot with double-blind paired A/B</td>
+<td>WAM only ranks candidates relative to each other, after its correlation is calibrated; full four-cell pairing; report must-keep losses</td>
+<td>Paired gain and must-keep losses</td>
+</tr>
+<tr>
+<td>7 Promote and freeze</td>
+<td>Sealed acceptance set</td>
+<td>Decide by the gates; keep the parent if a must-keep task regresses; freeze the whole package</td>
+<td>Once acceptance results are used for tuning they become development data; compare against a one-shot collection baseline at equal budget</td>
+<td>Reproducible new version, per-round curves</td>
+</tr>
+</tbody>
+</table>
+<p>Stage ledger: for strictly nested stages <code>P_total = ∏ pᵢ</code> [P sub total equals the product of conditional stage pass rates p sub i]. After an upstream fix, more hard cases reach downstream stages, so a downstream conditional pass rate can fall while end-to-end success rises; do not blame the downstream stage for that.</p>
+<h3 id="93-which-training-stage-a-finding-sends-you-back-to">9.3 Which training stage a finding sends you back to</h3>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>What to change</th>
+<th>Back to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Execution or scoring bug (controller, timing, scorer)</td>
+<td>Fix the code</td>
+<td>No training</td>
+</tr>
+<tr>
+<td>Wrong subgoal or task decomposition</td>
+<td>Prompts, planner, skill library</td>
+<td>Stage 1</td>
+</tr>
+<tr>
+<td>One task lacks action skill</td>
+<td>Correction data</td>
+<td>Stage 4</td>
+</tr>
+<tr>
+<td>Cannot recover after failure</td>
+<td>Takeover and recovery data, or RL</td>
+<td>Stage 5</td>
+</tr>
+<tr>
+<td>A skill missing across many tasks</td>
+<td>Multi-task aligned data</td>
+<td>Stage 3</td>
+</tr>
+<tr>
+<td>Inference latency breaks the action stream</td>
+<td>Inference and chunk configuration</td>
+<td>Stage 6</td>
+</tr>
+</tbody>
+</table>
+<p>Stage 2 pre-training is usually not touched in an RSI round; it is too expensive and is redone only for major versions.</p>
+<p>Use correction labels according to their source:</p>
+<table>
+<thead>
+<tr>
+<th>Evidence</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Expert query on the same observation</td>
+<td>Imitation target</td>
+</tr>
+<tr>
+<td>Operator takeover segment</td>
+<td>Recovery imitation from the continuous expert window, keeping the intervention start and hand-back points</td>
+</tr>
+<tr>
+<td>Failure clip with an outcome but no target action</td>
+<td>Train outcome estimators only; never behavior-clone it directly</td>
+</tr>
+<tr>
+<td>WAM-imagined transition</td>
+<td>Mark as synthetic; check contact-related parts against real data</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="10-human-data-umi-egocentric-video-with-hand-tracks-unlabeled-egocentric-video">10. Human data: UMI, egocentric video with hand tracks, unlabeled egocentric video</h2>
+<h3 id="101-how-they-differ">10.1 How they differ</h3>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>UMI (incl. DexUMI)</th>
+<th>Egocentric with hand tracks</th>
+<th>Unlabeled egocentric</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>End effector</td>
+<td>Same gripper as the robot, or an exoskeleton matching the robot hand</td>
+<td>Human hand</td>
+<td>Human hand</td>
+</tr>
+<tr>
+<td>Camera</td>
+<td>Wrist fisheye, same model and mount as the robot</td>
+<td>Head-mounted</td>
+<td>Head-mounted</td>
+</tr>
+<tr>
+<td>Action source</td>
+<td>Wrist SLAM for 6D pose; markers or encoders for gripper or fingers</td>
+<td>SLAM for head pose, hand tracking for wrist and fingers</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Directly executable</td>
+<td>Nearly, up to calibration and latency</td>
+<td>No: needs retargeting, has noise and scale gaps</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Grasp and contact</td>
+<td>Real gripper opening; contact happens on the same end effector</td>
+<td>Hand shape only, no gripper state or force</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Scale</td>
+<td>Hundreds of hours</td>
+<td>Up to tens of thousands of hours</td>
+<td>Largest</td>
+</tr>
+</tbody>
+</table>
+<h3 id="102-what-they-teach-and-in-which-stage">10.2 What they teach and in which stage</h3>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>UMI</th>
+<th>Egocentric with hand tracks</th>
+<th>Unlabeled egocentric</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Embodied understanding</td>
+<td>Rarely</td>
+<td>Task segmentation, affordances</td>
+<td>Task segmentation, narration, success judgment</td>
+</tr>
+<tr>
+<td>2 Action pre-training</td>
+<td>Can be mixed in at scale</td>
+<td><strong>Main</strong>: wrist and hand action prior (EgoScale stage I)</td>
+<td>Latent actions, video prediction, representation learning</td>
+</tr>
+<tr>
+<td>3 Aligned mid-training</td>
+<td><strong>One of the main sources</strong></td>
+<td>Only viewpoint-aligned high-quality data (EgoScale stage II)</td>
+<td>Not used</td>
+</tr>
+<tr>
+<td>4 Task post-training</td>
+<td>Usable directly as task data</td>
+<td>Usually not; a few aligned demos can fill in for one-shot</td>
+<td>Not used</td>
+</tr>
+<tr>
+<td>Co-training</td>
+<td>Same format as robot data, mixed directly</td>
+<td>EgoMimic: shared trunk, shared pose head, joint head supervised by robot data only</td>
+<td>Not used</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>UMI teaches executable low-level actions</strong>: action chunks of relative end-effector pose plus gripper opening, grasp timing and slowing down before contact; DexUMI reaches finger-joint level. The original UMI trained a Diffusion Policy directly and showed, on gripper tasks, deployment to different arms without robot data; new embodiments, dexterous hands or whole-body tasks still need alignment and a little robot data.</li>
+<li><strong>Egocentric data with hand tracks teaches action priors and task structure</strong>: wrist motion priors, hand action priors (EgoScale shows log-linear gains with data volume), high-level trajectory plans (MimicPlay: human data trains a high-level latent plan, robot data the low level), task segmentation and affordances. It does not teach precise end-effector position, gripper timing, force or contact.</li>
+</ul>
+<h3 id="103-uses-of-unlabeled-egocentric-video">10.3 Uses of unlabeled egocentric video</h3>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>How</th>
+<th>What it gives</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Visual representation pre-training</td>
+<td>Contrastive, masked reconstruction, temporal alignment</td>
+<td>Encoders that understand hand-object interaction; more stable few-shot imitation</td>
+<td>R3M, VC-1, MVP</td>
+</tr>
+<tr>
+<td>Latent actions</td>
+<td>Infer latent actions between neighboring frames, pre-train on them, map to real actions with a little robot data</td>
+<td>Action-level pre-training without labels, across embodiments</td>
+<td>LAPA, UniVLA; GR00T N1</td>
+</tr>
+<tr>
+<td>Video prediction and world models</td>
+<td>Predict future frames given an instruction</td>
+<td>Task-progress and physics priors, video plans, the world-model part of a WAM</td>
+<td>GR-1, GR-2</td>
+</tr>
+<tr>
+<td>Inverse-dynamics pseudo-labels</td>
+<td>Train an inverse-dynamics model on a little robot data, label video with pseudo-actions</td>
+<td>Turns unlabeled video into roughly labeled data</td>
+<td>The VPT idea; DreamGen</td>
+</tr>
+<tr>
+<td>Object point tracks</td>
+<td>Track points on objects only</td>
+<td>How objects should move, insensitive to embodiment differences</td>
+<td>ATM, Track2Act, Im2Flow2Act</td>
+</tr>
+<tr>
+<td>Task structure, reward, affordance</td>
+<td>Subtask segmentation, value functions, grasp points</td>
+<td>High-level planners, success detectors, RL rewards</td>
+<td>VIP, LIV, VRB</td>
+</tr>
+</tbody>
+</table>
+<p>Limits: no supervision on action precision; less efficient transfer than data with hand labels; actions cannot be moved into the current camera frame, so the viewpoint gap is left to the model.</p>
+<h3 id="104-checked-paper-numbers">10.4 Checked paper numbers</h3>
+<ul>
+<li><strong>EgoMimic</strong> (arXiv 2410.24221): 2 h of robot data plus 1 h of human data scores 128, ACT with 3 h of robot data scores 74; one hour of human data gives about 1,400 demos versus about 135 for robot data; removing separate normalization drops the score from 128 to 79.</li>
+<li><strong>EgoScale</strong> (arXiv 2602.16710): 20,854 h of pre-training data; mid-training on about 50 h of human data plus 4 h of robot data; average real-robot completion rises from 0.30 at 1k h to 0.71 at 20k h; one-shot shirt folding 0.88 and bottle-cap unscrewing 0.55; average success 54% higher than without pre-training.</li>
+</ul>
+<hr />
+<h2 id="11-offline-preprocessing-pipeline">11. Offline preprocessing pipeline</h2>
+<p>From device recordings on disk to data a trainer can read, in seven steps.</p>
+<h3 id="111-flow">11.1 Flow</h3>
+<pre><code>Raw capture (camera video, joint and end-effector logs, gloves or trackers, hand tracking, audio)
+   │
+   ▼
+① Ingest and segment: cut into episodes, write episode metadata (embodiment, task, scene, operator, device serial, calibration version)
+   │
+   ▼
+② Time sync: one clock, align streams by timestamp, interpolate to a common rate, record per-stream latency
+   │
+   ▼
+③ Calibration and frames: undistort with intrinsics (or keep distortion parameters), apply extrinsics, move to the agreed frames
+   │
+   ▼
+④ Action construction: absolute to relative, retargeting, gripper or finger mapping, dimension padding and masks
+   │
+   ▼
+⑤ Quality filtering and labeling: drop bad clips; success and failure, subtasks, instructions, quality score
+   │
+   ▼
+⑥ Statistics and normalization: per embodiment and source, mean, variance and quantiles, written to a stats file
+   │
+   ▼
+⑦ Packing and indexing: one format (LeRobot-style: video shards plus Parquet), indexes and a data recipe
+</code></pre>
+<h3 id="112-notes-per-step">11.2 Notes per step</h3>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+<th>Output</th>
+<th>Common pitfall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① Ingest and segment</td>
+<td>Cut episodes at task start and end; record metadata</td>
+<td>Episode list and metadata table</td>
+<td>Missing metadata makes it impossible to trace by device or calibration version later</td>
+</tr>
+<tr>
+<td>② Time sync</td>
+<td>Hardware timestamps or PTP; interpolate low-rate signals and downsample high-rate ones to a common rate (e.g. 30 Hz); record latency</td>
+<td>Aligned multi-stream series</td>
+<td>Using receive time instead of capture time, which lags actions</td>
+</tr>
+<tr>
+<td>③ Calibration and frames</td>
+<td>Intrinsics, hand-eye and tracker extrinsics; move to base, torso or current camera frame; keep optical and mechanical frames apart</td>
+<td>Poses in unified frames</td>
+<td>Mixing camera_link and the optical frame, wrong axes</td>
+</tr>
+<tr>
+<td>④ Action construction</td>
+<td>Relative actions <code>ΔT^t = (T^0)⁻¹ · T^t</code> [delta T superscript t equals the inverse of T superscript 0 times T superscript t]; rotations as 6D or axis-angle; retarget human hands to robot joints; pad to a unified action space with masks</td>
+<td>Action sequences and masks</td>
+<td>Quaternion sign flips, Euler gimbal lock, retargeting past joint limits</td>
+</tr>
+<tr>
+<td>⑤ Filtering and labeling</td>
+<td>Drop dropped frames, lost SLAM, low-confidence tracking, long idle and out-of-limit clips; label outcome, subtask boundaries, instructions; quality score</td>
+<td>Clean data and labels</td>
+<td>Failure episodes leaking into behavior-cloning data</td>
+</tr>
+<tr>
+<td>⑥ Statistics and normalization</td>
+<td>Per embodiment and per source, mean and variance (or 1st and 99th percentiles); one stats file shared by training and deployment</td>
+<td>Normalization stats file</td>
+<td>Pooling human and robot stats; deploying with a different stats file</td>
+</tr>
+<tr>
+<td>⑦ Packing and indexing</td>
+<td>Encode video in shards, low-dimensional data in Parquet; index by task, embodiment and quality; version the data recipe (per-source sampling weights) separately</td>
+<td>Trainable dataset and recipe hash</td>
+<td>Re-encoding video changes image quality relative to the deployed camera</td>
+</tr>
+</tbody>
+</table>
+<h3 id="113-normalization">11.3 Normalization</h3>
+<ul>
+<li>z-score: <code>x̂ = (x − μ) / σ</code> [x hat equals x minus mu, divided by sigma]</li>
+<li>Quantile scaling to −1..1: <code>x̂ = 2 · (x − q₀₁) / (q₉₉ − q₀₁) − 1</code> [x hat equals 2 times x minus q one, over q ninety-nine minus q one, minus 1], then clip to −1..1; more robust to outliers.</li>
+<li>Gripper opening is usually scaled to 0..1 rather than z-scored.</li>
+<li>The stats file ships with the model weights; de-normalization at deployment must use the same file.</li>
+</ul>
+<hr />
+<h2 id="12-data-flow-inside-the-model">12. Data flow inside the model</h2>
+<h3 id="121-training-from-sample-to-loss">12.1 Training: from sample to loss</h3>
+<pre><code>Sample by data recipe (pick episode and time t by source weight)
+   │
+   ▼
+Window: observation o_t (multi-view images, proprioception), language l, future action chunk a_{t:t+H}
+   │
+   ├─ Images: decode → resize or crop to ~224 → augment (random crop, color jitter) → pixel normalization
+   │          → vision encoder (ViT patches) → tens to hundreds of visual tokens per view → optional token compression
+   │
+   ├─ Language: tokenize → text tokens
+   │
+   ├─ Proprioception: normalize → embodiment-specific MLP → state token (learnable placeholder for human data)
+   │
+   ▼
+VLM backbone: concatenate visual and text tokens, Transformer forward → vision-language features c
+   │
+   ▼
+Action head (one of three common forms)
+   ├─ Discrete tokens: bin each action dimension (e.g. 256 bins), predict autoregressively as text, cross-entropy
+   ├─ Compressed tokens: DCT plus BPE over the chunk (FAST-style), predict autoregressively
+   └─ Continuous generation: flow matching or diffusion DiT action expert conditioned on c
+   │
+   ▼
+Loss only on valid action dimensions and time steps (action mask, padding mask), summed across sources by weight
+</code></pre>
+<p>Flow-matching objective for continuous generation:</p>
+<ul>
+<li>Sample noise ε and time τ and build <code>a_τ = τ · a + (1 − τ) · ε</code> [a sub tau equals tau times a, plus 1 minus tau times epsilon].</li>
+<li>The network predicts a velocity field with target <code>v = a − ε</code> [v equals a minus epsilon].</li>
+<li>Loss: <code>L = ‖v_θ(a_τ, τ, c) − (a − ε)‖²</code> [L equals the squared norm of v sub theta minus a minus epsilon].</li>
+</ul>
+<p>Handling many embodiments and sources:</p>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Handling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Different action dimensions</td>
+<td>Pad to a common maximum with an action mask; loss on valid dimensions only</td>
+</tr>
+<tr>
+<td>Different camera counts</td>
+<td>Empty tokens with masks for missing views, or random view dropout as augmentation</td>
+</tr>
+<tr>
+<td>Missing proprioception (human data)</td>
+<td>Learnable placeholder token</td>
+</tr>
+<tr>
+<td>Kinematic differences</td>
+<td>Embodiment-specific MLPs at input and output, shared trunk</td>
+</tr>
+<tr>
+<td>Very different source sizes</td>
+<td>Sample by recipe weight, not by raw hours</td>
+</tr>
+<tr>
+<td>Different supervision for human and robot</td>
+<td>Shared head supervises shared parts (e.g. end-effector pose); joint head supervised by robot data only</td>
+</tr>
+</tbody>
+</table>
+<h3 id="122-inference-from-camera-to-actuator">12.2 Inference: from camera to actuator</h3>
+<pre><code>Camera frames and proprioception (timestamped)
+   │
+   ▼
+Same preprocessing as training: same resize, crop, pixel normalization; same stats for proprioception
+   │
+   ▼
+VLM backbone forward (language and static parts can be cached)
+   │
+   ▼
+Action head generates a chunk: flow or diffusion integrates from noise for a few steps (often 4–10); discrete tokens decode autoregressively
+   │
+   ▼
+De-normalize (same stats file) → relative to absolute targets (add the current end-effector or joint state)
+   │
+   ▼
+Chunk scheduling: skip steps that expired during inference; time-weighted blending where old and new chunks overlap
+   │
+   ▼
+Safety layer: joint limits, velocity and acceleration limits, workspace constraints, collision checks, torque caps
+   │
+   ▼
+Interpolate to control rate (joint space, e.g. 100–200 Hz) → low-level controller (impedance or position, ~1 kHz) → actuators
+</code></pre>
+<p>What must match training at inference:</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Must match</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Image preprocessing</td>
+<td>Resolution, crop region, color space, camera order</td>
+</tr>
+<tr>
+<td>Normalization stats</td>
+<td>The same file, released with the model version</td>
+</tr>
+<tr>
+<td>Action definition</td>
+<td>Relative or absolute, frame, rotation representation, gripper direction</td>
+</tr>
+<tr>
+<td>Timing</td>
+<td>Chunk step and control rate, latency compensation</td>
+</tr>
+<tr>
+<td>Model artifact</td>
+<td>Weights, config, stats file and code commit packaged together with a hash check</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="13-precision-by-stage-and-how-wams-differ">13. Precision by stage, and how WAMs differ</h2>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Stage 2 action pre-training</th>
+<th>Stage 3 aligned mid-training</th>
+<th>Stage 4 task post-training</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Position precision</td>
+<td>cm-level</td>
+<td>1 cm to mm-level</td>
+<td>Robot-native</td>
+</tr>
+<tr>
+<td>Time sync</td>
+<td>≤ 30 ms</td>
+<td>≤ 5–10 ms</td>
+<td>≤ 5 ms plus latency compensation</td>
+</tr>
+<tr>
+<td>Camera consistency</td>
+<td>Not required</td>
+<td>Same model, viewpoint and intrinsics</td>
+<td>Identical to deployment</td>
+</tr>
+<tr>
+<td>Action space</td>
+<td>Unified relative actions</td>
+<td>Robot frames</td>
+<td>Deployed control interface</td>
+</tr>
+<tr>
+<td>Data volume</td>
+<td>Tens of thousands of hours</td>
+<td>Tens to hundreds of hours</td>
+<td>Tens to hundreds of episodes per task</td>
+</tr>
+<tr>
+<td>Main risk</td>
+<td>Noise, wrong scale</td>
+<td>Calibration errors</td>
+<td>Inconsistent strategies, latency misalignment</td>
+</tr>
+</tbody>
+</table>
+<p><strong>WAM route</strong>: stage 2 predicts future frames or latent states together with actions. Unlabeled video matters more because video prediction needs no action labels; video must have a stable frame rate, continuous time and no cuts. Besides actions, the model can imagine, which helps planning, evaluating action consequences, serving as a simulator for RL and pre-screening candidates in RSI. The cost is heavier training and inference; at deployment, consider keeping only the action head.</p>
+<hr />
+<h2 id="14-model-comparison-attention-structure-trained-and-frozen-parts-data-recipes">14. Model comparison: attention structure, trained and frozen parts, data recipes</h2>
+<blockquote>
+<p>Sources: π0.5 from the arXiv paper; π1 from the official technical report (December 2026, body pages 1–19, no appendix); GR00T N1.6 and N1.7 from NVIDIA pages and the Isaac-GR00T README; GR00T 2 from the NVIDIA project page and a Japanese write-up (the whitepaper PDF could not be read); Motus2 from the arXiv v2 body, where items marked "(summary)" come from a tool-generated summary of the later part and should be checked against the PDF; the original Motus from its arXiv paper. Anything the sources do not state is marked "not disclosed".</p>
+</blockquote>
+<h3 id="141-the-core-point">14.1 The core point</h3>
+<p>How attention is wired and what is frozen at each stage directly shape each model's data recipe. They decide three things:</p>
+<ol>
+<li>which parameters each kind of data sends gradients to;</li>
+<li>whether data missing a modality (no actions, no proprioception) can still be used;</li>
+<li>whether action training washes out the VLM's language and spatial skills.</li>
+</ol>
+<p>It is not the only cause: the training objective (discrete or continuous), model size and the data a team has also matter.</p>
+<h3 id="142-structure">14.2 Structure</h3>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>π0.5</th>
+<th>π1</th>
+<th>GR00T N1.5</th>
+<th>GR00T N1.6</th>
+<th>GR00T N1.7</th>
+<th>GR00T 2</th>
+<th>Motus2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Type</td>
+<td>VLA</td>
+<td>Action-native VLA with video prediction during training</td>
+<td>Dual-system VLA</td>
+<td>Dual-system VLA</td>
+<td>Dual-system VLA</td>
+<td>WAM</td>
+<td>Shared-weight WAM with policy, simulator and evaluator interfaces</td>
+</tr>
+<tr>
+<td>Backbone init</td>
+<td>Web-pretrained VLM (PaliGemma family)</td>
+<td>Qwen3 8B text-only LLM; ViT-g/16 trained from scratch</td>
+<td>Eagle VLM</td>
+<td>NVIDIA internal 2B VLM</td>
+<td>Cosmos-Reason2-2B (Qwen3-VL architecture)</td>
+<td>Pretrained video diffusion model (unnamed)</td>
+<td>Video diffusion foundation model (summary: Wan 2.2-TI2V-5B)</td>
+</tr>
+<tr>
+<td>Action module</td>
+<td>Action expert added in post-training (random init)</td>
+<td>Generation expert (from scratch, flow matching over action chunks and future video latents) plus value expert</td>
+<td>16-layer DiT, 4-layer adapter after the VLM</td>
+<td>32-layer DiT, adapter removed</td>
+<td>README: DiT reduced from 32 to 16 layers (an NVIDIA overview page still says 32; README taken as authoritative)</td>
+<td>One DiT jointly denoises future video latents and actions, plus small per-embodiment modules</td>
+<td>One network with joint attention, plus a light tactile expert</td>
+</tr>
+<tr>
+<td>Interaction</td>
+<td>Shared attention; image, prompt and continuous action tokens bidirectional; different action representations cannot see each other</td>
+<td>Mixture of Transformers: experts have separate weights and read the backbone's KV cache; asymmetric mask inside the generation expert, video sees actions but actions never see video</td>
+<td>DiT cross-attends to VLM features</td>
+<td>Same</td>
+<td>Same; <code>select_layer</code> changed from 16 to 12</td>
+<td>Shared Transformer; video tokens mix across time and views; action tokens can see the future video being generated</td>
+<td>Pre-training: video and actions see each other within a chunk; from mid-training an action-first mask (actions cannot see this chunk's future video or value; video can see the current action; the value query sees both but is hidden from other tokens); language through cross-attention</td>
+</tr>
+<tr>
+<td>Action representation</td>
+<td>FAST discrete tokens in pre-training, flow continuous actions added in post-training</td>
+<td>Backbone learns discrete action tokens, generation expert learns continuous chunks; conditioned on a continuous advantage quantile</td>
+<td>Absolute joints or end effector</td>
+<td>Mostly chunks relative to the current state</td>
+<td>Relative end-effector action space shared by robots and humans; chunk 16 → 40; state and action dims 29 → 132</td>
+<td>Action chunks; on G1, whole-body motion tokens for a separate whole-body controller</td>
+<td>Pre-training: human hand pose retargeted to 20 finger joints per hand (summary); post-training: native robot joints</td>
+</tr>
+<tr>
+<td>Objective</td>
+<td>Cross-entropy plus flow matching</td>
+<td>Flow matching (β schedule for actions as in π0, noise-skewed schedule for video), distributional TD for values, video self-flow auxiliary loss</td>
+<td>Flow matching</td>
+<td>Flow matching</td>
+<td>Flow matching</td>
+<td>Flow matching</td>
+<td>Rectified flow; video, action and value losses gated into three modes</td>
+</tr>
+<tr>
+<td>Generates video at inference</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Yes (latents, no RGB rendering)</td>
+<td>Not for ordinary control; yes for planning and policy optimization</td>
+</tr>
+</tbody>
+</table>
+<p>The original Motus for contrast: a mixture of experts, with a video generation expert (Wan 2.2 5B), an understanding expert (Qwen3-VL-2B) and an action expert, whose self-attention is concatenated into joint attention; it used latent actions compressed from optical flow. Motus2 drops the expert split and the latent actions in favor of one network and explicit hand-pose actions.</p>
+<h3 id="143-trained-and-frozen-parts-per-stage">14.3 Trained and frozen parts per stage</h3>
+<h4 id="05">π0.5</h4>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Trained</th>
+<th>Frozen</th>
+<th>Data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pre-training (280k steps)</td>
+<td>VLM backbone; every task as discrete tokens, actions via FAST</td>
+<td>Not stated; no action expert yet, flow loss weight 0</td>
+<td>Home mobile manipulation (~400 h, ~100 homes), multi-environment static, lab cross-embodiment (incl. OXE), subtask and box labels, web data</td>
+</tr>
+<tr>
+<td>Post-training (80k steps)</td>
+<td>Action expert (random init, flow matching) plus VLM backbone (continued next-token prediction to keep text skills)</td>
+<td>Not stated</td>
+<td>Only successful mobile and multi-environment episodes under a length threshold, plus web, subtask labels and verbal instructions; cross-embodiment data dropped</td>
+</tr>
+</tbody>
+</table>
+<h4 id="1">π1</h4>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Trained</th>
+<th>Frozen or isolated</th>
+<th>Data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Init</td>
+<td>Backbone from Qwen3 8B weights; ViT, generation expert and value expert from scratch</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Action-native pre-training (one joint run)</td>
+<td>ViT (image-text contrastive and captioning, plus ℓ1 action loss and action contrastive, boxes and keypoints, depth, normals, segmentation); backbone (language, vision-language tasks, discrete action tokens, task-level and motion-level reasoning text); generation expert; value expert</td>
+<td><strong>Video VAE frozen</strong>; <strong>per Knowledge Insulation, the generation and value experts read the backbone's KV cache and their gradients do not flow back into it</strong></td>
+<td>Internet data, egocentric human video (incl. motion-level reasoning traces), robot data; quality and speed metadata; advantages computed on the fly</td>
+</tr>
+<tr>
+<td>Post-training</td>
+<td>Fine-tune per task family (holding out tasks, environments and objects) or on task-specific data</td>
+<td>Not disclosed</td>
+<td>Task-family or task-specific data</td>
+</tr>
+<tr>
+<td>Inference</td>
+<td>Backbone produces task-level (every ~1–2 s) and motion-level (every ~250 ms) reasoning text; generation expert outputs actions only; high advantage quantile; a reasoning-effort token switches between fast and slow modes; speculative decoding with a DFlash draft head; levels run asynchronously</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h4 id="gr00t-n15-n16-n17">GR00T N1.5, N1.6, N1.7</h4>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>N1.5</th>
+<th>N1.6</th>
+<th>N1.7</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pre-training: trained</td>
+<td>DiT, adapter, embodiment MLPs</td>
+<td>DiT, embodiment MLPs, top 4 VLM layers</td>
+<td>Not disclosed (presumably DiT and embodiment MLPs)</td>
+</tr>
+<tr>
+<td>Pre-training: frozen</td>
+<td>Whole VLM (official page)</td>
+<td>Only "top 4 layers unfrozen" is stated; the rest being frozen is an inference</td>
+<td>Not disclosed</td>
+</tr>
+<tr>
+<td>Pre-training data</td>
+<td>Robot, simulation, human video (the N1 paper used latent actions and inverse-dynamics pseudo-labels)</td>
+<td>N1.5 data plus several thousand hours of teleop (YAM, AgiBot Genie1, simulated Galaxea R1 Pro, Unitree G1 loco-manipulation)</td>
+<td>20k h of EgoScale human video (with hand actions), robot teleop and synthetic data, 13 datasets</td>
+</tr>
+<tr>
+<td>Fine-tuning: trained</td>
+<td>Open-source script defaults train projector and DiT (from memory; check the repo)</td>
+<td>10k–30k steps, stronger state regularization and augmentation, co-training with pre-training data</td>
+<td>Projector, DiT, VLLN (README benchmark setup)</td>
+</tr>
+<tr>
+<td>Fine-tuning: frozen</td>
+<td>Open-source script defaults freeze the LLM and vision tower (from memory)</td>
+<td>Not disclosed</td>
+<td>Language and vision backbones; <code>tune_top_llm_layers</code> default changed from 4 to 0</td>
+</tr>
+</tbody>
+</table>
+<h4 id="gr00t-2">GR00T 2</h4>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Trained</th>
+<th>Frozen</th>
+<th>Data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Single-view video pre-training</td>
+<td>Video generation</td>
+<td>Not disclosed</td>
+<td>Human and robot observation video</td>
+</tr>
+<tr>
+<td>2 Multi-view video plus actions</td>
+<td>Embodiment modules added; video and actions trained jointly; human video without action labels supervises only the video loss</td>
+<td>Not disclosed</td>
+<td>Multi-camera with valid action labels</td>
+</tr>
+<tr>
+<td>3 Robot-weighted</td>
+<td>Same, with a larger robot share</td>
+<td>Not disclosed</td>
+<td>Pre-training total: ~402.7k h of egocentric human video, ~10k h of UMI (2,897 tasks), ~23.5k h of teleop</td>
+</tr>
+<tr>
+<td>Task post-training</td>
+<td>~6 epochs on a small per-task dataset</td>
+<td>Not disclosed</td>
+<td>Task demos</td>
+</tr>
+<tr>
+<td>Few-shot adaptation</td>
+<td>LoRA</td>
+<td><strong>Base frozen</strong></td>
+<td>1 or 5 demos per task, ~30 min on one RTX 5090</td>
+</tr>
+<tr>
+<td>Real-robot RL</td>
+<td>GRPO-style self-imitation; contact-rich tasks from 40%–76% to 88%–96%</td>
+<td>Not disclosed</td>
+<td>Real-robot rollouts</td>
+</tr>
+</tbody>
+</table>
+<h4 id="motus2">Motus2</h4>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Trained</th>
+<th>Frozen or absent</th>
+<th>Data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Monocular video pre-training (500k low-res, 340k high-res steps)</td>
+<td>Video pathway only</td>
+<td>No action or value tokens</td>
+<td>Monocular egocentric video (Egocentric-100K and others, ~110k raw hours)</td>
+</tr>
+<tr>
+<td>2 Stereo video plus actions (450k steps)</td>
+<td>Left and right views and actions jointly</td>
+<td>Value not trained</td>
+<td>Stereo egocentric data (~17k raw hours), human hand-pose actions</td>
+</tr>
+<tr>
+<td>3 Mid-training</td>
+<td>Action-first mask, three modes mixed, all components</td>
+<td>—</td>
+<td>Over 100 h of robot trajectories plus tens of hours of glove-based human-robot alignment data; <strong>only successful trajectories supervise actions; failed and suboptimal ones go to simulator and evaluator modes</strong></td>
+</tr>
+<tr>
+<td>4 Target-robot SFT</td>
+<td>Action-first mask kept</td>
+<td>Not disclosed</td>
+<td>Target-robot data</td>
+</tr>
+<tr>
+<td>5 Self-evolution (model-based RL)</td>
+<td>Only action-related parameters (DiffusionNFT with an EMA reference); the policy proposes candidates, the simulator predicts consequences, the evaluator scores them, best-of-N planning</td>
+<td><strong>Shared video backbone, evaluator and simulator frozen</strong></td>
+<td>Imagined rollouts inside the model</td>
+</tr>
+<tr>
+<td>Tactile expert</td>
+<td>Tactile expert and force encoder and decoder</td>
+<td>Backbone (gradient stopped)</td>
+<td>Tactile data</td>
+</tr>
+</tbody>
+</table>
+<h4 id="original-motus">Original Motus</h4>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Trained</th>
+<th>Frozen</th>
+<th>Data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Visual dynamics</td>
+<td>Video generation expert only</td>
+<td>Understanding and action experts not involved</td>
+<td>Egocentric human video, synthetic data, multi-robot trajectories</td>
+</tr>
+<tr>
+<td>2 Action representation</td>
+<td>All three experts with latent actions (90% unlabeled data for reconstruction, 10% labeled data as anchor)</td>
+<td>VLM frozen</td>
+<td>Plus task-agnostic data</td>
+</tr>
+<tr>
+<td>3 Target-robot SFT</td>
+<td>All three experts with real actions</td>
+<td>Not disclosed</td>
+<td>Target-robot trajectories</td>
+</tr>
+</tbody>
+</table>
+<h3 id="144-from-structure-to-recipe">14.4 From structure to recipe</h3>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Structural trait</th>
+<th>Consequence for the recipe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>π0.5</td>
+<td>Shared attention, backbone always trained</td>
+<td>Mix web data and subtask labels throughout; subtask labels are required (the same model emits subtask text and then actions); post-training keeps only successful data</td>
+</tr>
+<tr>
+<td>π1</td>
+<td>Expert gradients never reach the backbone, which learns actions only from discrete action tokens and reasoning text; the generation expert learns video; the value expert supplies advantages</td>
+<td>Data needs discrete action labels and two levels of reasoning text; egocentric video becomes motion-level reasoning traces; suboptimal and autonomous rollouts enter pre-training with quality and speed metadata; ViT data needs action, box, keypoint, depth, normal and segmentation labels</td>
+</tr>
+<tr>
+<td>GR00T N1.5</td>
+<td>Whole VLM frozen</td>
+<td>No need to mix data for language skills; focus on the embodiment data pyramid</td>
+</tr>
+<tr>
+<td>GR00T N1.6</td>
+<td>Top 4 VLM layers unfrozen</td>
+<td>Fine-tuning must co-train with pre-training data and regularize against forgetting</td>
+</tr>
+<tr>
+<td>GR00T N1.7</td>
+<td>VLM fully frozen by default in fine-tuning; humans and robots share a relative end-effector space</td>
+<td>Human video with hand actions goes straight into pre-training, no latent actions needed</td>
+</tr>
+<tr>
+<td>GR00T 2</td>
+<td>Video and actions share one DiT; action loss only where labels exist</td>
+<td>~400k h of action-free human video enters pre-training directly; UMI and teleop provide actions; few-shot adaptation freezes the base and trains LoRA only</td>
+</tr>
+<tr>
+<td>Motus2</td>
+<td>One network, three interfaces, gated losses</td>
+<td>Failed and suboptimal data have a place (simulator and evaluator modes); RL freezes the backbone and trains action parameters only</td>
+</tr>
+</tbody>
+</table>
+<h3 id="145-unlabeled-video-which-stage-which-module-which-capability">14.5 Unlabeled video: which stage, which module, which capability</h3>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Stage</th>
+<th>Module trained</th>
+<th>Capability</th>
+<th>What it cannot give</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>π0.5</td>
+<td>Not used</td>
+<td>—</td>
+<td>—</td>
+<td>No video objective</td>
+</tr>
+<tr>
+<td>π1</td>
+<td>Action-native pre-training</td>
+<td>Backbone (egocentric video turned into motion-level reasoning text); generation expert (future video prediction)</td>
+<td>Motion-level reasoning (describing in language how each hand should move and why); dense representations of contact, object dynamics and task progress (removing video co-training hurts)</td>
+<td>The report does not say exactly which loss human video goes through; no video at inference</td>
+</tr>
+<tr>
+<td>GR00T N1 (paper)</td>
+<td>Pre-training</td>
+<td>DiT, with human video as latent actions and inverse-dynamics pseudo-labels, treated as one embodiment</td>
+<td>Cross-embodiment action prior</td>
+<td>Pseudo-labels are noisy</td>
+</tr>
+<tr>
+<td>GR00T N1.6</td>
+<td>Not disclosed</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>GR00T N1.7</td>
+<td>Pre-training, but with hand-action-labeled human video rather than purely unlabeled video</td>
+<td>DiT, human embodiment MLP</td>
+<td>Wrist and hand action prior in the shared relative end-effector space</td>
+<td>Use of purely unlabeled video not disclosed</td>
+</tr>
+<tr>
+<td>GR00T 2</td>
+<td>From pre-training stage 1</td>
+<td>Video prediction part of the shared DiT</td>
+<td>World dynamics prediction; action tokens can see the future video being generated, so the representation directly serves actions</td>
+<td>Actions come from UMI, teleop and hand-tracked samples</td>
+</tr>
+<tr>
+<td>Motus2</td>
+<td>Stage 1; from mid-training, failed and suboptimal robot video in simulator mode</td>
+<td>Video pathway; action-conditioned simulator</td>
+<td>Visual dynamics and physics priors; a simulator that predicts action consequences for planning and RL; with progress labels, an evaluator</td>
+<td>No actions learned in stage 1</td>
+</tr>
+<tr>
+<td>Original Motus</td>
+<td>Stages 1 and 2</td>
+<td>Video expert; latent action encoder and action expert</td>
+<td>Visual dynamics; latent action representations</td>
+<td>Needs 10% labeled data as anchor</td>
+</tr>
+</tbody>
+</table>
+<p>By capability:</p>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>How unlabeled video trains it</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>World dynamics and physics priors</td>
+<td>Future video prediction</td>
+<td>GR00T 2, Motus2, original Motus, π1 generation expert</td>
+</tr>
+<tr>
+<td>Action representations and cross-embodiment priors</td>
+<td>Latent actions or inverse-dynamics pseudo-labels</td>
+<td>GR00T N1, original Motus</td>
+</tr>
+<tr>
+<td>Simulator</td>
+<td>Action-conditioned video prediction; failure data usable too</td>
+<td>Motus2</td>
+</tr>
+<tr>
+<td>Evaluator and value</td>
+<td>Video plus progress or outcome labels</td>
+<td>Motus2, π1 value expert</td>
+</tr>
+<tr>
+<td>Motion-level and task-level reasoning</td>
+<td>Video turned into reasoning text</td>
+<td>π1</td>
+</tr>
+<tr>
+<td>Fine motion and contact force</td>
+<td>Cannot be trained this way; see section 15</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Takeaway: unlabeled video trains "how the world changes" and "how to understand the task", not "how exactly the hand moves". Newer models increasingly put video and actions into one network (GR00T 2, Motus2) so that video-prediction representations serve actions directly.</p>
+<hr />
+<h2 id="15-fine-motion-and-contact-force-with-dexumi-and-egocentric-class-devices">15. Fine motion and contact force with DexUMI- and egocentric-class devices</h2>
+<h3 id="151-what-each-device-provides">15.1 What each device provides</h3>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Egocentric headset (with hand tracking)</th>
+<th>DexUMI exoskeleton</th>
+<th>Glove plus tracker</th>
+<th>Teleop</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wrist pose</td>
+<td>cm-level, noisy</td>
+<td>≤ 1 cm</td>
+<td>mm to cm</td>
+<td>Robot-native</td>
+</tr>
+<tr>
+<td>Finger motion</td>
+<td>Estimated keypoints, large retargeting error</td>
+<td>Encoder readings are the robot hand's joint angles, ~0.5°, no retargeting</td>
+<td>Human joints, need retargeting</td>
+<td>Robot-native</td>
+</tr>
+<tr>
+<td>Contact location and timing</td>
+<td>Only from images</td>
+<td>Fingertip tactile (same type as the robot hand)</td>
+<td>Usually none</td>
+<td>Robot hand tactile</td>
+</tr>
+<tr>
+<td>Contact force magnitude</td>
+<td>None</td>
+<td>Pressure distribution from the tactile array, but the force comes from human muscles</td>
+<td>None</td>
+<td>Current, torque, tactile</td>
+</tr>
+<tr>
+<td>Arm and wrist forces</td>
+<td>None</td>
+<td>Not in the original; needs an added 6-axis wrist force sensor</td>
+<td>None</td>
+<td>Wrist force sensor</td>
+</tr>
+<tr>
+<td>Robot dynamics and latency</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<h3 id="152-fine-motion-trainable">15.2 Fine motion: trainable</h3>
+<p>DexUMI action labels are joint angles the robot hand can execute directly; fingertip workspaces match and contact happens on the same geometry, so it can be the main source for mid-training and post-training. Egocentric data with hand tracks goes into pre-training as a prior. Division of labor: egocentric data provides "seen many ways of doing it", DexUMI provides "done precisely on this hand".</p>
+<h3 id="153-contact-force-three-layers">15.3 Contact force: three layers</h3>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Trainable?</th>
+<th>How</th>
+<th>Capability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Contact perception</td>
+<td>Yes</td>
+<td>Tactile as input</td>
+<td>Tighten on slip, slow down on contact</td>
+</tr>
+<tr>
+<td>2 Contact prediction</td>
+<td>Yes</td>
+<td>Tactile as a prediction target or auxiliary loss (e.g. the Motus2 tactile expert predicts the post-action force window)</td>
+<td>Contact-aware representations</td>
+</tr>
+<tr>
+<td>3 Force execution</td>
+<td>Not directly</td>
+<td>Needs robot-side data and control design</td>
+<td>Applying a target force reliably</td>
+</tr>
+</tbody>
+</table>
+<p>Why layer 3 cannot be trained directly: the action labels are positions, not torques; human and robot hands have different stiffness; the original DexUMI has no arm-level forces; and wearable tactile supervision transfers poorly across embodiments (Motus2 lists this as its main limitation).</p>
+<h3 id="154-how-to-close-the-gap">15.4 How to close the gap</h3>
+<table>
+<thead>
+<tr>
+<th>Fix</th>
+<th>What it solves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add a 6-axis force sensor at the wrist of the capture rig (between handle and exoskeleton)</td>
+<td>Arm-level force labels (wiping, opening doors, insertion)</td>
+</tr>
+<tr>
+<td>Add force-related action dimensions: position target plus stiffness, or position target plus desired grip force (calibrated from tactile magnitude)</td>
+<td>The model outputs "how hard" as well as "where"</td>
+</tr>
+<tr>
+<td>A little robot-side calibration data mapping tactile readings to current, stiffness or position offset</td>
+<td>Translates human-data forces into robot commands</td>
+</tr>
+<tr>
+<td>Low-level impedance or force control (~1 kHz)</td>
+<td>Keeps the force loop out of the model</td>
+</tr>
+<tr>
+<td>Tens of teleop episodes per task with native current and tactile signals</td>
+<td>Robot dynamics, latency and controller characteristics</td>
+</tr>
+<tr>
+<td>RL or RSI fine-tuning</td>
+<td>Stable, repeatable force levels</td>
+</tr>
+</tbody>
+</table>
+<p>By stage: pre-training learns wrist and grasp priors from egocentric data; mid-training learns finger-level fine motion plus contact perception and prediction from DexUMI; post-training calibrates grip force and stiffness with DexUMI task data and a little teleop; RL and RSI stabilize force. Teleop does not disappear, but it shifts from main source to supplement.</p>
+<hr />
+<h2 id="16-two-companies-genesis-ai-and-liqing">16. Two companies: Genesis AI and Liqing (厘清智能)</h2>
+<blockquote>
+<p>Sources: for Genesis AI, only a TechCrunch report from May 2026 could be read in full; other in-depth reports could not be opened and the company site shows only the Eno waitlist page. For Liqing, four Chinese press reports were read; no official page. All figures are company-reported or press-reported.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Genesis AI</th>
+<th>Liqing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Founding and team</td>
+<td>Out of stealth in July 2025; CEO Zhou Xian, president Théophile Gervet (formerly Mistral AI); about 60 people in Paris, California and London</td>
+<td>Founded April 2026; founder Li Yiming (Tsinghua College of AI, NYU PhD 2025); average team age 23</td>
+</tr>
+<tr>
+<td>Funding</td>
+<td>USD 105M seed (co-led by Eclipse and Khosla); a November 2026 report of a USD 500M raise at a USD 3.5B valuation (article body not read)</td>
+<td>Seed, angel and angel+ rounds within half a year, each "several hundred million RMB"; Shunwei, HongShan (Sequoia China), Hillhouse, Fengrui, AgiBot, Linkerbot and others, with Ant Group leading the angel+ round</td>
+</tr>
+<tr>
+<td>Positioning</td>
+<td>Robot foundation model plus its own hands and full robot, full stack</td>
+<td>Physical AI infrastructure: data pipeline plus physics engine, not tied to one robot form</td>
+</tr>
+<tr>
+<td>Model</td>
+<td>GENE-26.5; architecture, size and training stages not disclosed</td>
+<td>Product model unnamed; a cross-B2B-scenario world model planned for end of 2026; research results PrismWAM and RoboDoctor</td>
+</tr>
+<tr>
+<td>Capture hardware</td>
+<td>Sensorized data glove with a 1:1:1 mapping between glove, human hand and robot hand, capturing finger, wrist and pressure (from search summaries); egocentric and internet video</td>
+<td>T1 data glove (11 IMUs, records contact force and hand pose); egocentric device (images, depth, hand pose, spatial motion); force-tactile capture device</td>
+</tr>
+<tr>
+<td>Embodiment-gap strategy</td>
+<td>Make the robot hand the same size and shape as a human hand (co-designed with Wuji), so human data is usable directly</td>
+<td>Real-to-Sim-Real: align with a little real data, run large-scale RL in the in-house differentiable physics engine PWM, deploy back to real robots</td>
+</tr>
+<tr>
+<td>Role of simulation</td>
+<td>Mainly to speed up evaluation (iteration is bottlenecked by evaluation)</td>
+<td>Training: post-training RL and building simulated environments</td>
+</tr>
+<tr>
+<td>Hardware</td>
+<td>Humanoid hand; full-body robot Eno planned for targeted deployments from end of 2026, commercial and home</td>
+<td>Mainly wheeled arms with various arms and dexterous hands</td>
+</tr>
+<tr>
+<td>Scenarios</td>
+<td>Demos of cracking eggs, slicing tomatoes, making smoothies, playing piano, solving a Rubik's cube; labs mentioned for commercial use</td>
+<td>B2B first (factories, hotels, property management, malls, kitchens), then consumer; target of scaled deployment in 2028</td>
+</tr>
+<tr>
+<td>Public figures</td>
+<td>Company-reported: glove about 100× cheaper than typical hardware and about 5× more efficient than teleop (from search summaries)</td>
+<td>Hundreds of thousands of hours of RGB-D data with mm-level depth; PrismWAM 83.67% average success on RoboTwin 2.0 C2R (first on the official leaderboard, ~2,300 h of depth pre-training); RoboDoctor 57.10 on 54 RoboDojo simulated tasks</td>
+</tr>
+</tbody>
+</table>
+<p>Three hardware strategies for the embodiment gap:</p>
+<table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>Example</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Make the capture device look like the robot</td>
+<td>DexUMI</td>
+<td>One exoskeleton per robot hand</td>
+</tr>
+<tr>
+<td>Make the robot look like a human</td>
+<td>Genesis AI</td>
+<td>Hard to design and build such a hand; whether its force and stiffness match a human hand is unproven</td>
+</tr>
+<tr>
+<td>Bridge the gap with algorithms and simulation</td>
+<td>Liqing, EgoScale</td>
+<td>Sim-to-real gap; contact accuracy of the physics engine</td>
+</tr>
+</tbody>
+</table>
+<p>All three run into the same problem: how contact force is finally turned into robot commands.</p>
+<p>Relation to the RSI loop: Liqing evaluates PrismWAM and RoboDoctor on RoboTwin 2.0 and RoboDojo respectively; RoboDoctor adds a diagnosis, planning and experience-management layer on top of a policy, close to the RSI loop in section 9; Genesis's view that evaluation is the iteration bottleneck matches the motivation for staged validation in RSI.</p>
+<hr />
+<h2 id="17-summary">17. Summary</h2>
+<ul>
+<li><strong>Five layers of training</strong>: a VLM base with embodied understanding learns to read space and decompose tasks; tens of thousands of hours of egocentric and cross-embodiment data give an action prior and tolerate cm-level noise; viewpoint-aligned human data plus a little robot data ground it on the robot at mm-to-cm precision with sync within ten milliseconds; tens to hundreds of teleop episodes per task match the deployed interface exactly; real-robot takeovers and sim RL keep improving it, wrapped by an RSI loop that makes each round provably better. Later stages use less data and need more precision.</li>
+<li><strong>Data processing</strong>: seven offline steps (segmentation, sync, calibration, action construction, filtering and labeling, normalization, packing); inside the model, images become visual tokens, language becomes text tokens and state becomes a token through an MLP, the backbone fuses them and the action head generates chunks; inference must match training exactly and adds a safety layer.</li>
+<li><strong>Model differences</strong>: attention wiring and freeze boundaries decide the data recipe. π0.5 uses shared attention and must mix language data throughout; π1 keeps expert gradients out of the backbone, which learns actions from discrete action tokens and reasoning text, and uses advantage conditioning so suboptimal data counts; GR00T goes from a fully frozen VLM in N1.5 to the top 4 layers unfrozen in N1.6 and back to fully frozen by default for N1.7 fine-tuning; GR00T 2 and Motus2 share one network between video and actions, so unlabeled video enters pre-training directly.</li>
+<li><strong>Fine motion and contact</strong>: DexUMI-class devices train finger-level fine motion and contact perception and prediction; force execution still needs a wrist force sensor, stiffness or grip-force action dimensions, a little teleop and RL.</li>
+<li><strong>Caveats</strong>: π1 figures are company-reported and the report does not say what is frozen in post-training; NVIDIA's own pages disagree on GR00T N1.7's DiT depth, and the README is followed here; Motus2 experiment numbers were not checked word for word; Genesis AI's GENE architecture is not disclosed.</li>
+</ul></article>
+</main>
+<div class="wk-foot"><span class="wk-q">Found it useful?</span><span class="wk-gh"><a href="https://github.com/wikieden/wikieden.github.io" title="在 GitHub 上给 wikieden.github.io 点星"><img src="https://img.shields.io/github/stars/wikieden/wikieden.github.io?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← Home</a></div>
+<footer class="ft"><div class="fc"><div class="fb">wikieden</div><p>Head of Physical AI R&D · former CTO / founder. A seasoned software engineer — from operating systems to virtual worlds, and now giving AI a body.</p></div>
+<div class="fc"><div class="fh">Navigate</div><a href="../../../en/index.html#about">About</a><a href="../../../en/index.html#books">Books</a><a href="../../../en/index.html#sites">Sites</a><a href="../../../en/projects/index.html">Projects</a><a href="../../../blog/index.html">Posts</a></div>
+<div class="fc"><div class="fh">Links</div><a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️</a><a href="https://wikieden.github.io/ai-books/glossary.html">Glossary</a><a href="https://github.com/wikieden">GitHub</a></div>
+<div class="fc"><div class="fh">Contact</div><a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a><span>Corrections and suggestions for the books · Courses / corporate training · Content partnerships and reprint licensing · Sponsoring the series</span></div>
+<div class="fcp">© 2026 wikieden</div></footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

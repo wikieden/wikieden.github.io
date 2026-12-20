@@ -9,6 +9,10 @@
 <meta property="og:description" content="从训练角度捋清 VLA / WAM 从零到部署：七个训练阶段各用什么数据、精度要求和产出，离线预处理与模型内数据流，RSI 迭代外环，人类数据（UMI、Ego）的用法，π0.5、π1、GR00T N1.5–N1.7、GR00T 2、Motus2 的注意力结构与各阶段训练冻结对比，以及 Genesis AI、厘清智能的路线。">
 <meta property="og:url" content="https://wikieden.github.io/blog/vla_wam_training_guide/">
 <meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<link rel="alternate" hreflang="zh" href="https://wikieden.github.io/blog/vla_wam_training_guide/">
+<link rel="alternate" hreflang="en" href="https://wikieden.github.io/en/blog/vla_wam_training_guide/">
+<link rel="alternate" hreflang="x-default" href="https://wikieden.github.io/blog/vla_wam_training_guide/">
 <meta property="og:image" content="https://wikieden.github.io/og/zh.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -212,7 +216,7 @@ section.lab .plist{gap:12px}
 <a href="../../index.html#tools">工具</a><a href="../../index.html#routes">路线</a><a href="../../index.html#books">讲义书</a><a href="../../index.html#sites">站点</a><a href="../../projects/index.html">项目</a><a href="../../index.html#about">关于我</a><a href="../../blog/index.html">文章</a>
 <a href="../../index.html#contact">联系</a><a href="https://github.com/wikieden">GitHub</a><span class="langs"><a href="../../index.html" hreflang="zh" lang="zh" title="中文" class="on" aria-current="true">中</a><a href="../../en/index.html" hreflang="en" lang="en" title="English">EN</a><a href="../../ja/index.html" hreflang="ja" lang="ja" title="日本語">日</a><a href="../../de/index.html" hreflang="de" lang="de" title="Deutsch">DE</a></span><span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span></div></header>
 <main>
-<article><p class="lead">2026-12-20 · <a href="../index.html">全部文章</a></p><h1>VLA / WAM 模型训练全解：分阶段数据、预处理、RSI 与七个模型对比</h1><blockquote>
+<article><p class="lead">2026-12-20 · <a href="../index.html">全部文章</a> · <a href="../../en/blog/vla_wam_training_guide/index.html" hreflang="en" lang="en">English</a></p><h1>VLA / WAM 模型训练全解：分阶段数据、预处理、RSI 与七个模型对比</h1><blockquote>
 <p><strong>这篇讲什么</strong>：从模型训练的角度，把一个 VLA（视觉-语言-动作模型）或 WAM（世界动作模型）从零到部署的全过程捋成一张图：每个阶段用什么数据、处理成什么样、精度要求多高、训完能产出什么、怎么验收；再讲数据从原始采集到进入模型、再从模型输出到执行器的完整处理流程；然后讲套在训练外面的 RSI（递归式自我改进）迭代外环；最后对比 π0.5、π1、GR00T N1.5–N1.7、GR00T 2、Motus2 的注意力结构和各阶段训练与冻结，以及 Genesis AI、厘清智能两家公司的路线。</p>
 <p><strong>口径</strong>：各阶段的数字是业界常见量级和设计目标，不是某篇论文的实测；论文数字只引用核对过的几处（见 10.4）；第十四到十六节的资料来源和可信度写在各节开头，公司数字均为公司口径或媒体转述。</p>
 </blockquote>
