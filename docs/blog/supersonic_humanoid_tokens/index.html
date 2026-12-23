@@ -274,6 +274,9 @@ section.lab .plist{gap:12px}
 <hr />
 <h2 id="_4">三、怎么做的</h2>
 <p><img alt="SuperSONIC 的三层结构：智能体、感知策略、全身控制器" src="fig1-three-systems.png" /></p>
+<p>把三层展开，部署时的数据是这样流动的：</p>
+<p><img alt="SuperSONIC 部署架构总图：从指令、感知策略、token 到关节目标，以及两条反馈线" src="fig0-architecture.png" /></p>
+<p>注意两条反馈线：关节状态以 50 Hz 回到 System 0，相机图像和机器人状态只在 System 1 每次推理时用到。System 0 看不到图像。</p>
 <h3 id="31-system-0-4">3.1 System 0：全身控制器（论文第 4 节）</h3>
 <p><img alt="System 0 接线：运动 token、意图 token 和本体感知如何变成关节目标" src="fig2-system0-io.png" /></p>
 <p><strong>为什么要加意图 token。</strong> 论文举了开门的例子：机器人站得太靠后几厘米，每个关节角都和参考一致，手还是碰不到门把手。关节角只描述姿势，不描述手离目标还有多远。</p>
