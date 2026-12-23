@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NVIDIA SuperSONIC 拆解：给人形机器人一套统一的动作 token · wikieden</title>
+<meta name="description" content="NVIDIA GEAR 技术报告 SuperSONIC 解读：智能体、感知策略、全身控制器三层怎么分工，意图 token 补上了什么信息，仿真为主的数据怎么造，真机抓取、开门、楼梯和导航的成绩该怎么读，以及论文没有测的负载、断流、停止和延迟。">
+<link rel="canonical" href="https://wikieden.github.io/blog/supersonic_humanoid_tokens/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="NVIDIA SuperSONIC 拆解：给人形机器人一套统一的动作 token · wikieden">
+<meta property="og:description" content="NVIDIA GEAR 技术报告 SuperSONIC 解读：智能体、感知策略、全身控制器三层怎么分工，意图 token 补上了什么信息，仿真为主的数据怎么造，真机抓取、开门、楼梯和导航的成绩该怎么读，以及论文没有测的负载、断流、停止和延迟。">
+<meta property="og:url" content="https://wikieden.github.io/blog/supersonic_humanoid_tokens/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/og/zh.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NVIDIA SuperSONIC 拆解：给人形机器人一套统一的动作 token · wikieden">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/og/zh.png">
+<meta name="twitter:title" content="NVIDIA SuperSONIC 拆解：给人形机器人一套统一的动作 token · wikieden">
+<meta name="twitter:description" content="NVIDIA GEAR 技术报告 SuperSONIC 解读：智能体、感知策略、全身控制器三层怎么分工，意图 token 补上了什么信息，仿真为主的数据怎么造，真机抓取、开门、楼梯和导航的成绩该怎么读，以及论文没有测的负载、断流、停止和延迟。">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"NVIDIA SuperSONIC 拆解：给人形机器人一套统一的动作 token","url":"https://wikieden.github.io/blog/supersonic_humanoid_tokens/","datePublished":"2026-12-23","description":"NVIDIA GEAR 技术报告 SuperSONIC 解读：智能体、感知策略、全身控制器三层怎么分工，意图 token 补上了什么信息，仿真为主的数据怎么造，真机抓取、开门、楼梯和导航的成绩该怎么读，以及论文没有测的负载、断流、停止和延迟。","inLanguage":"zh-CN","image":"https://wikieden.github.io/og/zh.png","mainEntityOfPage":"https://wikieden.github.io/blog/supersonic_humanoid_tokens/","author":{"@type":"Person","@id":"https://wikieden.github.io/#person","name":"wikieden","url":"https://wikieden.github.io/","sameAs":["https://github.com/wikieden","https://wikieden.github.io/ai-books/"],"jobTitle":"Physical AI 研发负责人 · 前 CTO / 创业者","description":"资深软件人，从操作系统做到虚拟世界，现在让 AI 长出身体。"},"publisher":{"@id":"https://wikieden.github.io/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"wikieden","item":"https://wikieden.github.io/"},{"@type":"ListItem","position":2,"name":"文章","item":"https://wikieden.github.io/blog/index.html"},{"@type":"ListItem","position":3,"name":"NVIDIA SuperSONIC 拆解：给人形机器人一套统一的动作 token"}]}]}</script>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script><style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+:root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}}
+:root[data-theme="light"]{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0}
+:root[data-theme="dark"]{--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}
+:root[data-theme="sepia"]{--bg:#f4ecdc;--fg:#3b3127;--mute:#7a6a58;--line:#e0d3ba;--card:#faf4e8;--acc:#9c4a26;--acc2:#3d6a8a;--code:#ebe0c9;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#8a3f22;--acc2:#2e6b4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#f0a07a;--acc2:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+body.lab{--bg:#050805;--fg:#d9f99d;--mute:#6b8f71;--line:#1d3322;--card:#081008;--acc:#4ade80;--acc2:#fbbf24;--code:#0c180d;--quote:#0a140b;--glow:rgba(74,222,128,.55)}
+:root[data-theme="light"] body.lab{--bg:#f1f5ee;--fg:#0f1f12;--mute:#52654f;--line:#cfdcc9;--card:#fbfdf9;--acc:#15803d;--acc2:#b45309;--code:#e4ece0;--quote:#e8f1e4;--glow:transparent}:root[data-theme="sepia"] body.lab{--bg:#f1f5ee;--fg:#0f1f12;--mute:#52654f;--line:#cfdcc9;--card:#fbfdf9;--acc:#15803d;--acc2:#b45309;--code:#e4ece0;--quote:#e8f1e4;--glow:transparent}:root[data-theme="green"] body.lab{--bg:#f1f5ee;--fg:#0f1f12;--mute:#52654f;--line:#cfdcc9;--card:#fbfdf9;--acc:#15803d;--acc2:#b45309;--code:#e4ece0;--quote:#e8f1e4;--glow:transparent}
+
+body.lab{background:radial-gradient(70% 60% at 50% 30%,color-mix(in srgb,var(--acc) 6%,transparent),transparent 75%),
+ radial-gradient(circle,color-mix(in srgb,var(--acc) 16%,transparent) 1px,transparent 1.4px) 0 0/18px 18px,var(--bg);background-attachment:fixed;color:var(--fg)}
+/* 扫描线 + 暗角：只在深色整页 */
+body.lab::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+ background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);box-shadow:inset 0 0 160px rgba(0,0,0,.75)}
+:root[data-theme="light"] body.lab::after,:root[data-theme="sepia"] body.lab::after,:root[data-theme="green"] body.lab::after{display:none}
+body.lab h1{font-family:var(--mono);color:var(--acc);text-shadow:0 0 14px var(--glow);letter-spacing:-.01em}
+body.lab h1::before{content:"$ ";color:var(--mute);text-shadow:none}
+body.lab header.top .brand{font-family:var(--mono)}
+/* 页面里的 C 区块不换色：沿用页面当前主题的颜色，只借示波器的版式——直角虚线面板、点阵底纹、等宽标签 */
+section.lab{position:relative;isolation:isolate;overflow:hidden;width:min(1240px,calc(100vw - 32px));left:50%;transform:translateX(-50%);
+ margin:72px 0 64px;padding:56px 0 52px;border-radius:6px;border:1px dashed var(--line);color:var(--fg);
+ background:color-mix(in srgb,var(--card) 55%,var(--bg))}
+section.lab::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(circle,color-mix(in srgb,var(--acc) 22%,transparent) 1px,transparent 1.4px) 0 0/18px 18px;
+ -webkit-mask-image:radial-gradient(120% 90% at 50% 40%,#000 50%,transparent 100%);mask-image:radial-gradient(120% 90% at 50% 40%,#000 50%,transparent 100%)}
+@media (max-width:720px){section.lab{padding:40px 0 36px;margin:48px 0 40px}}
+section.lab>.lin{max-width:1080px;margin:0 auto;padding:0 28px}
+.lab a{color:var(--acc)}
+.lab h2,.lab h3{color:var(--fg);border:0}
+body.lab h2,body.lab h3,section.lab h2{font-family:var(--mono)}
+.lab h2::before{content:"> ";color:var(--acc);font-family:var(--mono);font-weight:400}
+.lab .kick{font-family:var(--mono);letter-spacing:.16em}
+.lab .kick::before{content:"[ "}.lab .kick::after{content:" ]"}
+.lab .lead,.lab p{color:var(--mute)}
+.lab .bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(132px,auto);gap:14px}
+.lab .tile{position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--card);border:1px dashed var(--line);border-radius:4px;
+ padding:16px 18px;color:var(--fg);text-decoration:none;transition:box-shadow .2s,border-color .2s}
+.lab .tile:hover{border-style:solid;border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 22px var(--glow,transparent)}
+.lab .tile.w2{grid-column:span 2} .lab .tile.h2{grid-row:span 2}
+.lab .tile .t{font-weight:650;font-size:1.05em;line-height:1.4;color:var(--fg)} .lab .tile .t::before{content:"> ";color:var(--acc);font-family:var(--mono)}
+.lab .tile p{margin:6px 0 0;font-size:.92em;line-height:1.6}
+.lab .tile .m{font:12px/1.5 var(--mono);color:var(--mute);margin-bottom:4px}
+.lab .tile .go{margin-top:auto;padding-top:10px;font:12px var(--mono);color:var(--acc)}
+.lab .tile img{width:100%;border-radius:2px;border:1px solid var(--line);margin-top:10px;background:#fff}
+.lab .tile svg.mini{position:absolute;right:-8px;bottom:-8px;width:58%;opacity:.85;pointer-events:none}
+.lab .chip{display:inline-block;font:12px/1.6 var(--mono);padding:0 9px;border:1px solid var(--line);border-radius:3px;color:var(--mute);margin:0 4px 4px 0}
+.lab .chip.on{border-color:var(--acc);color:var(--acc)}
+.lab .btn{border-radius:3px;border-color:var(--acc);color:var(--acc);font-family:var(--mono)} .lab .btn.p{background:var(--acc);color:var(--bg)!important;box-shadow:0 0 14px var(--glow,transparent)}
+.lab .cd{font:700 2.6em/1 var(--mono);color:var(--acc2);text-shadow:0 0 10px color-mix(in srgb,var(--acc2) 50%,transparent)}
+@media (max-width:900px){.lab .bento{grid-template-columns:1fr 1fr}.lab .tile.w2{grid-column:span 2}}
+@media (max-width:560px){.lab .bento{grid-template-columns:1fr}.lab .tile.w2{grid-column:auto}.lab .tile.h2{grid-row:auto}}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:700;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+.hero{padding:40px 0 24px}
+.hero h1{font-size:2.4em;line-height:1.2;margin:0 0 6px}
+.hero .role{font-size:1.15em;color:var(--acc);font-weight:600;margin:0 0 12px}
+.hero .tagline{font-size:1.1em;color:var(--mute);max-width:720px;margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding:0;list-style:none}
+.chips li{font-size:13px;padding:2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 16px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.btn.p{background:var(--acc);color:var(--bg)}
+h2{font-size:1.5em;margin:48px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:1.05em;color:var(--mute);margin:20px 0 8px}
+.lead{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover,.proj:hover{border-color:var(--acc)}
+.card img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#fff;border-bottom:1px solid var(--line)}
+.card .b{padding:10px 12px 12px} .card .t{font-weight:600;line-height:1.45} .card .m{color:var(--mute);font-size:13px}
+.badge{display:inline-block;margin-left:6px;padding:0 7px;border:1px solid var(--acc);border-radius:999px;font-size:12px;color:var(--acc);vertical-align:2px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.proj{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.proj .pn{font-weight:600;text-decoration:none} .proj .pm{color:var(--mute);font-size:13px;margin-left:8px}
+.proj p{margin:4px 0 0;font-size:.94em;color:var(--mute)} .proj .fork{font-size:12px;color:var(--mute);margin-top:4px}
+.abg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ab{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.career{list-style:none;margin:0 0 14px;padding:0 0 0 18px;border-left:2px solid var(--line)}
+.career li{position:relative;display:grid;grid-template-columns:112px 1fr;gap:4px 16px;padding:9px 0}
+.career li::before{content:"";position:absolute;left:-24px;top:17px;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 20%,transparent)}
+.career .yr{color:var(--acc);font-weight:600;font-size:.92em;padding-top:2px} .career .at{font-weight:600} .career p{margin:2px 0 0;color:var(--mute);font-size:.94em}
+@media(max-width:720px){.career li{grid-template-columns:1fr}}
+.career p.cont{color:var(--fg);opacity:.85;font-size:.9em}
+.threads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:6px 0 10px}
+.threads .th{border:1px solid var(--line);border-radius:6px;padding:12px 16px;background:color-mix(in srgb,var(--card) 70%,transparent)}
+.threads .tn{font-weight:650;font-family:var(--serif);font-size:1.05em} .threads .tn span{font:600 12px var(--mono);color:var(--acc);margin-right:8px}
+.threads p{margin:6px 0 0;font-size:.92em;line-height:1.65} .threads .was{color:var(--mute)}
+.threads .now b{color:var(--acc);font-weight:600;margin-right:6px}
+@media(max-width:720px){.threads{grid-template-columns:1fr}}
+.langs{display:inline-flex;align-items:center;gap:1px;margin:0 6px;border:1px solid var(--line);border-radius:4px;padding:1px}
+header.top .langs a{margin:0;padding:1px 7px;border-radius:3px;font-size:12.5px;line-height:1.6;text-decoration:none}
+header.top .langs a.on{background:var(--acc);color:var(--bg)!important}
+p.note,span.note{color:var(--mute);font-size:.9em}
+.ab .at{font-weight:600;margin-bottom:4px} .ab ul{margin:0;padding-left:1.2em;color:var(--mute);font-size:.94em} .ab p{margin:0;color:var(--mute);font-size:.94em}
+.posts{list-style:none;padding:0;margin:0} .posts li{padding:12px 0;border-bottom:1px solid var(--line)}
+.posts .d{color:var(--mute);font-size:13px;margin-right:10px;font-variant-numeric:tabular-nums} .posts a{font-weight:600;text-decoration:none}
+.posts p{margin:2px 0 0;color:var(--mute);font-size:.94em}
+article{max-width:780px;margin:0 auto} article img{max-width:100%;height:auto;border-radius:8px}
+article video{max-width:100%} article blockquote{margin:16px 0;padding:8px 16px;background:var(--quote);border-left:3px solid var(--acc);color:var(--mute)}
+article table{border-collapse:collapse;display:block;overflow-x:auto} article th,article td{border:1px solid var(--line);padding:6px 10px}
+article pre{background:var(--code);padding:12px;border-radius:8px;overflow-x:auto}
+footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+h2 .eb{display:inline-block;font-size:.55em;font-weight:700;letter-spacing:.12em;color:var(--acc);margin-right:12px;vertical-align:.35em;font-variant-numeric:tabular-nums}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.site{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:inherit;text-decoration:none}
+.site .ic{grid-row:span 2;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 45%,#000))}
+.site .st{font-weight:600;line-height:1.35} .site .su{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.site p{grid-column:2;margin:0;font-size:.92em;color:var(--mute)}
+.site:hover{border-color:var(--acc)}
+.cta{margin-top:56px;padding:8px 28px 28px;border-radius:20px;border:1px solid var(--line);
+  background:radial-gradient(80% 120% at 100% 0%,color-mix(in srgb,var(--acc) 18%,transparent),transparent 60%),var(--card)}
+.cta h2{margin-top:24px} .cta ul{columns:2;column-gap:32px;padding-left:1.2em} .cta li{margin:2px 0}
+@media (max-width:720px){.cta{padding:4px 18px 22px} .cta ul{columns:1}}
+.ld{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+footer.ft{display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr;gap:24px;border-top:1px solid var(--line);padding-top:32px;margin-top:24px}
+.ft .fb{font-weight:700;font-size:1.2em;color:var(--fg)} .ft p{margin:6px 0 0} .ft .fh{font-weight:600;color:var(--fg);margin-bottom:6px}
+.ft a{display:block;text-decoration:none;margin:3px 0} .ft .fcp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:720px){footer.ft{grid-template-columns:1fr 1fr}}
+
+body{font-family:var(--sans)}
+h1,h2,h3,header.top .brand{font-family:var(--serif)}
+h1{font-weight:700;letter-spacing:-.005em}
+h2{border-top:0;border-bottom:1px solid var(--line);padding:0 0 6px}
+.kick{font:600 12px/1.4 var(--sans);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
+.btn{border-radius:3px}
+.btn.p{background:var(--acc);color:var(--bg)!important}
+blockquote{background:none;border-left:2px solid var(--acc);border-radius:0}
+details{border-radius:4px}
+.card{border-radius:4px}
+.tag{display:inline-block;font:500 11.5px/1.5 var(--sans);padding:0 8px;border-radius:2px;border:1px solid var(--line);color:var(--mute);margin-right:4px;vertical-align:1px}
+.tag.hot{border-color:var(--acc);color:var(--acc)} .tag.focus{border-color:var(--acc2);color:var(--acc2)}
+
+h2{font-family:var(--serif)}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:0 26px;margin:8px 0 0}
+.pillars a{display:block;padding:12px 0 6px;border-top:2px solid var(--fg);color:var(--fg);text-decoration:none}
+.pillars a .n{display:block;font:600 12px var(--sans);letter-spacing:.12em;color:var(--acc)}
+.pillars a b{font-family:var(--serif);font-size:1.12em} .pillars a b::after{content:" →";color:var(--acc)}
+.pillars a span.d{display:block;color:var(--mute);font-size:14px;line-height:1.65;margin-top:4px}
+.stg{list-style:none;margin:14px 0 4px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0 22px;counter-reset:st}
+.stg li{counter-increment:st;padding:10px 0 12px;border-top:1px solid var(--line)}
+.stg li::before{content:counter(st,decimal-leading-zero) " ";font:600 12px var(--sans);letter-spacing:.1em;color:var(--acc)}
+.stg b{font-family:var(--serif)} .stg p{margin:2px 0 0;color:var(--mute);font-size:13.5px;line-height:1.6}
+.focus{display:flex;flex-wrap:wrap;gap:6px 8px;margin:10px 0 0}
+.focus a{font-size:13.5px;padding:2px 10px;border:1px solid var(--line);border-radius:2px;color:var(--fg);text-decoration:none}
+.focus a:hover{border-color:var(--acc);color:var(--acc)}
+.blist{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.brow{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:start;padding:12px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.brow img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:3px}
+.brow .t{font-family:var(--serif);font-weight:700;line-height:1.4} .brow:hover .t{color:var(--acc)} .brow .m{color:var(--mute);font-size:12.5px}
+section.lab .proj{background:var(--card);border-color:var(--line);border-radius:14px}
+section.lab h3{color:var(--mute);font:600 13px var(--mono);letter-spacing:.08em;margin:26px 0 10px}
+section.lab .plist{gap:12px}
+@media (max-width:860px){.pillars,.stg{grid-template-columns:1fr 1fr}.blist{grid-template-columns:1fr}}
+
+.wk-nav{background:var(--card);border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}
+.wk-nav .wk-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.wk-nav a{color:var(--fg);text-decoration:none}
+.wk-nav a:hover{color:var(--acc)}
+.wk-nav .wk-home{font-weight:700;letter-spacing:.02em}
+.wk-nav .wk-home::before{content:"◆ ";color:var(--acc)}
+.wk-nav .wk-links{display:flex;flex-wrap:wrap;gap:2px 12px}
+.wk-nav .wk-links a.on{color:var(--acc);font-weight:600}
+.wk-nav .wk-crumbs{color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 160px}
+.wk-nav .wk-crumbs a{color:var(--mute)} .wk-nav .wk-crumbs a:hover{color:var(--acc)}
+.wk-nav .wk-crumbs .sep{margin:0 5px;opacity:.6}
+.wk-gh{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+.wk-gh img{display:block;height:20px;border:0;border-radius:0;background:none}
+.wk-foot{max-width:860px;margin:32px auto 8px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px}
+.wk-foot .wk-q{font-weight:600;margin-right:4px}
+.wk-foot a{text-decoration:none}
+.wk-foot .wk-gh{margin-left:0}
+@media (max-width:640px){.wk-nav .wk-crumbs{flex-basis:100%;order:3}.wk-gh{margin-left:0}}
+</style><script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script></head><body>
+<nav class="wk-nav" aria-label="全站导航"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="回到个人主页">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/">知识</a><a href="https://wikieden.github.io/ai-books/routes/">路线</a><a href="https://wikieden.github.io/ai-books/graph/">图谱</a><a href="https://wikieden.github.io/ai-books/radar/">研究</a><a href="https://wikieden.github.io/projects/">工程</a><a href="https://wikieden.github.io/#about">关于</a></span><span class="wk-crumbs"><a href="../../blog/index.html">文章</a><span class="sep">/</span><span>NVIDIA SuperSONIC 拆解：给人形机器人一套统一的动作 token</span></span><span class="wk-gh"><a href="https://github.com/wikieden/wikieden.github.io" title="在 GitHub 上给 wikieden.github.io 点星"><img src="https://img.shields.io/github/stars/wikieden/wikieden.github.io?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
+<header class="top"><div class="in"><a class="brand" href="../../index.html">wikieden</a>
+<a href="../../index.html#tools">工具</a><a href="../../index.html#routes">路线</a><a href="../../index.html#books">讲义书</a><a href="../../index.html#sites">站点</a><a href="../../projects/index.html">项目</a><a href="../../index.html#about">关于我</a><a href="../../blog/index.html">文章</a>
+<a href="../../index.html#contact">联系</a><a href="https://github.com/wikieden">GitHub</a><span class="langs"><a href="../../index.html" hreflang="zh" lang="zh" title="中文" class="on" aria-current="true">中</a><a href="../../en/index.html" hreflang="en" lang="en" title="English">EN</a><a href="../../ja/index.html" hreflang="ja" lang="ja" title="日本語">日</a><a href="../../de/index.html" hreflang="de" lang="de" title="Deutsch">DE</a></span><span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span></div></header>
+<main>
+<article><p class="lead">2026-12-23 · <a href="../index.html">全部文章</a></p><h1>NVIDIA SuperSONIC 拆解：给人形机器人一套统一的动作 token</h1><blockquote>
+<p><strong>这篇讲什么</strong>：NVIDIA 的 SuperSONIC 怎么让一台人形机器人用同一套系统抓取、放置、开门、上楼梯和导航；它的"意图 token"解决了什么问题；真机效果如何；哪些问题论文没有回答。</p>
+<p><strong>口径</strong>：技术报告日期是 2026-12-18，本文按 2026-12-23 能查到的公开材料写。<strong>实验数字都是作者自报，没有第三方复现，我也没有运行过。</strong> 标【判断】的是我的看法，标【推算】的是我用论文数字算的。</p>
+<p><strong>本文缩写</strong>：WBC = Whole-Body Controller（全身 / 控制器）；PPO = Proximal Policy Optimization（近端 / 策略 / 优化）；GRPO = Group Relative Policy Optimization（组内 / 相对 / 策略 / 优化）；PD = Proportional-Derivative（比例 / 微分）；MLP = Multi-Layer Perceptron（多层 / 感知机）。</p>
+</blockquote>
+<hr />
+<h2 id="_1">一、先说结论</h2>
+<p><em>SuperSONIC: Scaling and Unifying Perceptive Skills for Humanoid Loco-manipulation</em> 是 NVIDIA GEAR 团队的技术报告（<a href="https://nvlabs.github.io/SuperSONIC/">项目页</a>，<a href="https://nvlabs.github.io/SuperSONIC/SuperSONIC_v0.pdf">PDF</a>）。它是 <a href="https://arxiv.org/abs/2511.07820">SONIC</a> 的后续工作，不是别名。</p>
+<ul>
+<li><strong>它是一整套系统，不只是控制器。</strong> 大模型选技能，感知策略看图输出动作 token，全身控制器以 50 Hz 保持平衡。</li>
+<li><strong>最值得学的是"意图 token"。</strong> SONIC 只告诉机器人姿势怎么变，SuperSONIC 再告诉它手和身体该到哪里。拿掉手的目标轨迹，仿真开门成功率从 100% 掉到 36%。</li>
+<li><strong>真机结果不错，但缺少外部对比。</strong> 桌面抓取 94/100，地面抓取 78/100，野外楼梯 171/176。没有和其他团队的系统比较。</li>
+<li><strong>现在还用不了。</strong> 代码和权重都没放出，项目页写着"Coming soon"。能用的是前代 SONIC。</li>
+</ul>
+<hr />
+<h2 id="_2">二、它解决什么问题</h2>
+<p>人形机器人的走路、上楼、抓取，以往多是各训各的。论文提出两个难点：怎么让一套策略表达差别很大的目标和动作，以及怎么给每种技能弄到足够的数据。</p>
+<p>它的办法是<strong>统一两头</strong>：</p>
+<ul>
+<li><strong>目标统一</strong>：一句指令，加上头部图像里的一个点。点可以是要抓的东西、要放的位置，也可以是要去的地方。</li>
+<li><strong>动作统一</strong>：所有技能都输出同一种 token，由同一个全身控制器执行。</li>
+</ul>
+<h3 id="_3">和相近工作的关系</h3>
+<table>
+<thead>
+<tr>
+<th>工作</th>
+<th>做什么</th>
+<th>和 SuperSONIC 的关系</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://arxiv.org/abs/2511.07820">SONIC</a></td>
+<td>把动作跟踪做大：1 亿多帧动作、2.1 万 GPU 小时</td>
+<td>直接前代。只有控制器，看不到物体和地形</td>
+</tr>
+<tr>
+<td><a href="https://wikieden.github.io/reading-gr00t2/lessons/08-humanoid.html">GR00T 2</a></td>
+<td>感知策略出 token，SONIC 执行</td>
+<td>分层相同。SuperSONIC 用 GR00T 2 Lightning 做骨干，再加意图 token</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2508.08241">BeyondMimic</a></td>
+<td>精细的动作跟踪，再用扩散模型引导</td>
+<td>同属动作跟踪路线</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2611.35752">Perceptive SONIC</a></td>
+<td>冻结 SONIC，外加深度图修正量，专治地形</td>
+<td>另一条补感知的路：改关节输出，不改 token</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2607.02332">HEFT</a></td>
+<td>遥操作参考有误差时也跟得准，并且扛得住负载</td>
+<td>目标不同：HEFT 重负载，SuperSONIC 重技能种类</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_4">三、怎么做的</h2>
+<p><img alt="SuperSONIC 的三层结构：智能体、感知策略、全身控制器" src="fig1-three-systems.png" /></p>
+<h3 id="31-system-0-4">3.1 System 0：全身控制器（论文第 4 节）</h3>
+<p><img alt="System 0 接线：运动 token、意图 token 和本体感知如何变成关节目标" src="fig2-system0-io.png" /></p>
+<p><strong>为什么要加意图 token。</strong> 论文举了开门的例子：机器人站得太靠后几厘米，每个关节角都和参考一致，手还是碰不到门把手。关节角只描述姿势，不描述手离目标还有多远。</p>
+<p>意图 token 补上这个信息，里面有三样东西：</p>
+<ul>
+<li><strong>双手轨迹</strong>：每只手未来 1.8 秒的 10 个目标位姿，相对手<strong>现在</strong>的位置。</li>
+<li><strong>连杆位置轨迹</strong>：14 个身体部位未来 0.9 秒的位置，相对机器人<strong>现在</strong>的骨盆。用来纠正上楼时一步步累积的偏差。</li>
+<li><strong>夹爪开合</strong>：当前要开还是要合。</li>
+</ul>
+<p>前两样可以不给，各有一个标记位说明给没给。所以没有手部目标的人体动作数据也能拿来训练。</p>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入</td>
+<td>1026 个数 = 运动 token 64 + 意图 token 32 + 本体感知 930（最近 10 步，每步 93）</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>29 个关节的目标角，50 Hz，后面接 PD 控制</td>
+</tr>
+<tr>
+<td>感知</td>
+<td>只有本体感知，没有图像、深度图和地形高度</td>
+</tr>
+<tr>
+<td>网络</td>
+<td>8 层 MLP 解码器，整个策略 5090 万参数</td>
+</tr>
+<tr>
+<td>动作数据</td>
+<td>约 144 万段、3,328 小时</td>
+</tr>
+<tr>
+<td>训练</td>
+<td>PPO，256 张 GPU，524,288 个并行环境，Isaac Lab</td>
+</tr>
+<tr>
+<td>任务占比</td>
+<td>动作跟踪 50%，抓放、地形各 12.5%，坐椅子和三种开门各 6.25%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>数据量要分开看。</strong> 开抽屉只有 102 段，开门和开冰箱各 100 段，而且开门是同一段动作适配到 100 个门的位置。所以仿真里开门 100% 成功，不等于见过很多种门。</p>
+<p>跟踪奖励的基本写法可以看<a href="https://wikieden.github.io/robot-motion-rl/lessons/02-tracking-mdp.html">《机器人运动强化学习》第 2 章</a>。</p>
+<h3 id="32-system-1-token-5">3.2 System 1：看图出 token（论文第 5 节）</h3>
+<p>策略每次输出未来 1.6 秒，共 80 步，每步 98 个数：运动 token 64、意图 token 32、夹爪开度 2。夹爪开度直接控制夹爪，不经过 System 0。论文写了两个版本：</p>
+<ul>
+<li><strong>流匹配版</strong>：以 GR00T 2 Lightning 为骨干，同时预测未来画面和动作。</li>
+<li><strong>自回归版</strong>：以 Qwen3.5-9B 为骨干，每组 20 步，分四次输出。<strong>我在结果章没找到它的单独成绩。</strong></li>
+</ul>
+<p>输入是头部和手腕的彩色图像，导航和地形再加头部双目灰度图。没有深度图、力和触觉。</p>
+<h3 id="33">3.3 数据：仿真为主</h3>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>真机</td>
+<td>1,467.5 小时，其中抓放 1,257.4 小时（含左右镜像）</td>
+</tr>
+<tr>
+<td>仿真</td>
+<td>8,827.9 小时：操作 5,425.9、地形 1,813.0、导航 1,589.0</td>
+</tr>
+</tbody>
+</table>
+<p>三个做法值得记住：</p>
+<ol>
+<li><strong>物理和画面分开做。</strong> 先在物理仿真里跑出一条成功轨迹，再换场景、材质和灯光反复渲染。20,660 段遥操作变成 18.6 万次仿真抓取，再变成 153 万段带画面的数据。</li>
+<li><strong>导航和地形完全不用真机数据</strong>，都来自仿真。</li>
+<li><strong>旧数据翻译成新 token。</strong> 约 90% 的真机数据是用旧版控制器采的，同一个 token 在新控制器上动作会变。论文重新拟合 token，让新控制器做出原来的动作。只用 30 个物体试过：直接重编码 63.3%，拟合后 86.7% 和 96.7%。【推算】样本很小，63.3% 对 86.7% 的差别还不算显著（Fisher 检验 p ≈ 0.07）。</li>
+</ol>
+<h3 id="34">3.4 仿真到真机，以及强化学习微调</h3>
+<ul>
+<li><strong>先校准仿真</strong>：用 5 台 G1 的动作录制数据拟合 80 个动力学参数。</li>
+<li><strong>训练时加图像延迟</strong>：监督训练 20–100 ms；强化学习 40、60 或 80 ms，没有额外指令延迟。</li>
+<li><strong>最后冻结控制器，用 GRPO 微调感知策略</strong>，共约 207 万次仿真尝试。GRPO 为什么放在上层，见<a href="https://wikieden.github.io/robot-motion-rl/lessons/06-grpo-credit.html">《机器人运动强化学习》第 6 章</a>。</li>
+</ul>
+<h3 id="35">3.5 部署</h3>
+<p>感知策略每秒请求一次（地形和摇杆 2.5 次），控制器每 20 ms 取一步；新的一段到了，就跳过推理期间已经过去的步。策略可以在机载 Jetson Thor 上跑，从状态到动作不到 100 ms。真机是 29 自由度的 Unitree G1，换了夹爪和三轴脖子，背着 Thor。</p>
+<hr />
+<h2 id="7">四、效果（论文第 7 节）</h2>
+<p><img alt="作者报告的真机成功率，以及仿真里拿掉意图输入的影响" src="fig3-results.png" /></p>
+<h3 id="41">4.1 真机</h3>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>成功</th>
+<th>95% 区间【推算】</th>
+<th>条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>桌面抓取</td>
+<td>94 / 100</td>
+<td>88–97%</td>
+<td>100 种物体，可自动重试 2 次</td>
+</tr>
+<tr>
+<td>地面抓取</td>
+<td>78 / 100</td>
+<td>69–85%</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>10 种高度或地点抓取</td>
+<td>87 / 100</td>
+<td>79–92%</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>放到指定点</td>
+<td>88 / 100</td>
+<td>80–93%</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>开门、柜、抽屉</td>
+<td>约 82 / 105</td>
+<td>69–85%</td>
+<td>各 5 个，可重试 2 次；原文只给 78%</td>
+</tr>
+<tr>
+<td>室内 4 级台阶</td>
+<td>99 / 100</td>
+<td>95–100%</td>
+<td>不重试</td>
+</tr>
+<tr>
+<td>野外楼梯</td>
+<td>171 / 176</td>
+<td>94–99%</td>
+<td>不重试</td>
+</tr>
+<tr>
+<td>陌生房间导航</td>
+<td>178 / 184</td>
+<td>93–99%</td>
+<td>只有 2 个房间，停在 1.7 米内算成功，共 5 次严重碰撞</td>
+</tr>
+</tbody>
+</table>
+<p>长任务只有两段演示：7.5 分钟送 5 样东西，7.7 分钟分拣 6 样。没有重复次数，不能当成功率看。前一段还用了预先扫好的地图和机身上的 iPhone 定位。</p>
+<h3 id="42">4.2 仿真里能看出原因的结果</h3>
+<ul>
+<li><strong>手的目标轨迹很关键</strong>：拿掉后，开门 100% → 36%，开抽屉 94.1% → 52.0%，抓放 73.1% → 53.9%。但训练时从没拿掉过，所以差距有一部分来自"没见过这种输入"。</li>
+<li><strong>连杆位置轨迹在长距离地形上才显出作用</strong>：全部地形只差 1.6 个百分点，长片段从 77.3% 掉到 30.3%。</li>
+<li><strong>强化学习微调主要帮放置</strong>：放置 77.7% → 96.1%，抓取 82.7% → 86.8%。</li>
+</ul>
+<h3 id="43-sonic">4.3 比 SONIC 好在哪</h3>
+<p>论文的直接对比只有摇杆控制一项，在仿真里做：</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>SONIC</th>
+<th>SuperSONIC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>前进速度误差，五档平均【推算】</td>
+<td>36%</td>
+<td>5%</td>
+</tr>
+<tr>
+<td>侧步时两腿相碰</td>
+<td>27–69%</td>
+<td>12–23%</td>
+</tr>
+<tr>
+<td>从地上站起来</td>
+<td>0 / 40</td>
+<td>40 / 40</td>
+</tr>
+</tbody>
+</table>
+<h3 id="44">4.4 读这些数字要注意</h3>
+<ul>
+<li><strong>没有外部对手。</strong> 对比对象是自己的前代和去掉某部分的自己。</li>
+<li><strong>不能说动作跟踪比 SONIC 好或差。</strong> 两篇论文用的仿真器不同，作者自己也说不能直接比。</li>
+<li><strong>长动作仍会中断。</strong> LAFAN1 切成 10 秒以内的片段成功 88.2%，整段跑只有 16/37。</li>
+<li><strong>导航的仿真测试和训练有重叠</strong>：109 个场景里，78 个也用于强化学习微调。真机的两个房间没有参与训练。</li>
+<li><strong>只有 G1 一种机器人。</strong> 论文没有展示其他本体。</li>
+</ul>
+<hr />
+<h2 id="_5">五、现在能跑什么</h2>
+<p>截至 2026-12-23：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>SuperSONIC</th>
+<th>前代 SONIC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>代码</td>
+<td>未放出，项目页写着"Coming soon"</td>
+<td><a href="https://github.com/NVlabs/GR00T-WholeBodyControl">已公开</a>，含训练代码</td>
+</tr>
+<tr>
+<td>权重</td>
+<td>未见公开</td>
+<td><a href="https://huggingface.co/nvidia/GEAR-SONIC">已公开</a>，G1 三个版本：默认、低延迟、v1.1</td>
+</tr>
+<tr>
+<td>数据</td>
+<td>未说明</td>
+<td>BONES-SEED，约 14.2 万段、288 小时</td>
+</tr>
+<tr>
+<td>许可</td>
+<td>未公布</td>
+<td>代码 Apache 2.0，权重 NVIDIA Open Model License</td>
+</tr>
+<tr>
+<td>自己训练</td>
+<td>报告用 256 张 GPU</td>
+<td>官方建议 64 张以上</td>
+</tr>
+</tbody>
+</table>
+<p>小团队也有一条路：<a href="https://arxiv.org/abs/2610.39327">SONIC-K1</a> 用一张 H100、135 小时，把 SONIC 的方法搬到 Booster K1，留出动作在 MuJoCo 里跟踪成功 97.4%。</p>
+<hr />
+<h2 id="_6">六、局限和我的判断</h2>
+<h3 id="61">6.1 论文没有测的</h3>
+<p>作者承认，长时间记忆和推理、拥挤环境里的遮挡、双手和多物体操作都还没解决。</p>
+<p>我检索全文后，还有四项没找到专门实验：<strong>负载多重能扛、断流后怎样、怎么停下、延迟多大会失稳</strong>。仿真抓取的物体质量上限是 1 kg。要把它当作通用的底层控制器，这四项必须先补测。【判断】</p>
+<h3 id="62">6.2 断流是最具体的风险</h3>
+<p>一段动作有 1.6 秒，每秒更新一次。【推算】下一段没到时，大约还剩 0.5 秒可用；之后怎样，论文没写。</p>
+<p><img alt="断流时间线：缓冲约 0.5 秒，之后的行为论文没有写" src="fig4-stream-loss.png" /></p>
+<p><strong>前代的代码给了一个警示。</strong> 我读了 <a href="https://github.com/NVlabs/GR00T-WholeBodyControl">SONIC 的部署源码</a>（2026-11-02 的版本，只读代码，没有运行）：直接接收 token 时，超过 200 ms 没有新 token，程序只打印警告，继续用最后一个 token。另一种规划器模式好一些，1 秒没消息就切到站立。SuperSONIC 发布时可能会改掉这一点，但接入前值得先查。</p>
+<h3 id="63">6.3 对人形研究有什么用</h3>
+<p>【判断】按现在就能用的程度排序：</p>
+<ol>
+<li><strong>给参考加上"相对现在"的目标。</strong> 用双手和身体的目标位置，纠正关节角看不出的偏差。这不依赖它的权重。</li>
+<li><strong>冻结底层控制器，只在上层做强化学习。</strong> 控制器不变，已测过的停止和平衡特性就不会跟着变。</li>
+<li><strong>换控制器时翻译旧数据，不重采。</strong> 前提是新旧控制器都能在仿真里跑。</li>
+<li><strong>物理算一次、画面渲染多次。</strong> 轮式双臂也能用，不限人形。</li>
+</ol>
+<hr />
+<h2 id="_7">七、没有核实的内容</h2>
+<ul>
+<li><strong>System 0 总共用了多少 GPU 小时</strong>：论文只给了 GPU 数量，没给训练时长。</li>
+<li><strong>自回归版的效果</strong>：没找到单独的量化结果。</li>
+<li><strong>一段动作放完还没有新动作时怎么办</strong>：论文没写。</li>
+<li><strong>许可和发布时间</strong>：项目页没有写。</li>
+<li><strong>两段长任务演示有没有挑选过</strong>：论文没有说明。</li>
+<li><strong>阅读范围</strong>：正文和附录都读过，参考文献没有逐条核对；其他论文只读了用到的部分。</li>
+</ul>
+<hr />
+<h2 id="_8">八、延伸阅读</h2>
+<ol>
+<li>★ <a href="https://nvlabs.github.io/SuperSONIC/SuperSONIC_v0.pdf">SuperSONIC</a> 第 4 节：意图 token 和多任务训练。</li>
+<li>★ SuperSONIC 第 5.4 节：换控制器时怎么翻译旧数据。</li>
+<li><a href="https://wikieden.github.io/reading-gr00t2/lessons/08-humanoid.html">《读懂 GR00T 2》第 8 章</a>：SONIC 的输入输出接线。</li>
+<li><a href="https://wikieden.github.io/robot-motion-rl/">《机器人运动强化学习》</a>：动作跟踪、奖励和算力账。</li>
+</ol></article>
+</main>
+<div class="wk-foot"><span class="wk-q">觉得有用？</span><span class="wk-gh"><a href="https://github.com/wikieden/wikieden.github.io" title="在 GitHub 上给 wikieden.github.io 点星"><img src="https://img.shields.io/github/stars/wikieden/wikieden.github.io?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← 回个人主页</a></div>
+<footer class="ft"><div class="fc"><div class="fb">wikieden</div><p>Physical AI 研发负责人 · 前 CTO / 创业者。资深软件人，从操作系统做到虚拟世界，现在让 AI 长出身体。</p></div>
+<div class="fc"><div class="fh">导航</div><a href="../../index.html#about">关于我</a><a href="../../index.html#books">讲义书</a><a href="../../index.html#sites">更多站点</a><a href="../../projects/index.html">开源项目</a><a href="../../blog/index.html">文章</a></div>
+<div class="fc"><div class="fh">链接</div><a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️</a><a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇表</a><a href="https://github.com/wikieden">GitHub</a></div>
+<div class="fc"><div class="fh">联系与合作</div><a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a><span>讲义勘误与建议 · 课程 / 企业内训 · 内容合作与转载授权 · 赞助本系列持续更新</span></div>
+<div class="fcp">© 2026 wikieden</div></footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>
