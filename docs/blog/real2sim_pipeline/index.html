@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>real2sim 专题（一）：从 3DGS 扫描到能开门的仿真场景 · wikieden</title>
+<meta name="description" content="一条命令把两遍 3DGS 扫描和 LiDAR 网格变成带关节的 USD 场景：清理、对齐、拆零件、补洞、写物理、质检；并对比 NVIDIA SimFoundry 和 GPT-6 之后的照片、视频重建方法。">
+<link rel="canonical" href="https://wikieden.github.io/blog/real2sim_pipeline/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="real2sim 专题（一）：从 3DGS 扫描到能开门的仿真场景 · wikieden">
+<meta property="og:description" content="一条命令把两遍 3DGS 扫描和 LiDAR 网格变成带关节的 USD 场景：清理、对齐、拆零件、补洞、写物理、质检；并对比 NVIDIA SimFoundry 和 GPT-6 之后的照片、视频重建方法。">
+<meta property="og:url" content="https://wikieden.github.io/blog/real2sim_pipeline/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/og/zh.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="real2sim 专题（一）：从 3DGS 扫描到能开门的仿真场景 · wikieden">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/og/zh.png">
+<meta name="twitter:title" content="real2sim 专题（一）：从 3DGS 扫描到能开门的仿真场景 · wikieden">
+<meta name="twitter:description" content="一条命令把两遍 3DGS 扫描和 LiDAR 网格变成带关节的 USD 场景：清理、对齐、拆零件、补洞、写物理、质检；并对比 NVIDIA SimFoundry 和 GPT-6 之后的照片、视频重建方法。">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"real2sim 专题（一）：从 3DGS 扫描到能开门的仿真场景","url":"https://wikieden.github.io/blog/real2sim_pipeline/","datePublished":"2026-12-23","description":"一条命令把两遍 3DGS 扫描和 LiDAR 网格变成带关节的 USD 场景：清理、对齐、拆零件、补洞、写物理、质检；并对比 NVIDIA SimFoundry 和 GPT-6 之后的照片、视频重建方法。","inLanguage":"zh-CN","image":"https://wikieden.github.io/og/zh.png","mainEntityOfPage":"https://wikieden.github.io/blog/real2sim_pipeline/","author":{"@type":"Person","@id":"https://wikieden.github.io/#person","name":"wikieden","url":"https://wikieden.github.io/","sameAs":["https://github.com/wikieden","https://wikieden.github.io/ai-books/"],"jobTitle":"Physical AI 研发负责人 · 前 CTO / 创业者","description":"资深软件人，从操作系统做到虚拟世界，现在让 AI 长出身体。"},"publisher":{"@id":"https://wikieden.github.io/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"wikieden","item":"https://wikieden.github.io/"},{"@type":"ListItem","position":2,"name":"文章","item":"https://wikieden.github.io/blog/index.html"},{"@type":"ListItem","position":3,"name":"real2sim 专题（一）：从 3DGS 扫描到能开门的仿真场景"}]}]}</script>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script><style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+:root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}}
+:root[data-theme="light"]{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0}
+:root[data-theme="dark"]{--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}
+:root[data-theme="sepia"]{--bg:#f4ecdc;--fg:#3b3127;--mute:#7a6a58;--line:#e0d3ba;--card:#faf4e8;--acc:#9c4a26;--acc2:#3d6a8a;--code:#ebe0c9;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#8a3f22;--acc2:#2e6b4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#f0a07a;--acc2:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+body.lab{--bg:#050805;--fg:#d9f99d;--mute:#6b8f71;--line:#1d3322;--card:#081008;--acc:#4ade80;--acc2:#fbbf24;--code:#0c180d;--quote:#0a140b;--glow:rgba(74,222,128,.55)}
+:root[data-theme="light"] body.lab{--bg:#f1f5ee;--fg:#0f1f12;--mute:#52654f;--line:#cfdcc9;--card:#fbfdf9;--acc:#15803d;--acc2:#b45309;--code:#e4ece0;--quote:#e8f1e4;--glow:transparent}:root[data-theme="sepia"] body.lab{--bg:#f1f5ee;--fg:#0f1f12;--mute:#52654f;--line:#cfdcc9;--card:#fbfdf9;--acc:#15803d;--acc2:#b45309;--code:#e4ece0;--quote:#e8f1e4;--glow:transparent}:root[data-theme="green"] body.lab{--bg:#f1f5ee;--fg:#0f1f12;--mute:#52654f;--line:#cfdcc9;--card:#fbfdf9;--acc:#15803d;--acc2:#b45309;--code:#e4ece0;--quote:#e8f1e4;--glow:transparent}
+
+body.lab{background:radial-gradient(70% 60% at 50% 30%,color-mix(in srgb,var(--acc) 6%,transparent),transparent 75%),
+ radial-gradient(circle,color-mix(in srgb,var(--acc) 16%,transparent) 1px,transparent 1.4px) 0 0/18px 18px,var(--bg);background-attachment:fixed;color:var(--fg)}
+/* 扫描线 + 暗角：只在深色整页 */
+body.lab::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+ background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);box-shadow:inset 0 0 160px rgba(0,0,0,.75)}
+:root[data-theme="light"] body.lab::after,:root[data-theme="sepia"] body.lab::after,:root[data-theme="green"] body.lab::after{display:none}
+body.lab h1{font-family:var(--mono);color:var(--acc);text-shadow:0 0 14px var(--glow);letter-spacing:-.01em}
+body.lab h1::before{content:"$ ";color:var(--mute);text-shadow:none}
+body.lab header.top .brand{font-family:var(--mono)}
+/* 页面里的 C 区块不换色：沿用页面当前主题的颜色，只借示波器的版式——直角虚线面板、点阵底纹、等宽标签 */
+section.lab{position:relative;isolation:isolate;overflow:hidden;width:min(1240px,calc(100vw - 32px));left:50%;transform:translateX(-50%);
+ margin:72px 0 64px;padding:56px 0 52px;border-radius:6px;border:1px dashed var(--line);color:var(--fg);
+ background:color-mix(in srgb,var(--card) 55%,var(--bg))}
+section.lab::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(circle,color-mix(in srgb,var(--acc) 22%,transparent) 1px,transparent 1.4px) 0 0/18px 18px;
+ -webkit-mask-image:radial-gradient(120% 90% at 50% 40%,#000 50%,transparent 100%);mask-image:radial-gradient(120% 90% at 50% 40%,#000 50%,transparent 100%)}
+@media (max-width:720px){section.lab{padding:40px 0 36px;margin:48px 0 40px}}
+section.lab>.lin{max-width:1080px;margin:0 auto;padding:0 28px}
+.lab a{color:var(--acc)}
+.lab h2,.lab h3{color:var(--fg);border:0}
+body.lab h2,body.lab h3,section.lab h2{font-family:var(--mono)}
+.lab h2::before{content:"> ";color:var(--acc);font-family:var(--mono);font-weight:400}
+.lab .kick{font-family:var(--mono);letter-spacing:.16em}
+.lab .kick::before{content:"[ "}.lab .kick::after{content:" ]"}
+.lab .lead,.lab p{color:var(--mute)}
+.lab .bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(132px,auto);gap:14px}
+.lab .tile{position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--card);border:1px dashed var(--line);border-radius:4px;
+ padding:16px 18px;color:var(--fg);text-decoration:none;transition:box-shadow .2s,border-color .2s}
+.lab .tile:hover{border-style:solid;border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 22px var(--glow,transparent)}
+.lab .tile.w2{grid-column:span 2} .lab .tile.h2{grid-row:span 2}
+.lab .tile .t{font-weight:650;font-size:1.05em;line-height:1.4;color:var(--fg)} .lab .tile .t::before{content:"> ";color:var(--acc);font-family:var(--mono)}
+.lab .tile p{margin:6px 0 0;font-size:.92em;line-height:1.6}
+.lab .tile .m{font:12px/1.5 var(--mono);color:var(--mute);margin-bottom:4px}
+.lab .tile .go{margin-top:auto;padding-top:10px;font:12px var(--mono);color:var(--acc)}
+.lab .tile img{width:100%;border-radius:2px;border:1px solid var(--line);margin-top:10px;background:#fff}
+.lab .tile svg.mini{position:absolute;right:-8px;bottom:-8px;width:58%;opacity:.85;pointer-events:none}
+.lab .chip{display:inline-block;font:12px/1.6 var(--mono);padding:0 9px;border:1px solid var(--line);border-radius:3px;color:var(--mute);margin:0 4px 4px 0}
+.lab .chip.on{border-color:var(--acc);color:var(--acc)}
+.lab .btn{border-radius:3px;border-color:var(--acc);color:var(--acc);font-family:var(--mono)} .lab .btn.p{background:var(--acc);color:var(--bg)!important;box-shadow:0 0 14px var(--glow,transparent)}
+.lab .cd{font:700 2.6em/1 var(--mono);color:var(--acc2);text-shadow:0 0 10px color-mix(in srgb,var(--acc2) 50%,transparent)}
+@media (max-width:900px){.lab .bento{grid-template-columns:1fr 1fr}.lab .tile.w2{grid-column:span 2}}
+@media (max-width:560px){.lab .bento{grid-template-columns:1fr}.lab .tile.w2{grid-column:auto}.lab .tile.h2{grid-row:auto}}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:700;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+.hero{padding:40px 0 24px}
+.hero h1{font-size:2.4em;line-height:1.2;margin:0 0 6px}
+.hero .role{font-size:1.15em;color:var(--acc);font-weight:600;margin:0 0 12px}
+.hero .tagline{font-size:1.1em;color:var(--mute);max-width:720px;margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding:0;list-style:none}
+.chips li{font-size:13px;padding:2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 16px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.btn.p{background:var(--acc);color:var(--bg)}
+h2{font-size:1.5em;margin:48px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:1.05em;color:var(--mute);margin:20px 0 8px}
+.lead{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover,.proj:hover{border-color:var(--acc)}
+.card img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#fff;border-bottom:1px solid var(--line)}
+.card .b{padding:10px 12px 12px} .card .t{font-weight:600;line-height:1.45} .card .m{color:var(--mute);font-size:13px}
+.badge{display:inline-block;margin-left:6px;padding:0 7px;border:1px solid var(--acc);border-radius:999px;font-size:12px;color:var(--acc);vertical-align:2px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.proj{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.proj .pn{font-weight:600;text-decoration:none} .proj .pm{color:var(--mute);font-size:13px;margin-left:8px}
+.proj p{margin:4px 0 0;font-size:.94em;color:var(--mute)} .proj .fork{font-size:12px;color:var(--mute);margin-top:4px}
+.abg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ab{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.career{list-style:none;margin:0 0 14px;padding:0 0 0 18px;border-left:2px solid var(--line)}
+.career li{position:relative;display:grid;grid-template-columns:112px 1fr;gap:4px 16px;padding:9px 0}
+.career li::before{content:"";position:absolute;left:-24px;top:17px;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 20%,transparent)}
+.career .yr{color:var(--acc);font-weight:600;font-size:.92em;padding-top:2px} .career .at{font-weight:600} .career p{margin:2px 0 0;color:var(--mute);font-size:.94em}
+@media(max-width:720px){.career li{grid-template-columns:1fr}}
+.career p.cont{color:var(--fg);opacity:.85;font-size:.9em}
+.threads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:6px 0 10px}
+.threads .th{border:1px solid var(--line);border-radius:6px;padding:12px 16px;background:color-mix(in srgb,var(--card) 70%,transparent)}
+.threads .tn{font-weight:650;font-family:var(--serif);font-size:1.05em} .threads .tn span{font:600 12px var(--mono);color:var(--acc);margin-right:8px}
+.threads p{margin:6px 0 0;font-size:.92em;line-height:1.65} .threads .was{color:var(--mute)}
+.threads .now b{color:var(--acc);font-weight:600;margin-right:6px}
+@media(max-width:720px){.threads{grid-template-columns:1fr}}
+.langs{display:inline-flex;align-items:center;gap:1px;margin:0 6px;border:1px solid var(--line);border-radius:4px;padding:1px}
+header.top .langs a{margin:0;padding:1px 7px;border-radius:3px;font-size:12.5px;line-height:1.6;text-decoration:none}
+header.top .langs a.on{background:var(--acc);color:var(--bg)!important}
+p.note,span.note{color:var(--mute);font-size:.9em}
+.ab .at{font-weight:600;margin-bottom:4px} .ab ul{margin:0;padding-left:1.2em;color:var(--mute);font-size:.94em} .ab p{margin:0;color:var(--mute);font-size:.94em}
+.posts{list-style:none;padding:0;margin:0} .posts li{padding:12px 0;border-bottom:1px solid var(--line)}
+.posts .d{color:var(--mute);font-size:13px;margin-right:10px;font-variant-numeric:tabular-nums} .posts a{font-weight:600;text-decoration:none}
+.posts p{margin:2px 0 0;color:var(--mute);font-size:.94em}
+article{max-width:780px;margin:0 auto} article img{max-width:100%;height:auto;border-radius:8px}
+article video{max-width:100%} article blockquote{margin:16px 0;padding:8px 16px;background:var(--quote);border-left:3px solid var(--acc);color:var(--mute)}
+article table{border-collapse:collapse;display:block;overflow-x:auto} article th,article td{border:1px solid var(--line);padding:6px 10px}
+article pre{background:var(--code);padding:12px;border-radius:8px;overflow-x:auto}
+footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+h2 .eb{display:inline-block;font-size:.55em;font-weight:700;letter-spacing:.12em;color:var(--acc);margin-right:12px;vertical-align:.35em;font-variant-numeric:tabular-nums}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.site{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:inherit;text-decoration:none}
+.site .ic{grid-row:span 2;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 45%,#000))}
+.site .st{font-weight:600;line-height:1.35} .site .su{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.site p{grid-column:2;margin:0;font-size:.92em;color:var(--mute)}
+.site:hover{border-color:var(--acc)}
+.cta{margin-top:56px;padding:8px 28px 28px;border-radius:20px;border:1px solid var(--line);
+  background:radial-gradient(80% 120% at 100% 0%,color-mix(in srgb,var(--acc) 18%,transparent),transparent 60%),var(--card)}
+.cta h2{margin-top:24px} .cta ul{columns:2;column-gap:32px;padding-left:1.2em} .cta li{margin:2px 0}
+@media (max-width:720px){.cta{padding:4px 18px 22px} .cta ul{columns:1}}
+.ld{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+footer.ft{display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr;gap:24px;border-top:1px solid var(--line);padding-top:32px;margin-top:24px}
+.ft .fb{font-weight:700;font-size:1.2em;color:var(--fg)} .ft p{margin:6px 0 0} .ft .fh{font-weight:600;color:var(--fg);margin-bottom:6px}
+.ft a{display:block;text-decoration:none;margin:3px 0} .ft .fcp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:720px){footer.ft{grid-template-columns:1fr 1fr}}
+
+body{font-family:var(--sans)}
+h1,h2,h3,header.top .brand{font-family:var(--serif)}
+h1{font-weight:700;letter-spacing:-.005em}
+h2{border-top:0;border-bottom:1px solid var(--line);padding:0 0 6px}
+.kick{font:600 12px/1.4 var(--sans);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
+.btn{border-radius:3px}
+.btn.p{background:var(--acc);color:var(--bg)!important}
+blockquote{background:none;border-left:2px solid var(--acc);border-radius:0}
+details{border-radius:4px}
+.card{border-radius:4px}
+.tag{display:inline-block;font:500 11.5px/1.5 var(--sans);padding:0 8px;border-radius:2px;border:1px solid var(--line);color:var(--mute);margin-right:4px;vertical-align:1px}
+.tag.hot{border-color:var(--acc);color:var(--acc)} .tag.focus{border-color:var(--acc2);color:var(--acc2)}
+
+h2{font-family:var(--serif)}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:0 26px;margin:8px 0 0}
+.pillars a{display:block;padding:12px 0 6px;border-top:2px solid var(--fg);color:var(--fg);text-decoration:none}
+.pillars a .n{display:block;font:600 12px var(--sans);letter-spacing:.12em;color:var(--acc)}
+.pillars a b{font-family:var(--serif);font-size:1.12em} .pillars a b::after{content:" →";color:var(--acc)}
+.pillars a span.d{display:block;color:var(--mute);font-size:14px;line-height:1.65;margin-top:4px}
+.stg{list-style:none;margin:14px 0 4px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0 22px;counter-reset:st}
+.stg li{counter-increment:st;padding:10px 0 12px;border-top:1px solid var(--line)}
+.stg li::before{content:counter(st,decimal-leading-zero) " ";font:600 12px var(--sans);letter-spacing:.1em;color:var(--acc)}
+.stg b{font-family:var(--serif)} .stg p{margin:2px 0 0;color:var(--mute);font-size:13.5px;line-height:1.6}
+.focus{display:flex;flex-wrap:wrap;gap:6px 8px;margin:10px 0 0}
+.focus a{font-size:13.5px;padding:2px 10px;border:1px solid var(--line);border-radius:2px;color:var(--fg);text-decoration:none}
+.focus a:hover{border-color:var(--acc);color:var(--acc)}
+.blist{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.brow{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:start;padding:12px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.brow img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:3px}
+.brow .t{font-family:var(--serif);font-weight:700;line-height:1.4} .brow:hover .t{color:var(--acc)} .brow .m{color:var(--mute);font-size:12.5px}
+section.lab .proj{background:var(--card);border-color:var(--line);border-radius:14px}
+section.lab h3{color:var(--mute);font:600 13px var(--mono);letter-spacing:.08em;margin:26px 0 10px}
+section.lab .plist{gap:12px}
+@media (max-width:860px){.pillars,.stg{grid-template-columns:1fr 1fr}.blist{grid-template-columns:1fr}}
+
+.wk-nav{background:var(--card);border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}
+.wk-nav .wk-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.wk-nav a{color:var(--fg);text-decoration:none}
+.wk-nav a:hover{color:var(--acc)}
+.wk-nav .wk-home{font-weight:700;letter-spacing:.02em}
+.wk-nav .wk-home::before{content:"◆ ";color:var(--acc)}
+.wk-nav .wk-links{display:flex;flex-wrap:wrap;gap:2px 12px}
+.wk-nav .wk-links a.on{color:var(--acc);font-weight:600}
+.wk-nav .wk-crumbs{color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 160px}
+.wk-nav .wk-crumbs a{color:var(--mute)} .wk-nav .wk-crumbs a:hover{color:var(--acc)}
+.wk-nav .wk-crumbs .sep{margin:0 5px;opacity:.6}
+.wk-gh{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+.wk-gh img{display:block;height:20px;border:0;border-radius:0;background:none}
+.wk-foot{max-width:860px;margin:32px auto 8px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px}
+.wk-foot .wk-q{font-weight:600;margin-right:4px}
+.wk-foot a{text-decoration:none}
+.wk-foot .wk-gh{margin-left:0}
+@media (max-width:640px){.wk-nav .wk-crumbs{flex-basis:100%;order:3}.wk-gh{margin-left:0}}
+</style><script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script></head><body>
+<nav class="wk-nav" aria-label="全站导航"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="回到个人主页">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/">知识</a><a href="https://wikieden.github.io/ai-books/routes/">路线</a><a href="https://wikieden.github.io/ai-books/graph/">图谱</a><a href="https://wikieden.github.io/ai-books/radar/">研究</a><a href="https://wikieden.github.io/projects/">工程</a><a href="https://wikieden.github.io/#about">关于</a></span><span class="wk-crumbs"><a href="../../blog/index.html">文章</a><span class="sep">/</span><span>real2sim 专题（一）：从 3DGS 扫描到能开门的仿真场景</span></span><span class="wk-gh"><a href="https://github.com/wikieden/wikieden.github.io" title="在 GitHub 上给 wikieden.github.io 点星"><img src="https://img.shields.io/github/stars/wikieden/wikieden.github.io?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
+<header class="top"><div class="in"><a class="brand" href="../../index.html">wikieden</a>
+<a href="../../index.html#tools">工具</a><a href="../../index.html#routes">路线</a><a href="../../index.html#books">讲义书</a><a href="../../index.html#sites">站点</a><a href="../../projects/index.html">项目</a><a href="../../index.html#about">关于我</a><a href="../../blog/index.html">文章</a>
+<a href="../../index.html#contact">联系</a><a href="https://github.com/wikieden">GitHub</a><span class="langs"><a href="../../index.html" hreflang="zh" lang="zh" title="中文" class="on" aria-current="true">中</a><a href="../../en/index.html" hreflang="en" lang="en" title="English">EN</a><a href="../../ja/index.html" hreflang="ja" lang="ja" title="日本語">日</a><a href="../../de/index.html" hreflang="de" lang="de" title="Deutsch">DE</a></span><span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span></div></header>
+<main>
+<article><p class="lead">2026-12-23 · <a href="../index.html">全部文章</a></p><h1>real2sim 专题（一）：从 3DGS 扫描到能开门的仿真场景</h1><blockquote>
+<p><strong>real2sim 专题</strong>：<a href="../real2sim_pipeline/index.html">（一） 从 3DGS 扫描到能开门的仿真场景</a> · <a href="../real2sim_lidar_3dgs/index.html">（二） LiDAR 出碰撞、3DGS 出外观，两层怎么对齐</a> · <a href="../real2sim_washer/index.html">（三） 在 3DGS 场景里做一台能用的洗衣机</a></p>
+<p>写于 2026-12-22。这是专题的主篇。另外两篇是分步细节：<a href="../real2sim_lidar_3dgs/index.html">用 LiDAR 设备制作仿真场景</a>（怎么扫、怎么训练 3DGS、两层怎么对齐）、<a href="../real2sim_washer/index.html">做一台能用的洗衣机</a>（门、门锁、衣服的物理）。<br />
+本文缩写：real2sim = real to simulation（把真实场景搬进仿真）；3DGS = 3D Gaussian Splatting（三维 / 高斯 / 泼溅）；LiDAR = Light Detection and Ranging（光 / 探测 / 与测距）；USD = Universal Scene Description（通用 / 场景 / 描述）；ICP = Iterative Closest Point（迭代 / 最近 / 点）；VLM = Vision-Language Model（视觉 / 语言 / 模型）；F1 = 准确率和召回率的调和平均。</p>
+</blockquote>
+<h2 id="_1">一、结论</h2>
+<ul>
+<li><strong>一条命令</strong>，把两遍 3DGS 扫描和一份 LiDAR 网格，变成带关节的 USD 场景。门能开，内筒能转，外观跟着动。</li>
+<li><strong>机器人要碰的东西，用扫描加人工零件</strong>，尺寸才可信。<strong>周围的小摆设，用照片生成模型</strong>，省时间。</li>
+<li>新的重建模型很快，但大多<strong>给不出可靠的真实尺寸</strong>，也不会给出门锁、阻尼这类物理参数。有 LiDAR 就让 LiDAR 定尺寸。</li>
+</ul>
+<p><img alt="从扫描数据到可交互洗衣机的完整演示" src="real2sim-pipeline-demo.gif" /></p>
+<p>演示用的是我造的假扫描，故意加了误差。真实扫描还没有跑过。</p>
+<h2 id="_2">二、整条管线</h2>
+<p><img alt="管线流程：四份输入，八个处理步骤，最后质检并输出 USD" src="real2sim-pipeline-flow.png" /></p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>解决什么问题</th>
+<th>做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 清理</td>
+<td>3DGS 训练完会留下漂浮的坏点</td>
+<td>删掉几乎透明的、特别大的、周围没有邻居的高斯</td>
+</tr>
+<tr>
+<td>2 两遍对齐</td>
+<td>关门、开门两次扫描有错位，曝光也不同</td>
+<td>避开门扫过的区域做点到面 ICP，只求旋转和平移；再按颜色通道拟合亮度</td>
+</tr>
+<tr>
+<td>3 微调位姿</td>
+<td>手量的位置差一两厘米，门轴就会偏</td>
+<td>用前面板和两块侧板的平面修正位置和朝向</td>
+</tr>
+<tr>
+<td>4 拆零件</td>
+<td>3DGS 是一整团，门动不了</td>
+<td>按尺寸划区域，拆成机身、门、内筒、密封圈</td>
+</tr>
+<tr>
+<td>5 合并门内外侧</td>
+<td>关门时扫不到门的内侧</td>
+<td>自动算出扫描时的开门角度，把开着的门转回去，再补上内侧</td>
+</tr>
+<tr>
+<td>6 补背景空洞</td>
+<td>删掉机器后，墙和地面缺一块</td>
+<td>在同一面墙上找花纹接得上的区域，整块搬过来</td>
+</tr>
+<tr>
+<td>7 碰撞层删旧机器</td>
+<td>LiDAR 网格里还有一台看不见的旧洗衣机</td>
+<td>挖掉它，补平地面和墙</td>
+</tr>
+<tr>
+<td>8 写 USD</td>
+<td>要能进仿真器</td>
+<td>高斯、隐藏的碰撞体、关节、质量写进同一个场景</td>
+</tr>
+<tr>
+<td>9 质检</td>
+<td>错了要能马上发现</td>
+<td>10 项门槛，任何一项不过就报错</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="每一步的效果：清理前的坏点、两遍错位、背景空洞、补洞后、门内侧合并前后" src="real2sim-pipeline-stages.png" /></p>
+<h2 id="_3">三、怎么用</h2>
+<p><strong>第 1 步</strong>：写一个 <code>config.json</code>：</p>
+<pre><code class="language-json">{
+  &quot;closed&quot;: &quot;关门扫描.ply&quot;,
+  &quot;open&quot;: &quot;开门扫描.ply&quot;,
+  &quot;collision&quot;: &quot;LiDAR 碰撞网格.ply&quot;,
+  &quot;front&quot;: [2.0, 1.0, 0.0],
+  &quot;yaw&quot;: 25,
+  &quot;dim&quot;: {&quot;w&quot;: 0.60, &quot;h&quot;: 0.85, &quot;d&quot;: 0.55, &quot;r_door&quot;: 0.19},
+  &quot;out&quot;: &quot;out&quot;
+}
+</code></pre>
+<p><code>front</code> 是前面板底边中点的坐标，<code>yaw</code> 是朝向，0 表示机器正面朝世界的 −y。<code>dim</code> 写你量的尺寸，单位米；全部可填的项目见 <code>washer.py</code> 开头的 <code>DIM</code>。</p>
+<p><strong>第 2 步</strong>：运行：</p>
+<pre><code class="language-bash">./run.sh pipeline.py config.json
+</code></pre>
+<p><strong>第 3 步</strong>：看结果。<code>out/report.json</code> 是质检报告，<code>out/scene/scene.usda</code> 是场景，<code>out/parts/</code> 是拆好的零件。</p>
+<p><strong>没有真实数据时</strong>，先用假扫描试一遍：</p>
+<pre><code class="language-bash">./run.sh make_test_scan.py
+</code></pre>
+<pre><code class="language-bash">./run.sh pipeline.py test/config.json
+</code></pre>
+<p><strong>对扫描的要求</strong>：两份 3DGS 都是米制、z 轴朝上；两遍错位不超过 10 cm，否则先粗对齐；机器背后有墙时，墙要露出一块比机器更大的完整区域，用来补洞。</p>
+<h2 id="_4">四、实测结果</h2>
+<p>假扫描里故意加了这些误差：第二遍整体偏 5 cm、2°，暗 10%；位置噪声 1.5 mm；每遍 1500 个坏点；手量位置差 1.5 cm、1.2°。</p>
+<table>
+<thead>
+<tr>
+<th>检查</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>两遍扫描对齐误差</td>
+<td>0.04 mm</td>
+</tr>
+<tr>
+<td>洗衣机位姿误差</td>
+<td>0.03 mm，0.002°</td>
+</tr>
+<tr>
+<td>自动算出的开门角度</td>
+<td>误差 0.01° 和 0.03°（两组不同朝向和角度）</td>
+</tr>
+<tr>
+<td>补上的地面和墙</td>
+<td>离真平面约 1.2 mm，与加的噪声同一量级</td>
+</tr>
+<tr>
+<td>载入 Newton 后推门</td>
+<td>从 0° 开到 149°，被限位挡住；反向能关上</td>
+</tr>
+<tr>
+<td>门的外观与物理位置</td>
+<td>完全重合</td>
+</tr>
+<tr>
+<td>用时</td>
+<td>约 13 秒（28 万个高斯，苹果笔记本）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>这些毫米以下的误差不代表真实扫描的精度。</strong> 假扫描的墙是绝对平的，尺寸也和模型完全一致。真实数据会差得多，要看自己的质检报告。</p>
+<p><strong>故意喂坏数据，四种都被拦住</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>坏数据</th>
+<th>管线的反应</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>手量位置错 12 cm</td>
+<td>位姿修正量超过门槛，报错</td>
+</tr>
+<tr>
+<td>两遍扫描偏 60 cm</td>
+<td>停下，提示先粗对齐</td>
+</tr>
+<tr>
+<td>第二遍扫描尺度错 5%</td>
+<td>查出偏差 4.7%，报错</td>
+</tr>
+<tr>
+<td>第二遍扫描时门没打开</td>
+<td>停下，提示门前没有东西</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_5">五、几个容易踩的坑</h2>
+<ul>
+<li><strong>MuJoCo 会把网格碰撞体当成凸包。</strong> 整个房间会变成一个实心块，洗衣机被埋在里面，门怎么推都不动。在 Newton 里用 MuJoCo 求解器时，要改用 Newton 自己的碰撞检测：</li>
+</ul>
+<pre><code class="language-python">solver = newton.solvers.SolverMuJoCo(model, use_mujoco_contacts=False)
+pipeline = newton.CollisionPipeline(model)
+contacts = pipeline.contacts()
+pipeline.collide(state, contacts)      # 每一步先算接触，再把 contacts 交给 solver.step
+</code></pre>
+<ul>
+<li><strong>门的区域不能贴到前面板。</strong> 我第一版多取了 6 mm，前面板的白点被门带着一起转，筒口和门边全是白斑。</li>
+<li><strong>对齐时不能顺手改尺度。</strong> 门槛只允许差 1%。尺度不对，说明扫描本身有问题，要回去查。</li>
+<li><strong>没有门锁时，门关上会弹开。</strong> 实测会弹到 11° 左右。USD 里只记录了门锁参数，锁上和拉开的规则要在仿真循环里写。</li>
+<li><strong>补洞是搬花纹，不是还原真相。</strong> 被机器挡住的插座、水管不会凭空出现。需要的话，挪开机器补扫。</li>
+</ul>
+<h2 id="nvidia-simfoundry">六、和 NVIDIA SimFoundry 比</h2>
+<p><a href="https://github.com/NVlabs/SimFoundry">SimFoundry</a> 输入一段普通视频，自动分割物体、生成带贴图的模型、估计物理参数，输出仿真场景（<a href="https://arxiv.org/abs/2606.28276">论文</a>）。代码 2026-08-14 开源；数据生成和策略训练部分还没放出来。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>本文的管线</th>
+<th>SimFoundry</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入</td>
+<td>3DGS 扫描 + LiDAR + 手量尺寸</td>
+<td>一段视频</td>
+</tr>
+<tr>
+<td>物体外观</td>
+<td>真实扫描</td>
+<td>从图片生成，看不见的面靠猜</td>
+</tr>
+<tr>
+<td>尺寸依据</td>
+<td>LiDAR 和尺子</td>
+<td>深度模型估计；论文承认单目输入时尺寸和形状可能对不上</td>
+</tr>
+<tr>
+<td>可动部件</td>
+<td>人工定义，精确</td>
+<td>自动识别，关节可在网页里修</td>
+</tr>
+<tr>
+<td>一次能做多少</td>
+<td>一台一台做</td>
+<td>整个桌面的物体一起做</td>
+</tr>
+<tr>
+<td>适用范围</td>
+<td>大件家电、固定设备</td>
+<td>桌面场景，官方拍摄要求是先关上所有柜门</td>
+</tr>
+<tr>
+<td>硬件</td>
+<td>这条管线用普通笔记本就行；训练 3DGS 要显卡</td>
+<td>Linux + NVIDIA 显卡，约 250 GB 硬盘，还要 Gemini 接口</td>
+</tr>
+</tbody>
+</table>
+<p>它的论文报告：7 个任务上，仿真和真机成功率的相关系数平均 0.911。这说明这条路线能用来评测策略。</p>
+<p><strong>值得借来用的三处：</strong></p>
+<ol>
+<li><strong>用 SAM 3 分割代替按尺寸划区域。</strong> 形状不规则的物体，圆柱和方盒框不准。在每张照片上分割，再投到高斯上投票。</li>
+<li><strong>小物件直接用图片生成。</strong> 洗衣液瓶、篮子不值得扫两遍。生成后用 LiDAR 点云定大小。</li>
+<li><strong>背景用视频修补模型擦除物体</strong>，再重新训练 3DGS。墙面花纹复杂、搬不动时用它。</li>
+</ol>
+<h2 id="gpt-6">七、GPT-6 之后，照片和视频重建有什么新做法</h2>
+<p>现在分成三条路，解决的问题不一样。</p>
+<h3 id="1">1. 前馈模型：几秒出相机位姿和深度</h3>
+<p>不用逐场景训练，照片进去，位姿和深度直接出来。可以代替 COLMAP。</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>真实尺寸</th>
+<th>要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/ByteDance-Seed/Depth-Anything-3">Depth Anything 3</a></td>
+<td>部分型号有</td>
+<td>可以输入已知位姿，能直接输出高斯。大模型权重<strong>不能商用</strong></td>
+</tr>
+<tr>
+<td><a href="https://github.com/facebookresearch/map-anything">MapAnything</a></td>
+<td>有</td>
+<td><strong>可以同时输入位姿和深度</strong>，最适合有 LiDAR 的情况。另有可商用权重</td>
+</tr>
+<tr>
+<td><a href="https://github.com/facebookresearch/vggt-omega">VGGT-Ω</a></td>
+<td>官方页没写</td>
+<td>500 张图约占 43 GB 显存（A100）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>它们会被骗。</strong> 一项 <a href="https://arxiv.org/abs/2612.03965">2026 年 12 月的研究</a>测了 10 个模型：墙上贴一张有纵深的画，模型多半相信画面，而不是真实视差。镜子、海报、屏幕附近要用 LiDAR 核对。</p>
+<h3 id="2">2. 单图生成物体</h3>
+<p><a href="https://github.com/facebookresearch/sam-3d-objects">SAM 3D Objects</a> 输入一张图和一个遮罩，输出高斯形式的物体。看不见的背面是模型猜的，官方页没有承诺真实尺寸。适合做摆设，不适合做要精确抓的零件。</p>
+<h3 id="3">3. 编程代理搭场景</h3>
+<p>让 GPT-6 这类模型看着照片写 Blender 程序，一件一件搭出房间。这是 2026 年下半年变化最大的方向。</p>
+<table>
+<thead>
+<tr>
+<th>工作</th>
+<th>输入</th>
+<th>给我们的启发</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/LiteReality/LiteReality-Agent">LiteReality-Agent</a></td>
+<td>iPhone 带深度的扫描</td>
+<td><strong>和 LiDAR 路线最接近</strong>。开源，输出带关节的 URDF 和 MJCF，Mac 能跑</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2609.36024">CoDimRecon</a></td>
+<td>多视角照片</td>
+<td>连绳子、布、软垫也重建。材料参数是调出来的，不是测的</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2610.28585">SceneRig</a></td>
+<td>一张图</td>
+<td>让代理在物理引擎里反复修改，直到物体放得稳</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2609.36380">LEGO-Anything</a></td>
+<td>一张图</td>
+<td>给编程代理打分：最强的 GPT-6 Astra，室内 53.4%，室外 39.6%</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2611.34671">DemoFoundry</a></td>
+<td>参考图和相机标定</td>
+<td>用轮廓重合度 0.80 当验收线，不过就重做</td>
+</tr>
+</tbody>
+</table>
+<p><strong>现在的水平</strong>：CoDimRecon 的测试里，直接让 GPT-6 Astra 重建，形状误差平均 11.8 cm；加上几何工具后是 6.6 cm（Replica 数据集）。换成更难的 ScanNet++，两者都在 22 cm 左右。摆个房间够用，抓把手不够。</p>
+<p>以上都是论文自己报告的数字，多数是预印本，我没有复现。</p>
+<h2 id="_6">八、该选哪条路</h2>
+<table>
+<thead>
+<tr>
+<th>你要做的东西</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>机器人要操作的大件：洗衣机、冰箱、柜子</td>
+<td>本文的管线</td>
+</tr>
+<tr>
+<td>要抓的小物件，看重尺寸</td>
+<td>转台扫描，或图片生成后用卡尺校准</td>
+</tr>
+<tr>
+<td>只当背景的小摆设</td>
+<td>图片生成</td>
+</tr>
+<tr>
+<td>房间背景</td>
+<td>3DGS 外观 + LiDAR 碰撞</td>
+</tr>
+<tr>
+<td>一次要几十个不同房间，做训练数据</td>
+<td>SimFoundry 或 LiteReality-Agent</td>
+</tr>
+<tr>
+<td>没有 LiDAR，只有手机照片</td>
+<td>MapAnything 或 Depth Anything 3 出位姿，再量一段已知长度校准尺寸</td>
+</tr>
+</tbody>
+</table>
+<p><strong>建议的下一步</strong>：先用真实扫描跑通本文的管线。再拿同一个房间跑 LiteReality-Agent，对比尺寸误差和花的时间。注意它默认会把照片传到 OpenAI 和 Modal 的云端；家里或工厂的画面不能外传的，要先改成本地显卡运行，并换掉出图接口。</p>
+<h2 id="_7">九、哪些验证过，哪些没有</h2>
+<ul>
+<li><strong>实测过</strong>：整条管线、两组假扫描、四种坏数据、USD 载入 Newton 后的开关门和转筒、三阶球谐颜色的写出顺序。</li>
+<li><strong>没有实测</strong>：真实扫描；Isaac Sim 里高斯跟着关节渲染的效果；第六、七节的所有外部工具。</li>
+<li><strong>还没做</strong>：用 SAM 3 自动分割；玻璃门换成透明网格；布料写进 USD（目前只在 MuJoCo 里跑）；除洗衣机外的其他设备。</li>
+</ul>
+<h2 id="_8">十、资料</h2>
+<ul>
+<li>脚本：<a href="../real2sim_pipeline/real2sim-scripts.zip">脚本包</a>里的 <code>real2sim-pipeline/</code>（管线）、<a href="../real2sim_pipeline/real2sim-scripts.zip">脚本包</a>里的 <code>real2sim-washer/</code>（洗衣机）、<a href="../real2sim_pipeline/real2sim-scripts.zip">脚本包</a>里的 <code>real2sim-align/</code>（对齐）。</li>
+<li>相关章节：<a href="https://wikieden.github.io/robot-sim-from-scratch/lessons/14-assets-urdf-mjcf-usd.html">第 14 章 资产格式</a> · <a href="https://wikieden.github.io/robot-sim-from-scratch/lessons/16-ai-asset-generation.html">第 16 章 资产生成</a> · <a href="https://wikieden.github.io/robot-sim-from-scratch/lessons/24-real2sim-scene.html">第 24 章 场景重建</a> · <a href="https://wikieden.github.io/robot-sim-from-scratch/lessons/33-case-study-real2sim2real.html">第 33 章 综合案例</a></li>
+<li>标准：<a href="https://openusd.org/release/user_guides/schemas/usdVol/ParticleField.html">OpenUSD 高斯场定义</a></li>
+</ul></article>
+</main>
+<div class="wk-foot"><span class="wk-q">觉得有用？</span><span class="wk-gh"><a href="https://github.com/wikieden/wikieden.github.io" title="在 GitHub 上给 wikieden.github.io 点星"><img src="https://img.shields.io/github/stars/wikieden/wikieden.github.io?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← 回个人主页</a></div>
+<footer class="ft"><div class="fc"><div class="fb">wikieden</div><p>Physical AI 研发负责人 · 前 CTO / 创业者。资深软件人，从操作系统做到虚拟世界，现在让 AI 长出身体。</p></div>
+<div class="fc"><div class="fh">导航</div><a href="../../index.html#about">关于我</a><a href="../../index.html#books">讲义书</a><a href="../../index.html#sites">更多站点</a><a href="../../projects/index.html">开源项目</a><a href="../../blog/index.html">文章</a></div>
+<div class="fc"><div class="fh">链接</div><a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️</a><a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇表</a><a href="https://github.com/wikieden">GitHub</a></div>
+<div class="fc"><div class="fh">联系与合作</div><a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a><span>讲义勘误与建议 · 课程 / 企业内训 · 内容合作与转载授权 · 赞助本系列持续更新</span></div>
+<div class="fcp">© 2026 wikieden</div></footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>
